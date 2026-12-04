@@ -1,34 +1,41 @@
 // Apply attribute binding to set the src attribute of an img tag from JSON image URLs.
 
 using System;
-using System.Threading.Tasks;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 using System.Text.Json;
-using Aspose.Html;
-using Aspose.Html.Collections;
-using Aspose.Html.Dom;
 
 class Program
 {
-    static async Task Main(string[] args)
+    static void Main(string[] args)
     {
         try
         {
-            string htmlContent = "<html><body><img alt='first'/><img alt='second'/></body></html>";
-            string baseUri = "about:blank";
-            using (HTMLDocument document = new HTMLDocument(htmlContent, baseUri))
+            // Sample JSON containing image URLs
+            string jsonContent = "{\"images\":[\"https://example.com/img1.png\",\"https://example.com/img2.jpg\"]}";
+            JsonDocument jsonDoc = JsonDocument.Parse(jsonContent);
+            List<string> imageUrls = jsonDoc.RootElement.GetProperty("images")
+                .EnumerateArray()
+                .Select(e => e.GetString())
+                .Where(u => !string.IsNullOrEmpty(u))
+                .ToList();
+
+            // Sample HTML with <img> tags (no src attributes)
+            string htmlContent = "<html><body><img alt='first'><img alt='second'></body></html>";
+            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank"))
             {
-                string json = "[\"https://example.com/image1.png\",\"https://example.com/image2.png\"]";
-                string[] urls = JsonSerializer.Deserialize<string[]>(json);
-                HTMLCollection images = document.GetElementsByTagName("img");
-                int count = Math.Min(images.Length, urls.Length);
+                Aspose.Html.Collections.HTMLCollection images = document.GetElementsByTagName("img");
+                int count = Math.Min(images.Length, imageUrls.Count);
                 for (int i = 0; i < count; i++)
                 {
-                    Element imgElement = (Element)images[i];
-                    imgElement.SetAttribute("src", urls[i]);
+                    Aspose.Html.Dom.Element imageElement = (Aspose.Html.Dom.Element)images[i];
+                    imageElement.SetAttribute("src", imageUrls[i]);
                 }
+
                 string outputPath = "output.html";
                 document.Save(outputPath);
-                Console.WriteLine("Saved output to " + outputPath);
+                Console.WriteLine($"HTML saved to '{Path.GetFullPath(outputPath)}'");
             }
         }
         catch (Exception ex)

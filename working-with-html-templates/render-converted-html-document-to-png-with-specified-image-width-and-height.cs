@@ -16,25 +16,29 @@ class Program
             // Create a minimal HTML file if it does not exist
             if (!File.Exists(htmlPath))
             {
-                File.WriteAllText(htmlPath, "<!DOCTYPE html><html><body><h1>Hello, Aspose.HTML!</h1></body></html>");
+                File.WriteAllText(htmlPath, "<!DOCTYPE html><html><body><h1>Hello World</h1></body></html>");
             }
+
+            // Configure image save options (PNG) with desired dimensions
+            var options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Png);
+            options.PageSetup.AnyPage = new Aspose.Html.Drawing.Page(
+                new Aspose.Html.Drawing.Size(
+                    Aspose.Html.Drawing.Unit.FromPixels(800),   // width
+                    Aspose.Html.Drawing.Unit.FromPixels(600)    // height
+                )
+            );
 
             // Load the HTML document
             var document = new Aspose.Html.HTMLDocument(htmlPath);
 
-            // Configure image rendering options with desired width and height
-            var renderingOptions = new Aspose.Html.Rendering.Image.ImageRenderingOptions(Aspose.Html.Rendering.Image.ImageFormat.Png);
-            renderingOptions.PageSetup.AnyPage = new Aspose.Html.Drawing.Page(new Aspose.Html.Drawing.Size(800, 600));
+            // Convert HTML to PNG
+            Aspose.Html.Converters.Converter.ConvertHTML(document, options, outputPath);
 
-            // Create an image device targeting the output file
-            var device = new Aspose.Html.Rendering.Image.ImageDevice(renderingOptions, outputPath);
-
-            // Render the document to PNG
-            document.RenderTo(device);
+            Console.WriteLine("Conversion completed successfully.");
         }
-        catch (System.Exception ex)
+        catch (Exception ex)
         {
-            System.Console.WriteLine(ex.Message);
+            Console.WriteLine(ex.Message);
         }
     }
 }

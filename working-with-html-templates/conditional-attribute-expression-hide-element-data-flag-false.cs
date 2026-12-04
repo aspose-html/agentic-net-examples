@@ -1,6 +1,7 @@
 // Include a conditional attribute expression to hide an element when a data flag is false.
 
 using System;
+using Aspose.Html;
 
 class Program
 {
@@ -8,26 +9,46 @@ class Program
     {
         try
         {
-            string inputHtml = "<!DOCTYPE html><html><body><div id=\"myDiv\">Content</div></body></html>";
-            bool isVisible = false;
+            string inputPath = "input.html";
             string outputPath = "output.html";
+            bool showFlag = false; // data flag
 
-            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(inputHtml, "about:blank"))
+            // Create a minimal sample input file if it does not exist
+            if (!System.IO.File.Exists(inputPath))
             {
-                Aspose.Html.Dom.Element element = (Aspose.Html.Dom.Element)document.GetElementById("myDiv");
-                if (!isVisible)
-                {
-                    element.SetAttribute("hidden", "true");
-                }
-
-                document.Save(outputPath);
+                string sampleHtml = "<!DOCTYPE html><html><head><title>Sample</title></head><body>" +
+                                    "<div data-show=\"true\">Visible Content</div>" +
+                                    "<p data-show=\"true\">Another Element</p>" +
+                                    "</body></html>";
+                System.IO.File.WriteAllText(inputPath, sampleHtml);
             }
 
-            System.Console.WriteLine("HTML processed and saved to " + outputPath);
+            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(inputPath);
+
+            // Find elements with the custom data-show attribute
+            Aspose.Html.Collections.NodeList elements = document.QuerySelectorAll("[data-show]");
+
+            for (int i = 0; i < elements.Length; i++)
+            {
+                Aspose.Html.Dom.Element el = (Aspose.Html.Dom.Element)elements[i];
+                // Conditional attribute expression: hide element when flag is false
+                if (!showFlag)
+                {
+                    el.SetAttribute("style", "display:none");
+                }
+                else
+                {
+                    // Ensure element is visible if flag is true
+                    el.RemoveAttribute("style");
+                }
+            }
+
+            document.Save(outputPath);
+            Console.WriteLine($"Document processed and saved to '{outputPath}'.");
         }
         catch (Exception ex)
         {
-            System.Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

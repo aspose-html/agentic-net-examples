@@ -4,28 +4,35 @@ using System;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
-            string html = "<html><body><h1 style='color:red;'>Hello, Aspose!</h1></body></html>";
-            string baseUri = "about:blank";
-            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(html, baseUri);
-
-            Aspose.Html.Rendering.Image.ImageRenderingOptions options = new Aspose.Html.Rendering.Image.ImageRenderingOptions();
-            options.PageSetup.AnyPage = new Aspose.Html.Drawing.Page(new Aspose.Html.Drawing.Size(800, 600));
-            options.BackgroundColor = System.Drawing.Color.Transparent;
-
+            // Sample HTML content
+            string htmlContent = "<html><body><h1 style='color:red;'>Hello, World!</h1></body></html>";
+            // Output PNG file path
             string outputPath = "output.png";
-            Aspose.Html.Rendering.Image.ImageDevice device = new Aspose.Html.Rendering.Image.ImageDevice(options, outputPath);
 
-            document.RenderTo(device);
+            // Load HTML from string (inline content)
+            var document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
 
-            Console.WriteLine("PNG image saved to " + System.IO.Path.GetFullPath(outputPath));
+            // Configure rendering options
+            var renderOptions = new Aspose.Html.Rendering.Image.ImageRenderingOptions();
+            renderOptions.PageSetup.AnyPage = new Aspose.Html.Drawing.Page(new Aspose.Html.Drawing.Size(800, 600));
+            renderOptions.BackgroundColor = System.Drawing.Color.Transparent;
+
+            // Create image device with the options and output path
+            var device = new Aspose.Html.Rendering.Image.ImageDevice(renderOptions, outputPath);
+
+            // Render the document to PNG
+            var renderer = new Aspose.Html.Rendering.HtmlRenderer();
+            renderer.Render(device, document);
+
+            System.Console.WriteLine("HTML has been rendered to PNG successfully: " + outputPath);
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
+            System.Console.WriteLine("Error: " + ex.Message);
         }
     }
 }

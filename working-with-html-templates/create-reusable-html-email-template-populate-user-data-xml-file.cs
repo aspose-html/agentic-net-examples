@@ -2,10 +2,6 @@
 
 using System;
 using System.IO;
-using Aspose.Html;
-using Aspose.Html.Converters;
-using Aspose.Html.Loading;
-using Aspose.Html.Saving;
 
 class Program
 {
@@ -14,9 +10,9 @@ class Program
         try
         {
             // Define file paths
-            string templatePath = "template.html";
-            string dataPath = "data.xml";
-            string resultPath = "result.html";
+            string templatePath = "email_template.html";
+            string dataPath = "user_data.xml";
+            string outputPath = "email_output.html";
 
             // Create a simple HTML email template if it does not exist
             if (!File.Exists(templatePath))
@@ -26,11 +22,11 @@ class Program
 <html>
 <head>
     <meta charset=""UTF-8"">
-    <title>Email Template</title>
+    <title>Welcome Email</title>
 </head>
 <body>
-    <h1>Hello, {{Name}}!</h1>
-    <p>We have your email as: {{Email}}</p>
+    <h1>Hello {{FirstName}} {{LastName}}!</h1>
+    <p>We are glad to have you with us.</p>
 </body>
 </html>";
                 File.WriteAllText(templatePath, templateContent);
@@ -40,33 +36,29 @@ class Program
             if (!File.Exists(dataPath))
             {
                 string xmlContent = @"
-<Users>
-    <User>
-        <Name>John Doe</Name>
-        <Email>john.doe@example.com</Email>
-    </User>
-</Users>";
+<User>
+    <FirstName>John</FirstName>
+    <LastName>Doe</LastName>
+</User>";
                 File.WriteAllText(dataPath, xmlContent);
             }
 
             // Load template data from XML
-            TemplateData templateData = new TemplateData(dataPath);
+            Aspose.Html.Converters.TemplateData templateData = new Aspose.Html.Converters.TemplateData(dataPath);
+
+            // Load template options (default)
+            Aspose.Html.Loading.TemplateLoadOptions options = new Aspose.Html.Loading.TemplateLoadOptions();
 
             // Load the HTML template document
-            HTMLDocument templateDocument = new HTMLDocument(templatePath, new Configuration());
+            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(templatePath, new Aspose.Html.Configuration());
 
-            // Set template load options (default)
-            TemplateLoadOptions options = new TemplateLoadOptions();
-
-            // Convert the template with data
-            HTMLDocument resultDocument = Aspose.Html.Converters.Converter.ConvertTemplate(templateDocument, templateData, options);
-
-            // Save the populated result
-            resultDocument.Save(resultPath, new HTMLSaveOptions());
+            // Perform template conversion
+            Aspose.Html.Converters.Converter.ConvertTemplate(document, templateData, options, outputPath);
 
             // Clean up
-            resultDocument.Dispose();
-            templateDocument.Dispose();
+            document.Dispose();
+
+            Console.WriteLine("Email template generated successfully at: " + Path.GetFullPath(outputPath));
         }
         catch (Exception ex)
         {

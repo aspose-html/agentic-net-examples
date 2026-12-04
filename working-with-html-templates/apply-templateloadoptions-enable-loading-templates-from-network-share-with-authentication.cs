@@ -4,10 +4,10 @@ using System;
 using System.Net;
 using Aspose.Html.Net;
 
-class MyCredentialHandler : Aspose.Html.Net.MessageHandler
+class NetworkCredentialHandler : Aspose.Html.Net.MessageHandler
 {
     private readonly ICredentials _credentials;
-    public MyCredentialHandler(ICredentials credentials)
+    public NetworkCredentialHandler(ICredentials credentials)
     {
         _credentials = credentials;
     }
@@ -24,20 +24,29 @@ class Program
     {
         try
         {
-            // Create configuration and add credential handler for network access
-            Aspose.Html.Configuration configuration = new Aspose.Html.Configuration();
-            Aspose.Html.Services.INetworkService networkService = configuration.GetService<Aspose.Html.Services.INetworkService>();
-            networkService.MessageHandlers.Add(new MyCredentialHandler(new NetworkCredential("username", "password")));
+            // Network credentials for the UNC share
+            var credentials = new NetworkCredential("username", "password");
+            var credentialHandler = new NetworkCredentialHandler(credentials);
 
-            // Path to the template on a network share (UNC path)
-            string templatePath = @"\\myserver\share\template.html";
+            // Create configuration and attach the credential handler
+            var configuration = new Aspose.Html.Configuration();
+            var networkService = configuration.GetService<Aspose.Html.Services.INetworkService>();
+            networkService.MessageHandlers.Add(credentialHandler);
 
-            // Load the template using the configuration with authentication
-            using Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(templatePath, configuration);
+            // Template load options (e.g., case‑sensitive names)
+            var templateLoadOptions = new Aspose.Html.Loading.TemplateLoadOptions();
+            templateLoadOptions.NamesAreCaseSensitive = false;
 
-            // Output some information to verify loading
-            Console.WriteLine("Template loaded successfully.");
-            Console.WriteLine("Document title: " + document.Title);
+            // Path to the template on a network share
+            string templatePath = @"\\server\share\template.html";
+
+            // Load the template using the configuration (credentials are applied)
+            using (var document = new Aspose.Html.HTMLDocument(templatePath, configuration))
+            {
+                // Output some information to verify loading succeeded
+                Console.WriteLine("Document title: " + document.Title);
+                Console.WriteLine("HTML length: " + (document.DocumentElement != null ? document.DocumentElement.OuterHTML.Length : 0));
+            }
         }
         catch (Exception ex)
         {

@@ -9,72 +9,45 @@ class Program
     {
         try
         {
-            // Define paths
-            string inputFolder = "Input";
-            string outputFolder = "Output";
-            string xmlPath = Path.Combine(inputFolder, "data.xml");
-            string templatePath = Path.Combine(inputFolder, "template.html");
-            string resultPath = Path.Combine(outputFolder, "result.html");
-
-            // Ensure folders exist
-            if (!Directory.Exists(inputFolder)) Directory.CreateDirectory(inputFolder);
-            if (!Directory.Exists(outputFolder)) Directory.CreateDirectory(outputFolder);
-
-            // Create sample XML data if not present
-            if (!File.Exists(xmlPath))
-            {
-                string xmlContent = @"<?xml version=""1.0"" encoding=""utf-8""?>
-<root>
-  <category name=""Fruits"">
-    <item name=""Apple"" />
-    <item name=""Banana"" />
-  </category>
-  <category name=""Vegetables"">
-    <item name=""Carrot"" />
-    <item name=""Lettuce"" />
-  </category>
+            // Sample hierarchical XML data
+            string xmlData = @"<root>
+    <item name='Item 1'>
+        <item name='Subitem 1.1' />
+        <item name='Subitem 1.2' />
+    </item>
+    <item name='Item 2' />
 </root>";
-                File.WriteAllText(xmlPath, xmlContent);
-            }
 
-            // Create sample HTML template if not present
-            if (!File.Exists(templatePath))
-            {
-                string templateContent = @"<!DOCTYPE html>
-<html>
-<head><title>Sample List</title></head>
+            // Template HTML with a placeholder for the data
+            string templateHtml = @"<html>
+<head><title>Sample Template</title></head>
 <body>
-<h1>Products</h1>
-<ul data-repeat=""category"">
-  <li>
-    <strong>{{category/@name}}</strong>
-    <ul data-repeat=""item"">
-      <li>{{item/@name}}</li>
-    </ul>
-  </li>
-</ul>
+<h1>Catalog</h1>
+{{content}}
 </body>
 </html>";
-                File.WriteAllText(templatePath, templateContent);
-            }
 
-            // Load template document
-            var document = new Aspose.Html.HTMLDocument(templatePath, new Aspose.Html.Configuration());
+            // Load the template as an HTMLDocument (inline content)
+            var templateDoc = new Aspose.Html.HTMLDocument(templateHtml, "about:blank");
 
-            // Load hierarchical XML data
-            var templateData = new Aspose.Html.Converters.TemplateData(xmlPath);
+            // Prepare template data from the XML string
+            var templateData = new Aspose.Html.Converters.TemplateData(xmlData);
 
-            // Template load options (default)
-            var options = new Aspose.Html.Loading.TemplateLoadOptions();
+            // Load options (default)
+            var loadOptions = new Aspose.Html.Loading.TemplateLoadOptions();
 
-            // Perform conversion
-            Aspose.Html.Converters.Converter.ConvertTemplate(document, templateData, options, resultPath);
+            // Convert the template with the hierarchical data
+            var resultDoc = Aspose.Html.Converters.Converter.ConvertTemplate(templateDoc, templateData, loadOptions);
 
-            Console.WriteLine($"Template conversion completed. Result saved to: {resultPath}");
+            // Save the resulting HTML
+            string outputPath = Path.Combine(Directory.GetCurrentDirectory(), "output.html");
+            resultDoc.Save(outputPath);
+
+            Console.WriteLine("Template conversion completed. Output saved to: " + outputPath);
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error: {ex.Message}");
+            Console.WriteLine(ex.Message);
         }
     }
 }

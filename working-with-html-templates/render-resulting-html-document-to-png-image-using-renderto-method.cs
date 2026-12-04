@@ -8,27 +8,21 @@ class Program
     {
         try
         {
-            // Define inline HTML content
-            string htmlCode = "<html><body><h1>Hello, Aspose.HTML!</h1></body></html>";
-            // Base URI required for inline content
-            string baseUri = "about:blank";
-
-            // Load the HTML document from the string
-            Aspose.Html.HTMLDocument htmlDocument = new Aspose.Html.HTMLDocument(htmlCode, baseUri);
-
-            // Output PNG file path
+            // Define HTML content and output path
+            string htmlContent = "<html><body><h1>Hello, World!</h1></body></html>";
             string outputPath = "output.png";
 
-            // Configure image rendering options (default settings)
+            // Load HTML document from inline content
+            Aspose.Html.HTMLDocument htmlDocument = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
+
+            // Configure image rendering options
             Aspose.Html.Rendering.Image.ImageRenderingOptions imgOptions = new Aspose.Html.Rendering.Image.ImageRenderingOptions();
 
-            // Create an image device that writes to the specified file
+            // Create image device with the specified output path
             Aspose.Html.Rendering.Image.ImageDevice imgDevice = new Aspose.Html.Rendering.Image.ImageDevice(imgOptions, outputPath);
 
-            // Render the HTML document to the image device (produces PNG)
+            // Render the HTML document to PNG image
             htmlDocument.RenderTo(imgDevice);
-
-            Console.WriteLine("HTML rendered to PNG successfully: " + outputPath);
         }
         catch (Exception ex)
         {
