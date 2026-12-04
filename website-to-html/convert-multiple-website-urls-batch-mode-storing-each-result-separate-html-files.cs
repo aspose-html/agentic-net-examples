@@ -2,6 +2,7 @@
 
 using System;
 using System.IO;
+using Aspose.Html;
 
 class Program
 {
@@ -9,34 +10,29 @@ class Program
     {
         try
         {
-            // Prepare output directory
             string outputDir = Path.Combine(Directory.GetCurrentDirectory(), "output");
             Directory.CreateDirectory(outputDir);
 
-            // Input URLs
             string[] inputs = new string[]
             {
                 "https://example.com",
-                "https://www.wikipedia.org"
+                "https://example.org"
             };
 
             for (int i = 0; i < inputs.Length; i++)
             {
                 string url = inputs[i];
-                string outputPath = Path.Combine(outputDir, $"page{i + 1}.html");
-
-                using (var document = new Aspose.Html.HTMLDocument(url))
-                {
-                    var options = new Aspose.Html.Saving.HTMLSaveOptions();
-                    document.Save(outputPath, options);
-                }
+                HTMLDocument document = new HTMLDocument(url);
+                string fileName = $"page_{i + 1}.html";
+                string outputPath = Path.Combine(outputDir, fileName);
+                document.Save(outputPath);
+                document.Dispose();
+                Console.WriteLine($"Saved {url} to {outputPath}");
             }
-
-            Console.WriteLine("Conversion completed successfully.");
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine(ex.Message);
         }
     }
 }

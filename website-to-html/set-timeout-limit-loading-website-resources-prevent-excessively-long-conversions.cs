@@ -2,28 +2,25 @@
 
 using System;
 
-public class Program
+class Program
 {
-    public static void Main()
+    static void Main()
     {
         try
         {
             string url = "https://example.com";
             Aspose.Html.Net.RequestMessage request = new Aspose.Html.Net.RequestMessage(url);
             request.Timeout = System.TimeSpan.FromSeconds(10);
-
-            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(request))
-            {
-                Aspose.Html.Saving.HTMLSaveOptions options = new Aspose.Html.Saving.HTMLSaveOptions();
-                options.ResourceHandlingOptions.MaxHandlingDepth = 5;
-                document.Save("output.html", options);
-            }
-
-            System.Console.WriteLine("Conversion completed successfully.");
+            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(request);
+            Aspose.Html.Saving.HTMLSaveOptions options = new Aspose.Html.Saving.HTMLSaveOptions();
+            options.ResourceHandlingOptions.MaxHandlingDepth = 5;
+            string outputPath = "output.html";
+            document.Save(outputPath, options);
+            Console.WriteLine("Document saved successfully.");
         }
-        catch (System.Exception ex)
+        catch (Exception ex)
         {
-            System.Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

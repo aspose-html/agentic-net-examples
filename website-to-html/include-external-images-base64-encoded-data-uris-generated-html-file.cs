@@ -1,55 +1,62 @@
 // Include external images as base64‑encoded data URIs within the generated HTML file.
 
 using System;
+using System.IO;
+using System.Net.Http;
+using System.Threading.Tasks;
+using Aspose.Html;
+using Aspose.Html.Collections;
+using Aspose.Html.Dom;
 
-public class Program
+class Program
 {
-    public static async System.Threading.Tasks.Task Main(string[] args)
+    static async Task Main(string[] args)
     {
         try
         {
             string inputPath = "input.html";
             string outputPath = "output.html";
 
-            if (!System.IO.File.Exists(inputPath))
+            // Create a minimal sample HTML file if it does not exist
+            if (!File.Exists(inputPath))
             {
-                string sampleHtml = "<html><body><h1>Sample</h1><img src=\"https://via.placeholder.com/150\" alt=\"sample\"/></body></html>";
-                System.IO.File.WriteAllText(inputPath, sampleHtml);
+                string sampleHtml = "<!DOCTYPE html><html><head><title>Sample</title></head><body><img src=\"https://example.com/image.png\" alt=\"Sample Image\"/></body></html>";
+                File.WriteAllText(inputPath, sampleHtml);
             }
 
-            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(inputPath))
-            using (System.Net.Http.HttpClient httpClient = new System.Net.Http.HttpClient())
+            using (HTMLDocument document = new HTMLDocument(inputPath))
+            using (HttpClient httpClient = new HttpClient())
             {
-                Aspose.Html.Collections.HTMLCollection images = document.GetElementsByTagName("img");
+                HTMLCollection images = document.GetElementsByTagName("img");
                 for (int i = 0; i < images.Length; i++)
                 {
-                    Aspose.Html.Dom.Element imageElement = (Aspose.Html.Dom.Element)images[i];
+                    Element imageElement = (Element)images[i];
                     string src = imageElement.GetAttribute("src");
                     if (string.IsNullOrWhiteSpace(src))
                     {
                         continue;
                     }
 
-                    System.Uri baseUri = new System.Uri(document.BaseURI.ToString(), System.UriKind.Absolute);
-                    System.Uri resolvedUri = new System.Uri(baseUri, src);
+                    Uri baseUri = new Uri(document.BaseURI, UriKind.Absolute);
+                    Uri resolvedUri = new Uri(baseUri, src);
                     byte[] imageBytes = await httpClient.GetByteArrayAsync(resolvedUri.AbsoluteUri);
-                    string mimeType = GetMimeType(System.IO.Path.GetExtension(resolvedUri.AbsolutePath));
-                    string dataUri = "data:" + mimeType + ";base64," + System.Convert.ToBase64String(imageBytes);
+                    string mimeType = GetMimeType(Path.GetExtension(resolvedUri.AbsolutePath));
+                    string dataUri = "data:" + mimeType + ";base64," + Convert.ToBase64String(imageBytes);
                     imageElement.SetAttribute("src", dataUri);
                 }
 
                 document.Save(outputPath);
             }
 
-            System.Console.WriteLine("HTML saved with embedded images to: " + outputPath);
+            Console.WriteLine("HTML saved with embedded images to: " + outputPath);
         }
-        catch (System.Exception ex)
+        catch (Exception ex)
         {
-            System.Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine("Error: " + ex.Message);
         }
     }
 
-    private static string GetMimeType(string extension)
+    static string GetMimeType(string extension)
     {
         switch (extension.ToLowerInvariant())
         {

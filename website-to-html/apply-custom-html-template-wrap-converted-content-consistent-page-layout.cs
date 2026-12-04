@@ -1,10 +1,10 @@
 // Apply a custom HTML template to wrap converted content for a consistent page layout.
 
 using System;
+using System.IO;
 using Aspose.Html;
 using Aspose.Html.Converters;
 using Aspose.Html.Loading;
-using Aspose.Html.IO;
 
 class Program
 {
@@ -14,29 +14,42 @@ class Program
         {
             // Define file paths
             string sourcePath = "source.html";
-            string templateDataPath = "template.html";
+            string templatePath = "template.html";
             string resultPath = "result.html";
 
-            // Create a minimal source HTML file if it does not exist
-            if (!System.IO.File.Exists(sourcePath))
+            // Create minimal source HTML if it does not exist
+            if (!File.Exists(sourcePath))
             {
-                System.IO.File.WriteAllText(sourcePath, "<html><body><h1>Hello, World!</h1></body></html>");
+                File.WriteAllText(sourcePath, "<div>Hello, World!</div>");
             }
 
-            // Create a minimal template HTML file if it does not exist
-            if (!System.IO.File.Exists(templateDataPath))
+            // Create minimal template HTML if it does not exist
+            if (!File.Exists(templatePath))
             {
-                // The template should contain a placeholder for the content, e.g., {{content}}
-                System.IO.File.WriteAllText(templateDataPath, "<html><head><title>My Template</title></head><body>{{content}}</body></html>");
+                // The template can contain a placeholder where the source content will be inserted.
+                // For demonstration, we place a comment <!--CONTENT--> that Aspose.Html will replace.
+                string templateContent = @"
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Wrapped Page</title>
+</head>
+<body>
+    <header><h1>My Site Header</h1></header>
+    <!--CONTENT-->
+    <footer><p>Footer information</p></footer>
+</body>
+</html>";
+                File.WriteAllText(templatePath, templateContent);
             }
 
-            // Load the source document
+            // Load the source HTML document
             Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(sourcePath, new Aspose.Html.Configuration());
 
-            // Load the template data
-            Aspose.Html.Converters.TemplateData templateData = new Aspose.Html.Converters.TemplateData(templateDataPath);
+            // Prepare template data
+            Aspose.Html.Converters.TemplateData templateData = new Aspose.Html.Converters.TemplateData(templatePath);
 
-            // Set template load options (default)
+            // Load template options (default options are sufficient)
             Aspose.Html.Loading.TemplateLoadOptions options = new Aspose.Html.Loading.TemplateLoadOptions();
 
             // Apply the template to the source document
@@ -44,12 +57,12 @@ class Program
 
             // Save the resulting document
             resultDocument.Save(resultPath);
-            
-            Console.WriteLine("Template applied and result saved to: " + resultPath);
+
+            Console.WriteLine($"Template applied successfully. Result saved to '{resultPath}'.");
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine("An error occurred: " + ex.Message);
         }
     }
 }

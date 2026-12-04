@@ -17,13 +17,22 @@ class Program
             string outputDirectory = "output";
             System.IO.Directory.CreateDirectory(outputDirectory);
 
-            string csvPath = System.IO.Path.Combine(outputDirectory, "summary.csv");
+            string csvPath = System.IO.Path.Combine(outputDirectory, "report.csv");
             using (System.IO.StreamWriter csvWriter = new System.IO.StreamWriter(csvPath, false))
             {
                 csvWriter.WriteLine("URL,OutputPath,Status");
                 foreach (string url in urls)
                 {
-                    string fileName = "output_" + System.Guid.NewGuid().ToString("N") + ".html";
+                    string fileName = System.IO.Path.GetFileName(new System.Uri(url).AbsolutePath);
+                    if (string.IsNullOrEmpty(fileName))
+                    {
+                        fileName = "index.html";
+                    }
+                    else if (!fileName.EndsWith(".html", StringComparison.OrdinalIgnoreCase))
+                    {
+                        fileName += ".html";
+                    }
+
                     string outputPath = System.IO.Path.Combine(outputDirectory, fileName);
                     string status;
                     try
@@ -32,19 +41,20 @@ class Program
                         document.Save(outputPath);
                         status = "Success";
                     }
-                    catch (System.Exception ex)
+                    catch (Exception ex)
                     {
                         status = "Failed: " + ex.Message;
                     }
+
                     csvWriter.WriteLine($"{url},{outputPath},{status}");
                 }
             }
 
-            System.Console.WriteLine("Processing completed. Summary report saved to: " + csvPath);
+            Console.WriteLine("Processing completed. Report saved to " + csvPath);
         }
-        catch (System.Exception e)
+        catch (Exception ex)
         {
-            System.Console.WriteLine("Error: " + e.Message);
+            Console.WriteLine("Error: " + ex.Message);
         }
     }
 }

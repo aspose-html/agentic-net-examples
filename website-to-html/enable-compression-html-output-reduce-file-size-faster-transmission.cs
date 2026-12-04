@@ -1,6 +1,8 @@
 // Enable compression of the HTML output to reduce file size for faster transmission.
 
 using System;
+using System.IO;
+using System.IO.Compression;
 
 class Program
 {
@@ -8,24 +10,33 @@ class Program
     {
         try
         {
-            string htmlContent = "<!DOCTYPE html><html><head><title>Sample</title></head><body><h1>Hello, Aspose.HTML!</h1></body></html>";
-            string inputPath = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "sample.html");
-            System.IO.File.WriteAllText(inputPath, htmlContent);
+            // Sample HTML content
+            string htmlContent = "<!DOCTYPE html><html><head><title>Sample</title></head><body><h1>Hello World</h1></body></html>";
+            string baseUri = "about:blank";
 
-            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(inputPath))
+            // Load HTML from string
+            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, baseUri))
             {
-                Aspose.Html.Saving.HTMLSaveOptions options = new Aspose.Html.Saving.HTMLSaveOptions();
-                // If compression is supported, you could enable it:
-                // options.Compression = Aspose.Html.Saving.Compression.GZip;
+                // Save HTML to a file
+                string htmlPath = Path.Combine(Path.GetTempPath(), "sample.html");
+                document.Save(htmlPath);
 
-                string outputPath = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "compressed.html");
-                document.Save(outputPath, options);
-                Console.WriteLine("Compressed HTML saved to: " + outputPath);
+                // Compress the saved HTML file using GZip
+                string gzPath = Path.Combine(Path.GetTempPath(), "sample.html.gz");
+                using (FileStream originalFile = File.OpenRead(htmlPath))
+                using (FileStream compressedFile = File.Create(gzPath))
+                using (GZipStream compressionStream = new GZipStream(compressedFile, CompressionLevel.Optimal))
+                {
+                    originalFile.CopyTo(compressionStream);
+                }
+
+                Console.WriteLine($"HTML saved to: {htmlPath}");
+                Console.WriteLine($"Compressed HTML saved to: {gzPath}");
             }
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
+            Console.Error.WriteLine($"Error: {ex.Message}");
         }
     }
 }
