@@ -8,16 +8,34 @@ class Program
     {
         try
         {
-            string inputPath = System.IO.Path.Combine(System.Environment.CurrentDirectory, "sample.html");
+            // Define input HTML file path
+            string inputPath = "sample.html";
+
+            // Create a minimal sample HTML file if it does not exist
             if (!System.IO.File.Exists(inputPath))
             {
-                string htmlContent = "<!DOCTYPE html><html><head><script src=\"https://cdn.example.com/lib.js\"></script><script>console.log('inline');</script></head><body><script src=\"/scripts/app.js\"></script></body></html>";
-                System.IO.File.WriteAllText(inputPath, htmlContent);
+                string sampleHtml = @"<!DOCTYPE html>
+<html>
+<head>
+    <title>Sample</title>
+    <script src=""https://cdn.example.com/lib.js""></script>
+    <script src=""https://analytics.example.org/track.js""></script>
+    <script>console.log('inline script');</script>
+</head>
+<body>
+    <h1>Hello World</h1>
+</body>
+</html>";
+                System.IO.File.WriteAllText(inputPath, sampleHtml);
             }
 
+            // Load the HTML document
             Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(inputPath);
+
+            // Get all <script> elements
             Aspose.Html.Collections.HTMLCollection scriptElements = document.GetElementsByTagName("script");
 
+            // Iterate and output external script src URLs
             for (int i = 0; i < scriptElements.Length; i++)
             {
                 Aspose.Html.Dom.Element scriptElement = (Aspose.Html.Dom.Element)scriptElements[i];
@@ -30,7 +48,7 @@ class Program
         }
         catch (System.Exception ex)
         {
-            System.Console.WriteLine(ex.Message);
+            System.Console.WriteLine("Error: " + ex.Message);
         }
     }
 }

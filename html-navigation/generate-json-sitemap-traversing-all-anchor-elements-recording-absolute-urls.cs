@@ -2,44 +2,43 @@
 
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Text.Json;
 using Aspose.Html;
+using Aspose.Html.Collections;
+using Aspose.Html.Dom;
+using Aspose.Html;
 
-class Program
+public class Program
 {
-    static void Main()
+    public static void Main(string[] args)
     {
         try
         {
-            string htmlContent = "<html><body>" +
-                                 "<a href=\"https://example.com/page1\">Page1</a>" +
-                                 "<a href=\"/page2\">Page2</a>" +
-                                 "<a href=\"page3.html\">Page3</a>" +
-                                 "</body></html>";
-
-            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank"))
+            string htmlContent = "<!DOCTYPE html><html><head><title>Test</title></head><body><a href=\"page1.html\">Page 1</a><a href=\"https://external.com/page2\">External</a></body></html>";
+            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "https://example.com/"))
             {
-                Aspose.Html.Collections.HTMLCollection anchorCollection = document.GetElementsByTagName("a");
-                List<string> absoluteUrls = new List<string>();
-
-                for (int i = 0; i < anchorCollection.Length; i++)
+                Aspose.Html.Collections.HTMLCollection anchors = document.GetElementsByTagName("a");
+                System.Collections.Generic.List<string> urls = new System.Collections.Generic.List<string>();
+                for (int i = 0; i < anchors.Length; i++)
                 {
-                    Aspose.Html.Dom.Element anchor = anchorCollection[i];
-                    string href = anchor.GetAttribute("href");
-                    if (string.IsNullOrEmpty(href))
-                        continue;
-
-                    Aspose.Html.Url resolvedUrl = new Aspose.Html.Url(href, document.BaseURI);
-                    absoluteUrls.Add(resolvedUrl.ToString());
+                    Aspose.Html.Dom.Element link = (Aspose.Html.Dom.Element)anchors[i];
+                    string href = link.GetAttribute("href");
+                    if (!string.IsNullOrEmpty(href))
+                    {
+                        Aspose.Html.Url absoluteUrl = new Aspose.Html.Url(href, document.BaseURI);
+                        urls.Add(absoluteUrl.Href);
+                    }
                 }
-
-                string jsonSitemap = JsonSerializer.Serialize(absoluteUrls, new JsonSerializerOptions { WriteIndented = true });
-                Console.WriteLine(jsonSitemap);
+                string json = System.Text.Json.JsonSerializer.Serialize(urls, new System.Text.Json.JsonSerializerOptions { WriteIndented = true });
+                string outputPath = "sitemap.json";
+                System.IO.File.WriteAllText(outputPath, json);
+                System.Console.WriteLine($"Sitemap generated with {urls.Count} URLs at {outputPath}");
             }
         }
-        catch (Exception ex)
+        catch (System.Exception ex)
         {
-            Console.WriteLine($"Error: {ex.Message}");
+            System.Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

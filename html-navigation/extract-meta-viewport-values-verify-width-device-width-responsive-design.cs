@@ -8,33 +8,46 @@ class Program
     {
         try
         {
-            string html = "<!DOCTYPE html><html><head>" +
-                          "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">" +
-                          "<meta name=\"description\" content=\"test\">" +
-                          "<meta name=\"viewport\" content=\"initial-scale=1\">" +
-                          "</head><body></body></html>";
+            // Sample HTML content with meta viewport tags
+            string htmlContent = @"
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <meta name=""viewport"" content=""width=device-width, initial-scale=1"">
+                    <meta name=""viewport"" content=""initial-scale=1"">
+                    <meta charset=""UTF-8"">
+                </head>
+                <body>
+                    <h1>Sample Page</h1>
+                </body>
+                </html>";
 
-            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(html, "about:blank"))
+            // Load HTML document from inline content
+            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank"))
             {
-                Aspose.Html.Collections.HTMLCollection metas = document.GetElementsByTagName("meta");
-                bool anyViewport = false;
+                // Get all <meta> elements
+                Aspose.Html.Collections.HTMLCollection metaElements = document.GetElementsByTagName("meta");
 
-                for (int i = 0; i < metas.Length; i++)
+                bool anyViewportFound = false;
+                for (int i = 0; i < metaElements.Length; i++)
                 {
-                    Aspose.Html.HTMLElement meta = (Aspose.Html.HTMLElement)metas[i];
-                    string name = meta.GetAttribute("name");
-                    if (!string.IsNullOrEmpty(name) && name.Equals("viewport", StringComparison.OrdinalIgnoreCase))
+                    Aspose.Html.HTMLElement element = (Aspose.Html.HTMLElement)metaElements[i];
+                    string nameAttr = element.GetAttribute("name");
+                    if (!string.IsNullOrEmpty(nameAttr) && nameAttr.Equals("viewport", StringComparison.OrdinalIgnoreCase))
                     {
-                        anyViewport = true;
-                        string content = meta.GetAttribute("content");
-                        bool hasWidth = !string.IsNullOrEmpty(content) && content.Contains("width=device-width");
-                        Console.WriteLine($"Viewport meta content: \"{content}\" - Contains width=device-width: {hasWidth}");
+                        anyViewportFound = true;
+                        string contentAttr = element.GetAttribute("content") ?? string.Empty;
+                        bool containsWidth = contentAttr.IndexOf("width=device-width", StringComparison.OrdinalIgnoreCase) >= 0;
+                        Console.WriteLine($"Meta viewport content: \"{contentAttr}\"");
+                        Console.WriteLine(containsWidth
+                            ? "✅ Contains width=device-width."
+                            : "❌ Does NOT contain width=device-width.");
                     }
                 }
 
-                if (!anyViewport)
+                if (!anyViewportFound)
                 {
-                    Console.WriteLine("No viewport meta tags found.");
+                    Console.WriteLine("No meta viewport tags were found in the document.");
                 }
             }
         }

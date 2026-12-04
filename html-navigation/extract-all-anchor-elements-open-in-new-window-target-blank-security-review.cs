@@ -2,40 +2,41 @@
 
 using System;
 
-namespace Example
+class Program
 {
-    class Program
+    static void Main()
     {
-        static void Main()
+        try
         {
-            try
-            {
-                string htmlContent = "<html><body>" +
-                    "<a href=\"https://example.com\" target=\"_blank\">Example</a>" +
-                    "<a href=\"https://test.com\">Test</a>" +
-                    "<a href=\"https://blank.com\" target=\"_blank\">Blank</a>" +
-                    "</body></html>";
+            string htmlContent = @"
+                <html>
+                    <head><title>Sample</title></head>
+                    <body>
+                        <a href=""https://example.com/page1"" target=""_blank"">Link 1</a>
+                        <a href=""https://example.com/page2"">Link 2</a>
+                        <a href=""https://example.com/page3"" target=""_blank"">Link 3</a>
+                    </body>
+                </html>";
 
-                using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank"))
+            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank"))
+            {
+                Aspose.Html.Collections.HTMLCollection anchors = document.GetElementsByTagName("a");
+                for (int i = 0; i < anchors.Length; i++)
                 {
-                    Aspose.Html.Collections.HTMLCollection anchors = document.GetElementsByTagName("a");
-                    for (int i = 0; i < anchors.Length; i++)
+                    Aspose.Html.Dom.Element anchor = (Aspose.Html.Dom.Element)anchors[i];
+                    string target = anchor.GetAttribute("target");
+                    if (string.Equals(target, "_blank", StringComparison.OrdinalIgnoreCase))
                     {
-                        Aspose.Html.Dom.Element element = (Aspose.Html.Dom.Element)anchors[i];
-                        string target = element.GetAttribute("target");
-                        if (string.Equals(target, "_blank", StringComparison.OrdinalIgnoreCase))
-                        {
-                            string href = element.GetAttribute("href");
-                            string text = element.TextContent != null ? element.TextContent.Trim() : string.Empty;
-                            Console.WriteLine($"Href: {href}, Text: {text}");
-                        }
+                        string href = anchor.GetAttribute("href");
+                        string text = anchor.TextContent != null ? anchor.TextContent.Trim() : string.Empty;
+                        Console.WriteLine($"Href: {href}, Text: {text}");
                     }
                 }
             }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Error: {ex.Message}");
-            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

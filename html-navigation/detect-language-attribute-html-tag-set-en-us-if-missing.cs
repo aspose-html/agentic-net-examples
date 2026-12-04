@@ -1,6 +1,8 @@
 // Detect the language attribute of the HTML tag and set it to “en‑US” if missing.
 
 using System;
+using System.IO;
+using System.Text;
 
 class Program
 {
@@ -8,9 +10,13 @@ class Program
     {
         try
         {
-            string htmlContent = "<!DOCTYPE html><head><title>Test</title></head><body><p>Hello</p></body></html>";
+            // Sample HTML content without a language attribute on the <html> tag
+            string htmlContent = "<!DOCTYPE html><html><head><title>Sample</title></head><body><p>Hello, World!</p></body></html>";
+
+            // Load the HTML content into a document (base URI is a placeholder)
             Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
 
+            // Find the <html> element
             Aspose.Html.Collections.HTMLCollection elements = document.GetElementsByTagName("html");
             for (int i = 0; i < elements.Length; i++)
             {
@@ -22,9 +28,11 @@ class Program
                 }
             }
 
-            string outputPath = "output.html";
+            // Save the modified document
+            string outputPath = Path.Combine(Directory.GetCurrentDirectory(), "output.html");
             document.Save(outputPath);
-            Console.WriteLine($"Document saved to {outputPath}");
+
+            Console.WriteLine($"Document saved to: {outputPath}");
         }
         catch (Exception ex)
         {

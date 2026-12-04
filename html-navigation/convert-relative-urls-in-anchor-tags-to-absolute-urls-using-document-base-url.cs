@@ -1,34 +1,51 @@
 // Convert relative URLs in anchor tags to absolute URLs using the document’s base URL.
 
 using System;
+using Aspose.Html;
+using Aspose.Html.Dom;
+using Aspose.Html.Net;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
-            string baseUri = "https://example.com/";
-            string htmlContent = "<html><head><base href='https://example.com/'></head><body><a href='page1.html'>Link1</a><a href='/abs/page2.html'>Link2</a><a href='https://other.com/page3.html'>Link3</a></body></html>";
+            // Sample HTML with relative links
+            string htmlContent = "<html><body>" +
+                                 "<a href=\"page1.html\">Page 1</a>" +
+                                 "<a href=\"/folder/page2.html\">Page 2</a>" +
+                                 "<a href=\"https://external.com/page3.html\">External</a>" +
+                                 "</body></html>";
 
-            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, baseUri);
+            // Base URL for resolving relative URLs
+            string baseUrl = "https://example.com/subdir/";
 
-            foreach (Aspose.Html.Dom.Element linkElement in document.Links)
+            // Load HTML document with base URL
+            HTMLDocument document = new HTMLDocument(htmlContent, baseUrl);
+
+            // Convert all anchor hrefs to absolute URLs
+            foreach (Element linkElement in document.Links)
             {
                 string href = linkElement.GetAttribute("href");
                 if (string.IsNullOrEmpty(href))
                     continue;
 
-                Aspose.Html.Url resolvedUrl = new Aspose.Html.Url(href, document.BaseURI);
-                linkElement.SetAttribute("href", resolvedUrl.ToString());
+                // Resolve relative URL against the document's base URI
+                Url resolvedUrl = new Url(href, document.BaseURI);
+
+                // Update the href attribute with the absolute URL
+                linkElement.SetAttribute("href", resolvedUrl.Href);
             }
 
+            // Output the modified HTML
             string resultHtml = document.DocumentElement.OuterHTML;
-            System.Console.WriteLine(resultHtml);
+            Console.WriteLine("Modified HTML:");
+            Console.WriteLine(resultHtml);
         }
-        catch (System.Exception ex)
+        catch (Exception ex)
         {
-            System.Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine("Error: " + ex.Message);
         }
     }
 }

@@ -2,6 +2,8 @@
 
 using System;
 using System.Text.RegularExpressions;
+using Aspose.Html.Dom;
+using Aspose.Html.Dom.XPath;
 
 class Program
 {
@@ -9,27 +11,34 @@ class Program
     {
         try
         {
-            string html = "<html><body><p>Contact us at 123-456-7890 or (555) 123 4567.</p><div>Another number: 987.654.3210</div></body></html>";
-            var document = new Aspose.Html.HTMLDocument(html, "about:blank");
+            string html = @"<html><body>
+                <p>Contact: 123-456-7890</p>
+                <div>Phone: (555) 123 4567</div>
+                <span>Another number: +1 (800) 555-0199</span>
+                </body></html>";
 
-            var result = document.Evaluate("//text()", document, null, Aspose.Html.Dom.XPath.XPathResultType.Any, null);
-            var phoneRegex = new Regex(@"\b\d{3}[-.\s]?\d{3}[-.\s]?\d{4}\b");
-
-            bool anyFound = false;
-            for (Aspose.Html.Dom.Node node; (node = result.IterateNext()) != null;)
+            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(html, "about:blank"))
             {
-                string text = node.TextContent;
-                var matches = phoneRegex.Matches(text);
-                foreach (Match match in matches)
+                IXPathResult result = document.Evaluate(
+                    "//text()",
+                    document,
+                    null,
+                    Aspose.Html.Dom.XPath.XPathResultType.UnorderedNodeIterator,
+                    null);
+
+                Node node;
+                while ((node = result.IterateNext()) != null)
                 {
-                    Console.WriteLine($"Found phone number: {match.Value}");
-                    anyFound = true;
-                }
-            }
+                    string text = node.TextContent;
+                    MatchCollection matches = Regex.Matches(
+                        text,
+                        @"\b(?:\+?\d{1,2}\s*)?(?:\(\d{3}\)|\d{3})[-.\s]?\d{3}[-.\s]?\d{4}\b");
 
-            if (!anyFound)
-            {
-                Console.WriteLine("No phone numbers found.");
+                    foreach (Match match in matches)
+                    {
+                        Console.WriteLine(match.Value);
+                    }
+                }
             }
         }
         catch (Exception ex)

@@ -1,10 +1,6 @@
 // Update existing base tag href attribute to a new domain for site migration.
 
 using System;
-using System.IO;
-using Aspose.Html;
-using Aspose.Html.Collections;
-using Aspose.Html.Dom;
 
 class Program
 {
@@ -12,29 +8,34 @@ class Program
     {
         try
         {
-            string inputPath = "sample.html";
-            string outputPath = "updated.html";
+            string inputPath = "input.html";
+            string outputPath = "output.html";
+            string newDomain = "https://newdomain.com/";
 
-            if (!File.Exists(inputPath))
+            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(inputPath))
             {
-                string sampleHtml = "<!DOCTYPE html><html><head><base href=\"https://old-domain.com/\"/></head><body><p>Hello</p></body></html>";
-                File.WriteAllText(inputPath, sampleHtml);
-            }
-
-            using (HTMLDocument document = new HTMLDocument(inputPath))
-            {
-                HTMLCollection baseElements = document.GetElementsByTagName("base");
+                Aspose.Html.Collections.HTMLCollection baseElements = document.GetElementsByTagName("base");
                 if (baseElements.Length > 0)
                 {
-                    Element baseElement = (Element)baseElements[0];
-                    string newDomain = "https://new-domain.com/";
+                    Aspose.Html.Dom.Element baseElement = (Aspose.Html.Dom.Element)baseElements[0];
                     baseElement.SetAttribute("href", newDomain);
+                }
+                else
+                {
+                    Aspose.Html.Collections.HTMLCollection headElements = document.GetElementsByTagName("head");
+                    if (headElements.Length > 0)
+                    {
+                        Aspose.Html.HTMLElement head = (Aspose.Html.HTMLElement)headElements[0];
+                        Aspose.Html.HTMLElement newBase = (Aspose.Html.HTMLElement)document.CreateElement("base");
+                        newBase.SetAttribute("href", newDomain);
+                        head.AppendChild(newBase);
+                    }
                 }
 
                 document.Save(outputPath);
             }
 
-            Console.WriteLine("Base href updated and saved to " + outputPath);
+            Console.WriteLine("Base tag href updated and document saved to: " + outputPath);
         }
         catch (Exception ex)
         {

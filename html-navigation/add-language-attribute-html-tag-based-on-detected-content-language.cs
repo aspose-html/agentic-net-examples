@@ -8,33 +8,36 @@ class Program
     {
         try
         {
-            string htmlContent = "<html><head><title>Sample</title></head><body>Hello world! Bonjour le monde!</body></html>";
-            string baseUri = "about:blank";
+            // Sample HTML content
+            string htmlContent = "<!DOCTYPE html><html><head><title>Sample</title></head><body><p>Hello world!</p></body></html>";
 
-            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, baseUri);
+            // Load HTML document from inline content
+            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
 
-            // Simple language detection
-            string lang = "en";
+            // Simple language detection (placeholder logic)
+            string language = "en";
             if (htmlContent.Contains("Bonjour"))
             {
-                lang = "fr";
+                language = "fr";
             }
-
-            Aspose.Html.Collections.HTMLCollection htmlElements = document.GetElementsByTagName("html");
-            if (htmlElements.Length > 0)
+            else if (htmlContent.Contains("Hola"))
             {
-                Aspose.Html.Dom.Element htmlElement = (Aspose.Html.Dom.Element)htmlElements[0];
-                htmlElement.SetAttribute("lang", lang);
+                language = "es";
             }
 
+            // Add or update the lang attribute on the <html> element
+            Aspose.Html.HTMLElement htmlElement = (Aspose.Html.HTMLElement)document.DocumentElement;
+            htmlElement.SetAttribute("lang", language);
+
+            // Save the modified document
             string outputPath = "output.html";
             document.Save(outputPath);
 
-            Console.WriteLine($"HTML saved to '{outputPath}' with lang attribute set to '{lang}'.");
+            Console.WriteLine($"HTML saved to '{outputPath}' with lang=\"{language}\".");
         }
         catch (Exception ex)
         {
-            Console.WriteLine(ex.Message);
+            Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

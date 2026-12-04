@@ -1,6 +1,7 @@
 // Remove duplicate ID attributes by appending numeric suffixes to ensure uniqueness throughout the document.
 
 using System;
+using System.Collections.Generic;
 
 class Program
 {
@@ -10,63 +11,49 @@ class Program
         {
             // Sample HTML with duplicate IDs
             string htmlContent = "<html><body>" +
-                                 "<div id=\"item\">A</div>" +
-                                 "<p id=\"item\">B</p>" +
-                                 "<span id=\"unique\">C</span>" +
-                                 "<div id=\"item\">D</div>" +
+                                 "<div id='item'>First</div>" +
+                                 "<p id='item'>Second</p>" +
+                                 "<span id='unique'>Third</span>" +
+                                 "<div id='item'>Fourth</div>" +
                                  "</body></html>";
 
-            // Load HTML document from string
-            Aspose.Html.HTMLDocument doc = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
+            // Load HTML from string (inline content)
+            var document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
 
-            // Select all elements that have an id attribute
-            Aspose.Html.Collections.NodeList elementsWithId = doc.QuerySelectorAll("[id]");
+            // Get all elements in the document
+            Aspose.Html.Collections.HTMLCollection allElements = document.GetElementsByTagName("*");
 
-            // Track seen IDs and their next suffix
-            System.Collections.Generic.Dictionary<string, int> idCounts = new System.Collections.Generic.Dictionary<string, int>(System.StringComparer.Ordinal);
+            // Track occurrences of each ID
+            var idCounts = new Dictionary<string, int>(StringComparer.Ordinal);
 
-            for (int i = 0; i < elementsWithId.Length; i++)
+            for (int i = 0; i < allElements.Length; i++)
             {
-                Aspose.Html.Dom.Element element = elementsWithId[i] as Aspose.Html.Dom.Element;
-                if (element == null)
+                var element = (Aspose.Html.HTMLElement)allElements[i];
+                string id = element.GetAttribute("id");
+                if (string.IsNullOrEmpty(id))
                     continue;
 
-                string currentId = element.GetAttribute("id");
-                if (string.IsNullOrEmpty(currentId))
-                    continue;
-
-                if (!idCounts.ContainsKey(currentId))
+                if (!idCounts.ContainsKey(id))
                 {
-                    // First occurrence of this ID
-                    idCounts[currentId] = 1;
+                    idCounts[id] = 1; // first occurrence, keep original ID
                 }
                 else
                 {
-                    // Duplicate ID found, generate a unique one
-                    int suffix = idCounts[currentId];
-                    string newId;
-                    do
-                    {
-                        newId = currentId + "_" + suffix;
-                        suffix++;
-                    } while (idCounts.ContainsKey(newId));
-
+                    int count = ++idCounts[id];
+                    string newId = id + count; // append numeric suffix
                     element.SetAttribute("id", newId);
-                    // Update counters
-                    idCounts[currentId] = suffix;
-                    idCounts[newId] = 1;
                 }
             }
 
             // Save the modified document
             string outputPath = "output.html";
-            doc.Save(outputPath);
+            document.Save(outputPath);
 
-            System.Console.WriteLine("Document saved to: " + outputPath);
+            Console.WriteLine($"Document saved to '{outputPath}'. Duplicate IDs have been made unique.");
         }
         catch (System.Exception ex)
         {
-            System.Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

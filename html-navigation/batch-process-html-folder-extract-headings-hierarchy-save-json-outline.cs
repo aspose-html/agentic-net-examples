@@ -1,9 +1,10 @@
 // Batch process a folder of HTML files, extracting headings hierarchy and saving each as a JSON outline.
 
 using System;
-using System.Collections.Generic;
 using System.IO;
+using System.Collections.Generic;
 using System.Text.Json;
+using Aspose.Html;
 
 class OutlineNode
 {
@@ -18,20 +19,13 @@ class Program
     {
         try
         {
-            string inputFolder = "InputHtml";
-            string outputFolder = "OutputJson";
+            string inputFolder = "input_html";
+            string outputFolder = "output_json";
 
             if (!Directory.Exists(inputFolder))
                 Directory.CreateDirectory(inputFolder);
             if (!Directory.Exists(outputFolder))
                 Directory.CreateDirectory(outputFolder);
-
-            // Create a sample HTML file if none exist
-            if (Directory.GetFiles(inputFolder, "*.html").Length == 0)
-            {
-                string samplePath = Path.Combine(inputFolder, "sample.html");
-                File.WriteAllText(samplePath, "<html><body><h1>Title</h1><h2>Section</h2><h3>Subsection</h3></body></html>");
-            }
 
             foreach (string htmlPath in Directory.GetFiles(inputFolder, "*.html"))
             {
@@ -68,8 +62,6 @@ class Program
                 string jsonPath = Path.Combine(outputFolder, Path.GetFileNameWithoutExtension(htmlPath) + ".json");
                 File.WriteAllText(jsonPath, json);
             }
-
-            Console.WriteLine("Processing completed successfully.");
         }
         catch (Exception ex)
         {

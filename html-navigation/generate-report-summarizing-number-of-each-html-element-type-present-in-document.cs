@@ -3,30 +3,30 @@
 using System;
 using System.Collections.Generic;
 using Aspose.Html;
+using Aspose.Html.Collections;
 using Aspose.Html.Dom;
 
 class Program
 {
-    static void Main()
+    static void Main(string[] args)
     {
         try
         {
-            string htmlContent = "<!DOCTYPE html><html><head><title>Sample</title></head><body><div><p>Paragraph</p><a href='https://example.com'>Link</a></div><ul><li>Item1</li><li>Item2</li></ul></body></html>";
+            // Sample HTML content
+            string htmlContent = "<html><head><title>Sample</title></head><body><div><p>Hello</p><a href='https://example.com'>Link</a></div><ul><li>Item1</li><li>Item2</li></ul></body></html>";
 
-            // Load HTML from a string using the two-argument constructor (content, baseUri)
-            var document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
-
-            // Select all elements in the document
-            Aspose.Html.Collections.NodeList allElements = document.QuerySelectorAll("*");
-
-            var elementCounts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-
-            for (int i = 0; i < allElements.Length; i++)
+            // Load HTML document from string
+            using (HTMLDocument document = new HTMLDocument(htmlContent, "about:blank"))
             {
-                Aspose.Html.Dom.Node node = allElements[i];
-                if (node.NodeType == Aspose.Html.Dom.Node.ELEMENT_NODE)
+                // Get all elements in the document
+                HTMLCollection allElements = document.GetElementsByTagName("*");
+
+                // Dictionary to hold element tag counts
+                Dictionary<string, int> elementCounts = new Dictionary<string, int>();
+
+                for (int i = 0; i < allElements.Length; i++)
                 {
-                    Aspose.Html.Dom.Element element = node as Aspose.Html.Dom.Element;
+                    HTMLElement element = allElements[i] as HTMLElement;
                     if (element != null)
                     {
                         string tagName = element.TagName;
@@ -36,12 +36,13 @@ class Program
                             elementCounts[tagName] = 1;
                     }
                 }
-            }
 
-            Console.WriteLine("HTML Element Summary:");
-            foreach (var kvp in elementCounts)
-            {
-                Console.WriteLine($"{kvp.Key}: {kvp.Value}");
+                // Output the summary report
+                Console.WriteLine("HTML Element Summary:");
+                foreach (KeyValuePair<string, int> kvp in elementCounts)
+                {
+                    Console.WriteLine($"{kvp.Key}: {kvp.Value}");
+                }
             }
         }
         catch (Exception ex)

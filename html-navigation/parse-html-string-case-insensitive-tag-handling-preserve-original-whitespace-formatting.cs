@@ -2,30 +2,38 @@
 
 using System;
 
-class Program
+namespace Example
 {
-    static void Main()
+    class Program
     {
-        try
+        static void Main()
         {
-            string htmlContent = "<!DOCTYPE html>\n<html>\n  <body>\n    <Div>   Hello   </Div>\n  </body>\n</html>";
-            string baseUri = "about:blank";
-
-            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, baseUri);
-
-            Aspose.Html.Collections.HTMLCollection elements = document.GetElementsByTagName("div");
-            for (int i = 0; i < elements.Length; i++)
+            try
             {
-                Aspose.Html.Dom.Element element = (Aspose.Html.Dom.Element)elements[i];
-                Console.WriteLine($"Tag: {element.TagName}");
-            }
+                System.String htmlContent = "<DIV>   <p>Text</p>   </DIV>";
+                System.String baseUri = "about:blank";
 
-            Console.WriteLine("OuterHTML with original whitespace:");
-            Console.WriteLine(document.DocumentElement.OuterHTML);
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"Error: {ex.Message}");
+                using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, baseUri))
+                {
+                    // Preserve original whitespace by retrieving the outer HTML
+                    System.String outerHtml = document.DocumentElement.OuterHTML;
+                    Console.WriteLine("Outer HTML with original whitespace:");
+                    Console.WriteLine(outerHtml);
+
+                    // Case‑insensitive tag handling: retrieve DIV elements using lower‑case tag name
+                    Aspose.Html.Collections.HTMLCollection elements = document.GetElementsByTagName("div");
+                    Console.WriteLine("Found elements:");
+                    for (int i = 0; i < elements.Length; i++)
+                    {
+                        Aspose.Html.Dom.Element element = (Aspose.Html.Dom.Element)elements[i];
+                        Console.WriteLine(element.TagName);
+                    }
+                }
+            }
+            catch (System.Exception ex)
+            {
+                Console.Error.WriteLine("Error: " + ex.Message);
+            }
         }
     }
 }

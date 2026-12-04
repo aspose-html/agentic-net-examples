@@ -11,18 +11,17 @@ class Program
         try
         {
             // Sample HTML content
-            string htmlContent = "<html><head><title>Sample</title></head><body><h1>Hello</h1><p>World</p></body></html>";
+            string htmlContent = "<html><body><h1>Hello</h1><p>World</p></body></html>";
 
-            // Load HTML content into Aspose.HTML document
+            // Load HTML from string using two‑argument constructor
             using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank"))
             {
-                // Get the raw HTML from the document
+                // Get the raw outer HTML
                 string rawHtml = document.DocumentElement.OuterHTML;
 
-                // Pretty‑print the HTML with two‑space indentation
-                string prettyHtml = PrettyPrintHtml(rawHtml);
+                // Pretty‑print with 2‑space indentation
+                string prettyHtml = PrettyPrint(rawHtml);
 
-                // Output the formatted HTML
                 Console.WriteLine(prettyHtml);
             }
         }
@@ -32,7 +31,7 @@ class Program
         }
     }
 
-    static string PrettyPrintHtml(string html)
+    static string PrettyPrint(string html)
     {
         var sb = new StringBuilder();
         int indent = 0;
@@ -41,56 +40,40 @@ class Program
         {
             if (html[i] == '<')
             {
-                // Find the end of the tag
+                // Determine end of tag
                 int tagEnd = html.IndexOf('>', i);
-                if (tagEnd == -1) break;
-
+                if (tagEnd == -1) tagEnd = html.Length - 1;
                 string tag = html.Substring(i, tagEnd - i + 1);
-                bool isClosingTag = tag.StartsWith("</");
-                bool isSelfClosing = tag.EndsWith("/>") || tag.StartsWith("<!") || tag.StartsWith("<?");
+                bool isClosing = tag.StartsWith("</");
+                bool isSelfClosing = tag.EndsWith("/>") || tag.StartsWith("<!"); // comment or self‑closing
 
-                if (isClosingTag)
-                {
-                    indent = Math.Max(indent - 2, 0);
-                    AppendNewLineAndIndent(sb, indent);
-                    sb.Append(tag);
-                }
-                else if (isSelfClosing)
-                {
-                    AppendNewLineAndIndent(sb, indent);
-                    sb.Append(tag);
-                }
-                else
-                {
-                    AppendNewLineAndIndent(sb, indent);
-                    sb.Append(tag);
-                    indent += 2;
-                }
+                if (isClosing)
+                    indent = Math.Max(indent - 1, 0);
+
+                sb.AppendLine();
+                sb.Append(new string(' ', indent * 2));
+                sb.Append(tag.Trim());
+
+                if (!isClosing && !isSelfClosing)
+                    indent++;
 
                 i = tagEnd + 1;
             }
             else
             {
-                // Text content
-                int textStart = i;
-                while (i < html.Length && html[i] != '<')
-                    i++;
-
-                string text = html.Substring(textStart, i - textStart).Trim();
-                if (!string.IsNullOrEmpty(text))
+                // Text node
+                int textEnd = html.IndexOf('<', i);
+                if (textEnd == -1) textEnd = html.Length;
+                string text = html.Substring(i, textEnd - i);
+                if (!string.IsNullOrWhiteSpace(text))
                 {
-                    AppendNewLineAndIndent(sb, indent);
-                    sb.Append(text);
+                    sb.AppendLine();
+                    sb.Append(new string(' ', indent * 2));
+                    sb.Append(text.Trim());
                 }
+                i = textEnd;
             }
         }
-
-        return sb.ToString();
-    }
-
-    static void AppendNewLineAndIndent(StringBuilder sb, int indent)
-    {
-        sb.AppendLine();
-        sb.Append(new string(' ', indent));
+        return sb.ToString().Trim();
     }
 }

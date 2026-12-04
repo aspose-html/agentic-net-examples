@@ -1,7 +1,6 @@
 // Find an element by its unique ID attribute and modify its inner text to a new value.
 
 using System;
-using Aspose.Html;
 
 class Program
 {
@@ -9,26 +8,22 @@ class Program
     {
         try
         {
-            // Create a simple HTML document with an element that has a unique ID.
-            string htmlContent = "<!DOCTYPE html><html><head><title>Sample</title></head><body><div id=\"myElement\">Old text</div></body></html>";
-            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
+            string htmlContent = "<html><body><p id=\"myElement\">Old Text</p></body></html>";
+            var document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
 
-            // Find the element by its ID using a CSS selector.
-            Aspose.Html.HTMLElement element = document.QuerySelector("#myElement") as Aspose.Html.HTMLElement;
-            if (element != null)
+            var elements = document.QuerySelectorAll("#myElement");
+            foreach (Aspose.Html.HTMLElement element in elements)
             {
-                // Modify the inner text of the element.
-                element.InnerHTML = "New text";
+                element.InnerHTML = "New Text";
             }
 
-            // Save the modified document to a file.
             string outputPath = "output.html";
             document.Save(outputPath);
-            Console.WriteLine($"Document saved to '{outputPath}'.");
+            Console.WriteLine("Modified HTML saved to " + outputPath);
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error: {ex.Message}");
+            Console.WriteLine("Error: " + ex.Message);
         }
     }
 }

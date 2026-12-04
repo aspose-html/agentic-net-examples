@@ -3,7 +3,6 @@
 using System;
 using System.IO;
 using System.Text;
-using Aspose.Html.Dom;
 
 class Program
 {
@@ -11,34 +10,66 @@ class Program
     {
         try
         {
-            // Sample HTML with a charset meta tag (intentionally mismatched)
-            string htmlContent = "<!DOCTYPE html><html><head><meta charset=\"windows-1252\"></head><body><p>Hello, World!</p></body></html>";
+            string sourcePath = "sample.html";
+            string outputPath = "output.html";
+            string encodingName = "utf-8";
 
-            // Encode the HTML content using UTF-8 (desired encoding)
-            byte[] bytes = Encoding.UTF8.GetBytes(htmlContent);
-
-            // Load the HTML document from the memory stream
-            using (var inputStream = new MemoryStream(bytes))
-            using (var document = new Aspose.Html.HTMLDocument(inputStream, "about:blank"))
+            // Create a minimal sample file if it does not exist
+            if (!File.Exists(sourcePath))
             {
-                // Find all <meta> elements
+                string sampleHtml = "<!DOCTYPE html><html><head><meta charset=\"windows-1252\"><title>Test</title></head><body>Hello</body></html>";
+                File.WriteAllText(sourcePath, sampleHtml, Encoding.GetEncoding("windows-1252"));
+            }
+
+            // Read the HTML content using the desired encoding
+            string htmlContent = File.ReadAllText(sourcePath, Encoding.GetEncoding(encodingName));
+
+            // Load the HTML document from the in‑memory string
+            using (var document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank"))
+            {
                 var metaElements = document.GetElementsByTagName("meta");
 
-                // Ensure the charset attribute matches the actual encoding (UTF-8)
                 foreach (Aspose.Html.Dom.Element meta in metaElements)
                 {
+                    // Direct charset attribute
                     string charset = meta.GetAttribute("charset");
-                    if (!string.IsNullOrEmpty(charset) && !charset.Equals("utf-8", StringComparison.OrdinalIgnoreCase))
+                    if (!string.IsNullOrEmpty(charset))
                     {
-                        meta.SetAttribute("charset", "utf-8");
+                        if (!charset.Equals(encodingName, StringComparison.OrdinalIgnoreCase))
+                        {
+                            meta.SetAttribute("charset", encodingName);
+                        }
+                        continue;
+                    }
+
+                    // Fallback to http‑equiv Content-Type meta
+                    string httpEquiv = meta.GetAttribute("http-equiv");
+                    if (httpEquiv != null && httpEquiv.Equals("Content-Type", StringComparison.OrdinalIgnoreCase))
+                    {
+                        string content = meta.GetAttribute("content");
+                        if (!string.IsNullOrEmpty(content))
+                        {
+                            int idx = content.IndexOf("charset=", StringComparison.OrdinalIgnoreCase);
+                            if (idx >= 0)
+                            {
+                                string current = content.Substring(idx + 8).Trim();
+                                int endIdx = current.IndexOf(';');
+                                if (endIdx >= 0) current = current.Substring(0, endIdx);
+                                if (!current.Equals(encodingName, StringComparison.OrdinalIgnoreCase))
+                                {
+                                    string newContent = "text/html; charset=" + encodingName;
+                                    meta.SetAttribute("content", newContent);
+                                }
+                            }
+                        }
                     }
                 }
 
-                // Save the corrected HTML to a file
-                string outputPath = "output.html";
+                // Save the modified document
                 document.Save(outputPath);
-                Console.WriteLine($"Document saved to '{outputPath}'.");
             }
+
+            Console.WriteLine("Processing completed. Output saved to: " + outputPath);
         }
         catch (Exception ex)
         {

@@ -1,37 +1,47 @@
 // Extract CSRF token hidden input values from forms for security testing purposes.
 
 using System;
-using Aspose.Html;
-using Aspose.Html.Collections;
-using Aspose.Html.Dom;
 
-class Program
+namespace AsposeHtmlCsrfExtractor
 {
-    static void Main()
+    class Program
     {
-        try
+        static void Main()
         {
-            string html = "<html><body><form><input type='hidden' name='csrf_token' value='abc123'/><input type='text' name='user'/></form></body></html>";
-            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(html, "about:blank");
-            Aspose.Html.Collections.HTMLCollection inputs = document.GetElementsByTagName("input");
-            for (int i = 0; i < inputs.Length; i++)
+            try
             {
-                Aspose.Html.HTMLElement input = (Aspose.Html.HTMLElement)inputs[i];
-                string type = input.GetAttribute("type");
-                if (type != null && type.Equals("hidden", StringComparison.OrdinalIgnoreCase))
+                string html = @"<html><body>" +
+                              "<form action='/login' method='post'>" +
+                              "<input type='hidden' name='csrf_token' value='abc123'/>" +
+                              "<input type='text' name='username'/>" +
+                              "</form>" +
+                              "<form action='/update' method='post'>" +
+                              "<input type='hidden' name='csrf' value='def456'/>" +
+                              "</form>" +
+                              "</body></html>";
+
+                Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(html, "about:blank");
+
+                Aspose.Html.Collections.HTMLCollection forms = document.GetElementsByTagName("form");
+                for (int i = 0; i < forms.Length; i++)
                 {
-                    string name = input.GetAttribute("name");
-                    if (name != null && name.IndexOf("csrf", StringComparison.OrdinalIgnoreCase) >= 0)
+                    Aspose.Html.HTMLFormElement form = (Aspose.Html.HTMLFormElement)forms[i];
+                    Aspose.Html.Collections.HTMLCollection inputs = form.GetElementsByTagName("input");
+                    for (int j = 0; j < inputs.Length; j++)
                     {
-                        string value = input.GetAttribute("value");
-                        Console.WriteLine($"Found CSRF token: name='{name}', value='{value}'");
+                        Aspose.Html.HTMLInputElement input = (Aspose.Html.HTMLInputElement)inputs[j];
+                        if (input.Type == "hidden" && input.Name != null &&
+                            input.Name.IndexOf("csrf", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                        {
+                            System.Console.WriteLine($"Form {i + 1} CSRF token: {input.Value}");
+                        }
                     }
                 }
             }
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"Error: {ex.Message}");
+            catch (Exception ex)
+            {
+                System.Console.WriteLine($"Error: {ex.Message}");
+            }
         }
     }
 }

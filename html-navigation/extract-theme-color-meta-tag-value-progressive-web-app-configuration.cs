@@ -3,6 +3,7 @@
 using System;
 using Aspose.Html;
 using Aspose.Html.Collections;
+using Aspose.Html.Dom;
 
 class Program
 {
@@ -10,20 +11,32 @@ class Program
     {
         try
         {
-            string htmlContent = "<!DOCTYPE html><html><head><meta name=\"theme-color\" content=\"#ff0000\"><meta name=\"description\" content=\"sample\"></head><body></body></html>";
-            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
-            Aspose.Html.Collections.NodeList elements = document.QuerySelectorAll("meta[name='theme-color']");
+            // Sample HTML containing a theme-color meta tag
+            string htmlContent = "<!DOCTYPE html><html><head><meta name=\"theme-color\" content=\"#ff0000\"></head><body></body></html>";
+
+            // Load the HTML document from the string (use two‑argument constructor)
+            HTMLDocument document = new HTMLDocument(htmlContent, "about:blank");
+
+            // Select meta tags with name='theme-color'
+            Aspose.Html.Collections.NodeList metaElements = document.QuerySelectorAll("meta[name='theme-color']");
+
             string themeColor = null;
-            if (elements.Length > 0)
+            foreach (Node node in metaElements)
             {
-                Aspose.Html.HTMLElement meta = (Aspose.Html.HTMLElement)elements[0];
-                themeColor = meta.GetAttribute("content");
+                HTMLElement element = node as HTMLElement;
+                if (element != null)
+                {
+                    themeColor = element.GetAttribute("content");
+                    if (!string.IsNullOrEmpty(themeColor))
+                        break;
+                }
             }
-            System.Console.WriteLine("Extracted theme-color meta tag value: " + (themeColor ?? "not found"));
+
+            Console.WriteLine("Theme color meta tag value: " + (themeColor ?? "not found"));
         }
         catch (Exception ex)
         {
-            System.Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine("Error: " + ex.Message);
         }
     }
 }

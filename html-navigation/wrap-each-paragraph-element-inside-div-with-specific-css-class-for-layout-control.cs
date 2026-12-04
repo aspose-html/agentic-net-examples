@@ -1,10 +1,10 @@
 // Wrap each paragraph element inside a div with a specific CSS class for layout control.
 
 using System;
-using System.IO;
+using System.Collections.Generic;
 using Aspose.Html;
 using Aspose.Html.Dom;
-using Aspose.Html;
+using Aspose.Html.Collections;
 
 class Program
 {
@@ -14,36 +14,40 @@ class Program
         {
             // Sample HTML content
             string htmlContent = "<html><head><title>Sample</title></head><body><p>First paragraph.</p><p>Second paragraph.</p></body></html>";
-            // Load document from string
-            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
+            // Load HTML document from inline content
+            HTMLDocument document = new HTMLDocument(htmlContent, "about:blank");
 
-            // Get all paragraph elements
-            Aspose.Html.Collections.HTMLCollection paragraphs = document.GetElementsByTagName("p");
-            // Iterate over a copy of the collection length because we will modify the DOM
-            int count = paragraphs.Length;
-            for (int i = 0; i < count; i++)
+            // Get all <p> elements
+            HTMLCollection pCollection = document.GetElementsByTagName("p");
+            // Copy paragraphs to a list to avoid collection modification issues
+            List<HTMLElement> paragraphs = new List<HTMLElement>();
+            for (int i = 0; i < pCollection.Length; i++)
             {
-                Aspose.Html.HTMLElement paragraph = (Aspose.Html.HTMLElement)paragraphs[i];
-
-                // Create wrapper div with specific CSS class
-                Aspose.Html.HTMLElement wrapperDiv = (Aspose.Html.HTMLElement)document.CreateElement("div");
-                wrapperDiv.SetAttribute("class", "layout-wrapper");
-
-                // Insert wrapper div in place of the paragraph
-                Node parent = paragraph.ParentNode;
-                parent.ReplaceChild(wrapperDiv, paragraph);
-                // Move paragraph inside the wrapper div
-                wrapperDiv.AppendChild(paragraph);
+                paragraphs.Add((HTMLElement)pCollection[i]);
             }
 
-            // Save modified document
-            string outputPath = Path.Combine(Directory.GetCurrentDirectory(), "output.html");
+            // Wrap each paragraph inside a <div class="paragraph-wrapper">
+            foreach (HTMLElement paragraph in paragraphs)
+            {
+                // Create <div> element
+                Element div = document.CreateElement("div");
+                div.SetAttribute("class", "paragraph-wrapper");
+
+                // Insert the <div> before the paragraph
+                Node parent = paragraph.ParentNode;
+                parent.InsertBefore(div, paragraph);
+                // Move the paragraph inside the new <div>
+                div.AppendChild(paragraph);
+            }
+
+            // Save the modified document
+            string outputPath = "output.html";
             document.Save(outputPath);
-            System.Console.WriteLine("Document saved to: " + outputPath);
+            Console.WriteLine($"Document saved to '{outputPath}'.");
         }
         catch (Exception ex)
         {
-            System.Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

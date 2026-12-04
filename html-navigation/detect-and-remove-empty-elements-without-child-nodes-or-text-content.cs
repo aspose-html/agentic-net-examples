@@ -1,6 +1,7 @@
 // Detect and remove empty elements that contain no child nodes or text content.
 
 using System;
+using System.IO;
 
 class Program
 {
@@ -8,25 +9,41 @@ class Program
     {
         try
         {
+            // Define input and output paths
             string inputPath = "input.html";
             string outputPath = "output.html";
 
-            if (!System.IO.File.Exists(inputPath))
+            // Create a minimal sample HTML file if it does not exist
+            if (!File.Exists(inputPath))
             {
-                System.IO.File.WriteAllText(inputPath, "<html><body><div></div><p>Text</p><span>   </span></body></html>");
+                File.WriteAllText(inputPath,
+@"<!DOCTYPE html>
+<html>
+<head><title>Sample</title></head>
+<body>
+<div id='empty1'></div>
+<p>   </p>
+<span>Non-empty</span>
+<section>
+    <div></div>
+    <p>Text</p>
+</section>
+</body>
+</html>");
             }
 
-            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(inputPath))
-            {
-                RemoveEmptyElements(document.DocumentElement);
-                document.Save(outputPath);
-            }
+            // Load the HTML document
+            var document = new Aspose.Html.HTMLDocument(inputPath);
 
-            System.Console.WriteLine("Empty elements removed and saved to " + outputPath);
+            // Remove empty elements recursively
+            RemoveEmptyElements(document.DocumentElement);
+
+            // Save the modified document
+            document.Save(outputPath);
         }
-        catch (System.Exception ex)
+        catch (Exception ex)
         {
-            System.Console.WriteLine(ex.Message);
+            Console.WriteLine(ex.Message);
         }
     }
 
@@ -36,13 +53,18 @@ class Program
         while (child != null)
         {
             var next = child.NextSibling;
+
+            // Process descendants first
             RemoveEmptyElements(child);
 
-            if (child.NodeName != "#text" && child.NodeName != "#comment")
+            // After processing children, check if the current child is an element and empty
+            if (child is Aspose.Html.Dom.Element element)
             {
-                bool hasNoChildren = child.FirstChild == null;
-                bool hasNoText = string.IsNullOrWhiteSpace(child.TextContent);
-                if (hasNoChildren && hasNoText)
+                // An element is considered empty if it has no child nodes and its text content is whitespace or empty
+                bool hasNoChildren = element.FirstChild == null;
+                bool textIsEmpty = string.IsNullOrWhiteSpace(element.TextContent);
+
+                if (hasNoChildren && textIsEmpty)
                 {
                     node.RemoveChild(child);
                 }

@@ -4,8 +4,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using Aspose.Html;
-using Aspose.Html.Collections;
 using Aspose.Html.Dom;
+using Aspose.Html.Collections;
 
 class Program
 {
@@ -13,46 +13,62 @@ class Program
     {
         try
         {
-            string htmlContent = "<!DOCTYPE html><html><head><meta name=\"description\" content=\"First\"><meta name=\"description\" content=\"Duplicate\"><meta name=\"keywords\" content=\"sample\"><meta name=\"keywords\" content=\"duplicate\"></head><body><p>Hello</p></body></html>";
-            string baseUri = "about:blank";
+            // Sample HTML content with duplicate meta tags
+            string htmlContent = @"<!DOCTYPE html>
+<html>
+<head>
+    <meta name=""description"" content=""First description."">
+    <meta name=""keywords"" content=""sample, test"">
+    <meta name=""description"" content=""Duplicate description."">
+    <meta http-equiv=""Content-Type"" content=""text/html; charset=UTF-8"">
+    <meta http-equiv=""Content-Type"" content=""duplicate charset"">
+</head>
+<body>
+    <p>Hello, world!</p>
+</body>
+</html>";
 
-            using (HTMLDocument document = new HTMLDocument(htmlContent, baseUri))
+            // Load HTML document from string (inline content)
+            var document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
+
+            // Get all meta elements
+            HTMLCollection metaElements = document.GetElementsByTagName("meta");
+
+            // Track seen meta identifiers (name or http-equiv)
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            // Iterate backwards to safely remove duplicates while iterating
+            for (int i = metaElements.Length - 1; i >= 0; i--)
             {
-                HTMLCollection metaElements = document.GetElementsByTagName("meta");
-                HashSet<string> seenNames = new HashSet<string>();
+                Element meta = (Element)metaElements[i];
+                string nameAttr = meta.GetAttribute("name");
+                string httpEquivAttr = meta.GetAttribute("http-equiv");
+                string key = !string.IsNullOrEmpty(nameAttr) ? $"name:{nameAttr}" :
+                             !string.IsNullOrEmpty(httpEquivAttr) ? $"http-equiv:{httpEquivAttr}" :
+                             Guid.NewGuid().ToString(); // fallback unique key
 
-                for (int i = metaElements.Length - 1; i >= 0; i--)
+                if (!seen.Add(key))
                 {
-                    HTMLElement meta = (HTMLElement)metaElements[i];
-                    string nameAttr = meta.GetAttribute("name");
-                    if (String.IsNullOrEmpty(nameAttr))
+                    // Duplicate found – remove from DOM
+                    Node parent = meta.ParentNode;
+                    if (parent != null)
                     {
-                        nameAttr = meta.GetAttribute("http-equiv");
-                    }
-
-                    if (String.IsNullOrEmpty(nameAttr))
-                    {
-                        continue;
-                    }
-
-                    if (!seenNames.Add(nameAttr))
-                    {
-                        Node parent = meta.ParentNode;
-                        if (parent != null)
-                        {
-                            parent.RemoveChild(meta);
-                        }
+                        parent.RemoveChild(meta);
                     }
                 }
-
-                string outputPath = "output.html";
-                document.Save(outputPath);
-                Console.WriteLine("Processed HTML saved to " + outputPath);
             }
+
+            // Define output path
+            string outputPath = Path.Combine(Directory.GetCurrentDirectory(), "output.html");
+
+            // Save the cleaned document
+            document.Save(outputPath);
+
+            Console.WriteLine($"Document saved to: {outputPath}");
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

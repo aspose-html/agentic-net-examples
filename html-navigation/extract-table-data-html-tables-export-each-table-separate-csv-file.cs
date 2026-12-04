@@ -1,80 +1,69 @@
 // Extract table data from HTML tables and export each table to a separate CSV file.
 
 using System;
-using System.IO;
-using System.Text;
 
-class Program
+public class Program
 {
-    static void Main(string[] args)
+    public static void Main()
     {
         try
         {
-            // Sample HTML containing two tables
-            string htmlContent = @"
-                <html>
-                <body>
-                    <table>
-                        <tr><td>Header1</td><td>Header2</td></tr>
-                        <tr><td>Row1Col1</td><td>Row1Col2</td></tr>
-                    </table>
-                    <table>
-                        <tr><td>A</td><td>B</td></tr>
-                        <tr><td>C</td><td>D</td></tr>
-                    </table>
-                </body>
-                </html>";
+            string html = "<html><body>" +
+                "<table><tr><td>Header1</td><td>Header2</td></tr>" +
+                "<tr><td>Row1Col1</td><td>Row1Col2</td></tr></table>" +
+                "<table><tr><td>A</td><td>B</td></tr>" +
+                "<tr><td>C</td><td>D</td></tr></table>" +
+                "</body></html>";
 
-            // Load HTML from string (inline content)
-            var document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
-
-            // Get all table elements
-            Aspose.Html.Collections.HTMLCollection tables = document.GetElementsByTagName("table");
-
+            var document = new Aspose.Html.HTMLDocument(html, "about:blank");
+            var tables = document.GetElementsByTagName("table");
             int tableIndex = 1;
+
             foreach (var tableNode in tables)
             {
                 if (tableNode is Aspose.Html.HTMLTableElement table)
                 {
-                    // Collect CSV lines for the current table
-                    var csvBuilder = new StringBuilder();
+                    var rows = table.GetElementsByTagName("tr");
+                    var sb = new System.Text.StringBuilder();
 
-                    Aspose.Html.Collections.HTMLCollection rows = table.GetElementsByTagName("tr");
                     foreach (var rowNode in rows)
                     {
                         if (rowNode is Aspose.Html.HTMLTableRowElement row)
                         {
-                            Aspose.Html.Collections.HTMLCollection cells = row.Cells;
-                            bool firstCell = true;
+                            var cells = row.Cells;
+                            var cellValues = new System.Collections.Generic.List<string>();
+
                             foreach (var cell in cells)
                             {
-                                string cellText = cell.TextContent?.Trim();
-                                // Escape double quotes in CSV
-                                if (cellText != null)
-                                    cellText = cellText.Replace("\"", "\"\"");
+                                string text = cell.TextContent?.Trim();
 
-                                if (!firstCell)
-                                    csvBuilder.Append(',');
+                                if (text != null && text.Contains("\""))
+                                {
+                                    text = text.Replace("\"", "\"\"");
+                                }
 
-                                // Enclose in quotes if needed
-                                csvBuilder.Append('\"').Append(cellText ?? string.Empty).Append('\"');
-                                firstCell = false;
+                                if (text != null && (text.Contains(",") || text.Contains("\"")))
+                                {
+                                    text = $"\"{text}\"";
+                                }
+
+                                cellValues.Add(text ?? string.Empty);
                             }
-                            csvBuilder.AppendLine();
+
+                            sb.AppendLine(string.Join(",", cellValues));
                         }
                     }
 
-                    // Write CSV to file
-                    string csvFileName = $"table{tableIndex}.csv";
-                    File.WriteAllText(csvFileName, csvBuilder.ToString());
-                    Console.WriteLine($"Table {tableIndex} exported to {csvFileName}");
+                    string csvPath = $"Table{tableIndex}.csv";
+                    System.IO.File.WriteAllText(csvPath, sb.ToString());
+                    System.Console.WriteLine($"Table {tableIndex} exported to {csvPath}");
                     tableIndex++;
                 }
             }
         }
-        catch (Exception ex)
+        catch (System.Exception ex)
         {
-            Console.WriteLine($"Error: {ex.Message}");
+            System.Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

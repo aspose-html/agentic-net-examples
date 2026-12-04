@@ -1,23 +1,21 @@
 // Retrieve the title element text from a loaded HTML document and store it in a variable.
 
-using System;
-
-class Program
+public class Program
 {
-    static void Main()
+    public static void Main()
     {
         try
         {
-            string url = "https://example.com";
-            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(url))
+            string htmlContent = "<html><head><title>Sample Title</title></head><body></body></html>";
+            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank"))
             {
-                string title = document.Title;
-                Console.WriteLine(title);
+                string titleText = document.Title;
+                System.Console.WriteLine(titleText);
             }
         }
-        catch (Exception ex)
+        catch (System.Exception ex)
         {
-            Console.WriteLine(ex.Message);
+            System.Console.WriteLine(ex.Message);
         }
     }
 }
