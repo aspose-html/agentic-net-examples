@@ -2,53 +2,57 @@
 
 using System;
 using System.IO;
+using Aspose.Html.Loading;
+using Aspose.Html.Converters;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
-            // Prepare JSON data with nested objects
-            string jsonContent = @"{
-                ""person"": {
-                    ""name"": ""John Doe"",
-                    ""age"": 30,
-                    ""address"": {
-                        ""city"": ""New York"",
-                        ""zip"": ""10001""
-                    }
-                }
-            }";
-            string jsonPath = "data.json";
-            File.WriteAllText(jsonPath, jsonContent);
-
-            // Prepare HTML template using dot notation for nested properties
-            string templateContent = @"<html>
+            // Create a simple HTML template with placeholders for nested JSON properties
+            string templatePath = "template.html";
+            string templateContent = @"
+<html>
 <body>
-    <h1>Hello {{person.name}}!</h1>
-    <p>Age: {{person.age}}</p>
-    <p>City: {{person.address.city}}</p>
-    <p>ZIP: {{person.address.zip}}</p>
+<h1>Hello {{person.name}}!</h1>
+<p>Age: {{person.age}}</p>
+<p>City: {{person.address.city}}</p>
+<p>ZIP: {{person.address.zip}}</p>
 </body>
 </html>";
-            string templatePath = "template.html";
             File.WriteAllText(templatePath, templateContent);
 
+            // Create a JSON file with nested objects
+            string jsonPath = "data.json";
+            string jsonContent = @"
+{
+    ""person"": {
+        ""name"": ""John Doe"",
+        ""age"": 30,
+        ""address"": {
+            ""city"": ""New York"",
+            ""zip"": ""10001""
+        }
+    }
+}";
+            File.WriteAllText(jsonPath, jsonContent);
+
             // Load template options (default)
-            Aspose.Html.Loading.TemplateLoadOptions loadOptions = new Aspose.Html.Loading.TemplateLoadOptions();
+            TemplateLoadOptions loadOptions = new TemplateLoadOptions();
 
-            // Create template data from JSON file
-            Aspose.Html.Converters.TemplateData data = new Aspose.Html.Converters.TemplateData(jsonPath);
+            // Prepare template data from the JSON file
+            TemplateData data = new TemplateData(jsonPath);
 
-            // Convert template to HTMLDocument
-            Aspose.Html.HTMLDocument document = Aspose.Html.Converters.Converter.ConvertTemplate(templatePath, data, loadOptions);
-
-            // Save the resulting HTML
+            // Convert the template using the JSON data
             string outputPath = "output.html";
-            document.Save(outputPath);
+            Aspose.Html.Converters.Converter.ConvertTemplate(templatePath, data, loadOptions, outputPath);
 
-            Console.WriteLine("Template conversion completed. Output saved to: " + outputPath);
+            // Display the generated HTML
+            string result = File.ReadAllText(outputPath);
+            Console.WriteLine("Converted HTML:");
+            Console.WriteLine(result);
         }
         catch (Exception ex)
         {

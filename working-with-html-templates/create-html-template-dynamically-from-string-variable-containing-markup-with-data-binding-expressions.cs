@@ -8,14 +8,17 @@ class Program
     {
         try
         {
-            // HTML template with data‑binding expressions
-            string htmlTemplate = "<!DOCTYPE html><html><head><title>Template</title></head><body><h1>Hello {{name}}!</h1></body></html>";
+            // Define the HTML template with data‑binding expressions
+            string templateContent = "<html><body><h1>Hello {{name}}</h1></body></html>";
 
-            // JSON data for the template
+            // Define the data to bind (JSON format)
             string jsonData = "{\"name\":\"World\"}";
 
+            // Output file path
+            string outputPath = "output.html";
+
             // Load the template from the string (use a dummy base URI)
-            Aspose.Html.HTMLDocument templateDocument = new Aspose.Html.HTMLDocument(htmlTemplate, "about:blank");
+            Aspose.Html.HTMLDocument templateDocument = new Aspose.Html.HTMLDocument(templateContent, "about:blank");
 
             // Prepare template data
             Aspose.Html.Converters.TemplateData data = new Aspose.Html.Converters.TemplateData(jsonData);
@@ -23,17 +26,17 @@ class Program
             // Load options (default)
             Aspose.Html.Loading.TemplateLoadOptions options = new Aspose.Html.Loading.TemplateLoadOptions();
 
-            // Perform template conversion
+            // Perform template conversion (returns a new HTMLDocument)
             Aspose.Html.HTMLDocument resultDocument = Aspose.Html.Converters.Converter.ConvertTemplate(templateDocument, data, options);
 
-            // Save the resulting HTML
-            string outputPath = "output.html";
+            // Save the resulting HTML to a file
             resultDocument.Save(outputPath);
+            
             Console.WriteLine($"Template processed and saved to '{outputPath}'.");
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine("An error occurred: " + ex.Message);
         }
     }
 }

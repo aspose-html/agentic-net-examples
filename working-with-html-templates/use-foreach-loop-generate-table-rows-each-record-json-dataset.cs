@@ -2,8 +2,6 @@
 
 using System;
 using System.Text.Json;
-using Aspose.Html;
-using Aspose.Html.Saving;
 
 class Program
 {
@@ -13,40 +11,60 @@ class Program
         {
             // Sample JSON dataset
             string json = "[{\"Name\":\"Alice\",\"Age\":30},{\"Name\":\"Bob\",\"Age\":25}]";
-
-            // Parse JSON
-            using JsonDocument jsonDoc = JsonDocument.Parse(json);
+            JsonDocument jsonDoc = JsonDocument.Parse(json);
             JsonElement root = jsonDoc.RootElement;
 
-            // Create an empty HTML document
-            using Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument("<!DOCTYPE html><html><head><meta charset=\"utf-8\"></head><body></body></html>", "about:blank");
+            // Create an HTML document with an empty table
+            string html = "<html><body><table id='data'></table></body></html>";
+            var document = new Aspose.Html.HTMLDocument(html, "about:blank");
 
-            // Create a table element and add it to the body
-            Aspose.Html.HTMLElement table = (Aspose.Html.HTMLElement)document.CreateElement("table");
-            document.Body.AppendChild(table);
-
-            // Generate table rows for each record in the JSON array
-            foreach (JsonElement record in root.EnumerateArray())
+            // Locate the table element
+            Aspose.Html.Collections.HTMLCollection tables = document.GetElementsByTagName("table");
+            Aspose.Html.HTMLTableElement table = null;
+            foreach (var tableNode in tables)
             {
-                Aspose.Html.HTMLElement row = (Aspose.Html.HTMLElement)document.CreateElement("tr");
-                table.AppendChild(row);
-
-                foreach (JsonProperty property in record.EnumerateObject())
+                if (tableNode is Aspose.Html.HTMLTableElement t)
                 {
-                    Aspose.Html.HTMLElement cell = (Aspose.Html.HTMLElement)document.CreateElement("td");
-                    string cellText = property.Value.ValueKind == JsonValueKind.String
-                        ? property.Value.GetString()
-                        : property.Value.ToString();
-                    cell.TextContent = cellText;
-                    row.AppendChild(cell);
+                    table = t;
+                    break;
                 }
             }
 
-            // Save the resulting HTML to a file
-            string outputPath = "output.html";
-            document.Save(outputPath, new Aspose.Html.Saving.HTMLSaveOptions());
+            if (table == null)
+            {
+                Console.WriteLine("Table element not found.");
+                return;
+            }
 
-            Console.WriteLine($"HTML document generated and saved to '{outputPath}'.");
+            // Optional: add a header row
+            var headerRow = (Aspose.Html.HTMLTableRowElement)document.CreateElement("tr");
+            var nameHeader = (Aspose.Html.HTMLTableCellElement)document.CreateElement("th");
+            nameHeader.TextContent = "Name";
+            var ageHeader = (Aspose.Html.HTMLTableCellElement)document.CreateElement("th");
+            ageHeader.TextContent = "Age";
+            headerRow.AppendChild(nameHeader);
+            headerRow.AppendChild(ageHeader);
+            table.AppendChild(headerRow);
+
+            // Generate table rows from JSON records
+            foreach (JsonElement record in root.EnumerateArray())
+            {
+                var row = (Aspose.Html.HTMLTableRowElement)document.CreateElement("tr");
+
+                var nameCell = (Aspose.Html.HTMLTableCellElement)document.CreateElement("td");
+                nameCell.TextContent = record.GetProperty("Name").GetString();
+
+                var ageCell = (Aspose.Html.HTMLTableCellElement)document.CreateElement("td");
+                ageCell.TextContent = record.GetProperty("Age").GetInt32().ToString();
+
+                row.AppendChild(nameCell);
+                row.AppendChild(ageCell);
+                table.AppendChild(row);
+            }
+
+            // Save the resulting HTML
+            document.Save("output.html");
+            Console.WriteLine("HTML file generated: output.html");
         }
         catch (Exception ex)
         {

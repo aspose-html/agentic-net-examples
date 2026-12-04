@@ -1,8 +1,7 @@
 // Use inline expressions to calculate and display total price from JSON line item values.
 
 using System;
-using System.Collections.Generic;
-using System.Text.Json;
+using System.Globalization;
 
 class Program
 {
@@ -10,42 +9,37 @@ class Program
     {
         try
         {
-            // Sample HTML containing JSON line items
             string htmlContent = "<html><body>" +
-                                 "<script type=\"application/json\" id=\"data\">" +
-                                 "[{\"price\":10.5},{\"price\":20.0},{\"price\":5.25}]" +
-                                 "</script>" +
+                                 "<span class='price'>12.99</span>" +
+                                 "<span class='price'>5.50</span>" +
+                                 "<span class='price'>7.25</span>" +
                                  "</body></html>";
 
-            // Load HTML using Aspose.Html
             using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank"))
             {
-                // Retrieve the JSON string from the script element
-                Aspose.Html.HTMLElement scriptElement = (Aspose.Html.HTMLElement)document.GetElementById("data");
-                string json = scriptElement.TextContent;
+                Aspose.Html.Dom.XPath.IXPathResult result = document.Evaluate(
+                    "//span[contains(concat(' ', normalize-space(@class), ' '), ' price ')]",
+                    document,
+                    document.CreateNSResolver(document),
+                    Aspose.Html.Dom.XPath.XPathResultType.UnorderedNodeIterator,
+                    null);
 
-                // Deserialize JSON into a list of items
-                List<LineItem> items = JsonSerializer.Deserialize<List<LineItem>>(json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
-
-                // Calculate total price using inline expression
-                double totalPrice = 0;
-                foreach (var item in items)
+                double sum = 0;
+                Aspose.Html.Dom.Node node;
+                while ((node = result.IterateNext()) != null)
                 {
-                    totalPrice += item.price;
+                    if (double.TryParse(node.TextContent, NumberStyles.Any, CultureInfo.InvariantCulture, out double value))
+                    {
+                        sum += value;
+                    }
                 }
 
-                // Display the result
-                Console.WriteLine($"Total Price: {totalPrice}");
+                Console.WriteLine($"Total price: {sum.ToString(CultureInfo.InvariantCulture)}");
             }
         }
         catch (Exception ex)
         {
             Console.WriteLine($"Error: {ex.Message}");
         }
-    }
-
-    private class LineItem
-    {
-        public double price { get; set; }
     }
 }

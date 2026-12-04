@@ -9,50 +9,54 @@ class Program
     {
         try
         {
-            // Create a simple HTML template with a repeating product card layout
-            string templatePath = "template.html";
-            string templateContent = @"
+            // Sample HTML template with a repeating product card layout
+            string template = @"
+<!DOCTYPE html>
 <html>
 <head>
+    <meta charset='utf-8' />
+    <title>Product Catalog</title>
     <style>
         .card { border: 1px solid #ccc; padding: 10px; margin: 5px; }
+        .card h2 { margin: 0; font-size: 1.2em; }
     </style>
 </head>
 <body>
-    <h1>Product List</h1>
-    {{#each products}}
-    <div class=""card"">
-        <h2>{{Name}}</h2>
-        <p>Price: ${{Price}}</p>
+    <h1>Products</h1>
+    {{#products}}
+    <div class='card'>
+        <h2>{{name}}</h2>
+        <p>Price: ${{price}}</p>
     </div>
-    {{/each}}
+    {{/products}}
 </body>
 </html>";
-            File.WriteAllText(templatePath, templateContent);
 
-            // Create a JSON file containing a list of products
-            string jsonPath = "products.json";
-            string jsonContent = @"[
-    { ""Name"": ""Product 1"", ""Price"": 10.0 },
-    { ""Name"": ""Product 2"", ""Price"": 20.0 },
-    { ""Name"": ""Product 3"", ""Price"": 30.0 }
-]";
-            File.WriteAllText(jsonPath, jsonContent);
+            // JSON data containing a list of products
+            string json = @"
+{
+    ""products"": [
+        { ""name"": ""Apple"",  ""price"": 1.20 },
+        { ""name"": ""Banana"", ""price"": 0.80 },
+        { ""name"": ""Cherry"", ""price"": 2.50 }
+    ]
+}";
 
-            // Load template data from the JSON file
-            Aspose.Html.Converters.TemplateData templateData = new Aspose.Html.Converters.TemplateData(jsonPath);
+            // Prepare template data and load options
+            Aspose.Html.Converters.TemplateData templateData = new Aspose.Html.Converters.TemplateData(json);
             Aspose.Html.Loading.TemplateLoadOptions loadOptions = new Aspose.Html.Loading.TemplateLoadOptions();
 
-            // Convert the template using the data
-            Aspose.Html.HTMLDocument document = Aspose.Html.Converters.Converter.ConvertTemplate(templatePath, templateData, loadOptions);
+            // Convert the template with bound data
+            Aspose.Html.HTMLDocument document = Aspose.Html.Converters.Converter.ConvertTemplate(template, templateData, loadOptions);
 
-            // Save the resulting HTML
+            // Save the resulting HTML to a file
             string outputPath = "output.html";
             document.Save(outputPath);
+            Console.WriteLine($"HTML generated and saved to '{Path.GetFullPath(outputPath)}'.");
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine("An error occurred: " + ex.Message);
         }
     }
 }

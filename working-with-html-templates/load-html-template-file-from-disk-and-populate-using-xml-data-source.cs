@@ -1,7 +1,6 @@
 // Load an HTML template file from disk and populate it using an XML data source.
 
 using System;
-using System.IO;
 
 class Program
 {
@@ -10,54 +9,45 @@ class Program
         try
         {
             string inputPath = "template.html";
-            string xmlPath = "data.xml";
-            string outputPath = "result.html";
+            string xmlDataPath = "data.xml";
+            string outputPath = "output.html";
 
-            // Create sample template file if it does not exist
-            if (!File.Exists(inputPath))
+            // Create minimal sample files if they do not exist
+            if (!System.IO.File.Exists(inputPath))
             {
-                File.WriteAllText(inputPath,
-                    "<html><body><h1>{{title}}</h1></body></html>");
+                System.IO.File.WriteAllText(inputPath,
+                    "<html><body><h1>{{title}}</h1><p>{{content}}</p></body></html>");
             }
 
-            // Create sample XML data file if it does not exist
-            if (!File.Exists(xmlPath))
+            if (!System.IO.File.Exists(xmlDataPath))
             {
-                File.WriteAllText(xmlPath,
-                    "<data><title>Hello World</title></data>");
+                System.IO.File.WriteAllText(xmlDataPath,
+                    "<data><title>Sample Title</title><content>This is sample content.</content></data>");
             }
-
-            // Load XML data content
-            string xmlContent = File.ReadAllText(xmlPath);
 
             // Load the HTML template
-            Aspose.Html.HTMLDocument document =
-                new Aspose.Html.HTMLDocument(inputPath);
+            var document = new Aspose.Html.HTMLDocument(inputPath);
 
-            // Prepare template data
-            Aspose.Html.Converters.TemplateData templateData =
-                new Aspose.Html.Converters.TemplateData(xmlContent);
+            // Load XML data source
+            string xmlContent = System.IO.File.ReadAllText(xmlDataPath);
+            var templateData = new Aspose.Html.Converters.TemplateData(xmlContent);
 
-            // Load options for template processing
-            Aspose.Html.Loading.TemplateLoadOptions options =
-                new Aspose.Html.Loading.TemplateLoadOptions();
+            // Template load options (default)
+            var options = new Aspose.Html.Loading.TemplateLoadOptions();
 
-            // Convert template with data
-            Aspose.Html.HTMLDocument resultDocument =
-                Aspose.Html.Converters.Converter.ConvertTemplate(document, templateData, options);
+            // Populate the template
+            var resultDocument = Aspose.Html.Converters.Converter.ConvertTemplate(document, templateData, options);
 
             // Save the populated HTML
             resultDocument.Save(outputPath);
 
             // Clean up
-            document.Dispose();
             resultDocument.Dispose();
-
-            Console.WriteLine($"Template processed and saved to '{outputPath}'.");
+            document.Dispose();
         }
-        catch (Exception ex)
+        catch (System.Exception ex)
         {
-            Console.WriteLine($"Error: {ex.Message}");
+            System.Console.WriteLine(ex.Message);
         }
     }
 }
