@@ -1,16 +1,11 @@
 // Load multiple HTML files, apply the same canvas drawing routine, and generate a combined PDF booklet.
 
 using System;
-using Aspose.Html;
-using Aspose.Html.Dom;
-using Aspose.Html.Dom.Canvas;
-using Aspose.Html.Drawing;
-using Aspose.Html.Rendering;
-using Aspose.Html.Rendering.Pdf;
+using System.IO;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
@@ -21,31 +16,20 @@ class Program
             string baseUri = "about:blank";
 
             // Load HTML documents
-            HTMLDocument document1 = new HTMLDocument(html1, baseUri);
-            HTMLDocument document2 = new HTMLDocument(html2, baseUri);
-            HTMLDocument document3 = new HTMLDocument(html3, baseUri);
+            var document1 = new Aspose.Html.HTMLDocument(html1, baseUri);
+            var document2 = new Aspose.Html.HTMLDocument(html2, baseUri);
+            var document3 = new Aspose.Html.HTMLDocument(html3, baseUri);
 
             // Apply canvas drawing to each document
             ApplyCanvasDrawing(document1);
             ApplyCanvasDrawing(document2);
             ApplyCanvasDrawing(document3);
 
-            // PDF rendering options
-            PdfRenderingOptions options = new PdfRenderingOptions();
-            Size pageSize = new Size(595, 842); // A4 size in points
-            Page page = new Page(pageSize);
-            options.PageSetup.AnyPage = page;
-            options.BackgroundColor = System.Drawing.Color.White;
-
-            // Output PDF path
+            // Render combined PDF booklet
             string outputPath = "CombinedBooklet.pdf";
-
-            // Render all documents into a single PDF booklet
-            PdfDevice device = new PdfDevice(options, outputPath);
-            HtmlRenderer renderer = new HtmlRenderer();
+            var renderer = new Aspose.Html.Rendering.HtmlRenderer();
+            var device = new Aspose.Html.Rendering.Pdf.PdfDevice(outputPath);
             renderer.Render(device, document1, document2, document3);
-
-            Console.WriteLine("PDF booklet generated at: " + outputPath);
         }
         catch (Exception ex)
         {
@@ -53,27 +37,29 @@ class Program
         }
     }
 
-    static void ApplyCanvasDrawing(HTMLDocument document)
+    static void ApplyCanvasDrawing(Aspose.Html.HTMLDocument document)
     {
         // Create canvas element
-        HTMLCanvasElement canvas = (HTMLCanvasElement)document.CreateElement("canvas");
-        canvas.Width = 500;
-        canvas.Height = 200;
+        var canvas = (Aspose.Html.HTMLCanvasElement)document.CreateElement("canvas");
+        canvas.Width = (ulong)500;
+        canvas.Height = (ulong)300;
         document.Body.AppendChild(canvas);
 
         // Get 2D rendering context
-        ICanvasRenderingContext2D context = (ICanvasRenderingContext2D)canvas.GetContext("2d");
+        var context = (Aspose.Html.Dom.Canvas.ICanvasRenderingContext2D)canvas.GetContext("2d");
 
-        // Create gradient
-        ICanvasGradient gradient = context.CreateLinearGradient(0, 0, canvas.Width, 0);
+        // Create linear gradient
+        var gradient = context.CreateLinearGradient(0, 0, (int)canvas.Width, 0);
         gradient.AddColorStop(0, "red");
-        gradient.AddColorStop(0.4, "green");
-        gradient.AddColorStop(0.9, "blue");
+        gradient.AddColorStop(40, "green");
+        gradient.AddColorStop(90, "blue");
 
-        // Apply styles and draw
+        // Apply gradient to fill and stroke
         context.FillStyle = gradient;
         context.StrokeStyle = gradient;
-        context.FillText("Sample Watermark", 10, 90, 500);
+
+        // Draw text and rectangle
+        context.FillText("Sample Text", 10, 90, 500);
         context.FillRect(0, 95, 500, 100);
     }
 }

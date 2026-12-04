@@ -4,35 +4,32 @@ using System;
 using System.IO;
 using System.Collections.Generic;
 using Aspose.Html;
-using Aspose.Html.IO;
+using Aspose.Html.Dom.Canvas;
 using Aspose.Html.Saving;
 using Aspose.Html.Rendering.Image;
-using Aspose.Html.Converters;
-using Aspose.Html.Dom.Canvas;
+using Aspose.Html.IO;
 
 class MemoryStreamProvider : Aspose.Html.IO.ICreateStreamProvider, IDisposable
 {
-    private readonly List<MemoryStream> _streams = new List<MemoryStream>();
+    private readonly List<System.IO.MemoryStream> _streams = new List<System.IO.MemoryStream>();
 
-    public IReadOnlyList<MemoryStream> Streams => _streams;
-
-    public Stream GetStream(string name, string extension)
+    public System.IO.Stream GetStream(string name, string extension)
     {
-        var ms = new MemoryStream();
+        var ms = new System.IO.MemoryStream();
         _streams.Add(ms);
         return ms;
     }
 
-    public Stream GetStream(string name, string extension, int page)
+    public System.IO.Stream GetStream(string name, string extension, int page)
     {
-        var ms = new MemoryStream();
+        var ms = new System.IO.MemoryStream();
         _streams.Add(ms);
         return ms;
     }
 
-    public void ReleaseStream(Stream stream)
+    public void ReleaseStream(System.IO.Stream stream)
     {
-        // No action needed; streams are retained for later use.
+        // No disposal here; streams are kept for later use.
     }
 
     public void Dispose()
@@ -41,8 +38,9 @@ class MemoryStreamProvider : Aspose.Html.IO.ICreateStreamProvider, IDisposable
         {
             ms.Dispose();
         }
-        _streams.Clear();
     }
+
+    public IReadOnlyList<System.IO.MemoryStream> Streams => _streams;
 }
 
 class Program
@@ -66,47 +64,41 @@ class Program
             context.FillRect(0, 0, 400, 400);
 
             // Draw concentric circles
-            double centerX = (double)canvas.Width / 2;
-            double centerY = (double)canvas.Height / 2;
-            for (int r = 20; r <= 200; r += 20)
+            for (int r = 20; r <= 180; r += 20)
             {
                 context.BeginPath();
-                context.Arc(centerX, centerY, r, 0, 2 * System.Math.PI, false);
+                context.Arc(200, 200, r, 0, 2 * System.Math.PI, false);
                 context.StrokeStyle = "black";
                 context.LineWidth = 2;
                 context.Stroke();
             }
 
-            // Prepare image save options
+            // Prepare image save options for JPEG
             Aspose.Html.Saving.ImageSaveOptions options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Jpeg);
 
-            // Use custom stream provider
-            using (MemoryStreamProvider provider = new MemoryStreamProvider())
+            // Create custom stream provider
+            var provider = new MemoryStreamProvider();
+
+            // Convert HTML to JPEG streams
+            Aspose.Html.Converters.Converter.ConvertHTML(document, options, provider);
+
+            // Output directory
+            string outputDir = System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "output");
+            System.IO.Directory.CreateDirectory(outputDir);
+
+            // Save each generated stream to a separate JPEG file
+            for (int i = 0; i < provider.Streams.Count; i++)
             {
-                Aspose.Html.Converters.Converter.ConvertHTML(document, options, provider);
-
-                // Create output directory
-                string outputDir = Path.Combine(Directory.GetCurrentDirectory(), "output");
-                Directory.CreateDirectory(outputDir);
-
-                // Save each generated stream as a separate JPEG file
-                int pageIndex = 1;
-                foreach (var stream in provider.Streams)
+                var stream = provider.Streams[i];
+                stream.Seek(0, System.IO.SeekOrigin.Begin);
+                string outputPath = System.IO.Path.Combine(outputDir, $"page_{i + 1}.jpg");
+                using (System.IO.FileStream file = System.IO.File.Create(outputPath))
                 {
-                    stream.Seek(0, SeekOrigin.Begin);
-                    string filePath = Path.Combine(outputDir, $"page_{pageIndex}.jpg");
-                    using (FileStream file = File.Create(filePath))
-                    {
-                        stream.CopyTo(file);
-                    }
-                    pageIndex++;
+                    stream.CopyTo(file);
                 }
             }
 
-            // Clean up document
-            document.Dispose();
-
-            Console.WriteLine("Concentric circles rendered and saved successfully.");
+            Console.WriteLine("Concentric circles rendered and saved to JPEG files successfully.");
         }
         catch (Exception ex)
         {

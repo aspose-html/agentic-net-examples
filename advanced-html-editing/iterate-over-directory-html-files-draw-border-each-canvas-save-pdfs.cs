@@ -9,48 +9,50 @@ class Program
     {
         try
         {
-            string inputDirectory = "HTMLFiles";
-            string outputDirectory = "PdfOutput";
+            string inputDirectory = "InputHtml";
+            string outputDirectory = "OutputPdf";
 
             // Ensure output directory exists
             Directory.CreateDirectory(outputDirectory);
 
-            // Get all .html files in the input directory
-            string[] htmlFiles = Directory.GetFiles(inputDirectory, "*.html");
-
-            foreach (string htmlFilePath in htmlFiles)
+            // Create sample input directory and file if none exist
+            if (!Directory.Exists(inputDirectory) || Directory.GetFiles(inputDirectory, "*.html").Length == 0)
             {
-                // Load the HTML document from file
-                var document = new Aspose.Html.HTMLDocument(htmlFilePath);
+                Directory.CreateDirectory(inputDirectory);
+                string samplePath = Path.Combine(inputDirectory, "sample.html");
+                File.WriteAllText(samplePath, "<!DOCTYPE html><html><head><title>Sample</title></head><body><h1>Hello World</h1></body></html>");
+            }
+
+            foreach (string htmlPath in Directory.GetFiles(inputDirectory, "*.html"))
+            {
+                // Load HTML document from file
+                var document = new Aspose.Html.HTMLDocument(htmlPath);
 
                 // Create a canvas element
                 var canvas = (Aspose.Html.HTMLCanvasElement)document.CreateElement("canvas");
-                canvas.Width = 800;
-                canvas.Height = 600;
+                canvas.Width = (ulong)800;
+                canvas.Height = (ulong)600;
+                document.Body.AppendChild(canvas);
 
                 // Get 2D rendering context
                 var context = (Aspose.Html.Dom.Canvas.ICanvasRenderingContext2D)canvas.GetContext("2d");
 
-                // Draw a red border (5px thickness)
-                context.FillStyle = "red";
-                // Top border
-                context.FillRect(0, 0, canvas.Width, 5);
-                // Bottom border
-                context.FillRect(0, canvas.Height - 5, canvas.Width, 5);
-                // Left border
-                context.FillRect(0, 0, 5, canvas.Height);
-                // Right border
-                context.FillRect(canvas.Width - 5, 0, 5, canvas.Height);
-
-                // Append canvas to the document body
-                document.Body.AppendChild(canvas);
+                // Draw a black border (5px thick) around the canvas
+                int border = 5;
+                int w = 800;
+                int h = 600;
+                context.FillStyle = "black";
+                context.FillRect(0, 0, w, border);                     // Top
+                context.FillRect(0, h - border, w, border);           // Bottom
+                context.FillRect(0, 0, border, h);                    // Left
+                context.FillRect(w - border, 0, border, h);           // Right
 
                 // Prepare PDF output path
-                string fileNameWithoutExt = Path.GetFileNameWithoutExtension(htmlFilePath);
-                string pdfOutputPath = Path.Combine(outputDirectory, fileNameWithoutExt + ".pdf");
+                string fileNameWithoutExt = Path.GetFileNameWithoutExtension(htmlPath);
+                string pdfPath = Path.Combine(outputDirectory, fileNameWithoutExt + ".pdf");
 
-                // Render the document to PDF
-                var device = new Aspose.Html.Rendering.Pdf.PdfDevice(pdfOutputPath);
+                // Render to PDF
+                var device = new Aspose.Html.Rendering.Pdf.PdfDevice(pdfPath);
                 document.RenderTo(device);
             }
 
@@ -58,7 +60,7 @@ class Program
         }
         catch (Exception ex)
         {
-            Console.WriteLine("An error occurred: " + ex.Message);
+            Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

@@ -3,10 +3,9 @@
 using System;
 using System.IO;
 using Aspose.Html;
-using Aspose.Html.Converters;
-using Aspose.Html.Saving;
 using Aspose.Html.Dom.Canvas;
-using Aspose.Html.Drawing;
+using Aspose.Html.Saving;
+using Aspose.Html.Converters;
 
 class Program
 {
@@ -14,50 +13,50 @@ class Program
     {
         try
         {
+            // Define input markdown file and output PDF paths
             string sourcePath = "sample.md";
             string savePath = "output.pdf";
 
-            // Create a minimal markdown file with an embedded canvas if it does not exist
+            // Create a minimal markdown file with an embedded canvas element
             if (!File.Exists(sourcePath))
             {
-                string markdownContent = "# Sample Markdown\n\nThis is a sample markdown with a canvas.\n\n<canvas id=\"myCanvas\" width=\"200\" height=\"100\"></canvas>";
+                string markdownContent = "# Sample Document\n\n<canvas id=\"myCanvas\"></canvas>";
                 File.WriteAllText(sourcePath, markdownContent);
             }
 
-            // Convert Markdown to HTMLDocument
+            // Convert markdown to HTMLDocument
             Aspose.Html.HTMLDocument document = Aspose.Html.Converters.Converter.ConvertMarkdown(sourcePath);
 
-            // Locate the canvas element
-            Aspose.Html.Collections.HTMLCollection canvasCollection = document.GetElementsByTagName("canvas");
-            if (canvasCollection.Length > 0)
-            {
-                Aspose.Html.HTMLCanvasElement canvas = (Aspose.Html.HTMLCanvasElement)canvasCollection[0];
+            // Create a canvas element
+            Aspose.Html.HTMLCanvasElement canvas = (Aspose.Html.HTMLCanvasElement)document.CreateElement("canvas");
+            canvas.Width = (ulong)200;
+            canvas.Height = (ulong)100;
 
-                // Get 2D rendering context
-                Aspose.Html.Dom.Canvas.ICanvasRenderingContext2D context = (Aspose.Html.Dom.Canvas.ICanvasRenderingContext2D)canvas.GetContext("2d");
+            // Append canvas to the document body
+            document.Body.AppendChild(canvas);
 
-                // Apply drop shadow effect
-                context.ShadowColor = "rgba(0,0,0,0.5)";
-                context.ShadowBlur = 10;
-                context.ShadowOffsetX = 5;
-                context.ShadowOffsetY = 5;
+            // Get 2D rendering context
+            ICanvasRenderingContext2D context = (ICanvasRenderingContext2D)canvas.GetContext("2d");
 
-                // Draw a rectangle with the shadow
-                context.FillStyle = "red";
-                context.FillRect(20, 20, 160, 60);
-            }
+            // Draw drop shadow (simple offset rectangle)
+            context.FillStyle = "rgba(0,0,0,0.5)";
+            context.FillRect(10, 10, 180, 80);
+
+            // Draw main rectangle
+            context.FillStyle = "red";
+            context.FillRect(0, 0, 180, 80);
 
             // Set PDF save options
-            Aspose.Html.Saving.PdfSaveOptions options = new Aspose.Html.Saving.PdfSaveOptions();
+            PdfSaveOptions options = new PdfSaveOptions();
             options.HorizontalResolution = 300;
             options.VerticalResolution = 300;
-            options.BackgroundColor = System.Drawing.Color.AliceBlue;
+            options.BackgroundColor = System.Drawing.Color.White;
             options.JpegQuality = 90;
 
             // Convert HTMLDocument to PDF
             Aspose.Html.Converters.Converter.ConvertHTML(document, options, savePath);
 
-            Console.WriteLine("Conversion completed successfully. PDF saved to: " + Path.GetFullPath(savePath));
+            Console.WriteLine("PDF successfully created at: " + Path.GetFullPath(savePath));
         }
         catch (Exception ex)
         {

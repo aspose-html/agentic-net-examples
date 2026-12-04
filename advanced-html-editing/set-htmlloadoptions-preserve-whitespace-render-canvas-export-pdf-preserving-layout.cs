@@ -1,9 +1,6 @@
 // Set HtmlLoadOptions to preserve whitespace, then render a canvas and export to PDF preserving layout.
 
 using System;
-using Aspose.Html;
-using Aspose.Html.Dom.Canvas;
-using Aspose.Html.Rendering.Pdf;
 
 class Program
 {
@@ -11,6 +8,7 @@ class Program
     {
         try
         {
+            // Define output PDF path
             string outputPath = "output.pdf";
 
             // Create an empty HTML document
@@ -18,22 +16,24 @@ class Program
 
             // Create a canvas element
             Aspose.Html.HTMLCanvasElement canvas = (Aspose.Html.HTMLCanvasElement)document.CreateElement("canvas");
-            canvas.Width = 500;
-            canvas.Height = 200;
+            canvas.Width = (ulong)500;
+            canvas.Height = (ulong)200;
             document.Body.AppendChild(canvas);
 
             // Get 2D rendering context
             Aspose.Html.Dom.Canvas.ICanvasRenderingContext2D context = (Aspose.Html.Dom.Canvas.ICanvasRenderingContext2D)canvas.GetContext("2d");
 
             // Create a linear gradient
-            Aspose.Html.Dom.Canvas.ICanvasGradient gradient = context.CreateLinearGradient(0, 0, canvas.Width, 0);
+            Aspose.Html.Dom.Canvas.ICanvasGradient gradient = context.CreateLinearGradient(0, 0, (int)canvas.Width, 0);
             gradient.AddColorStop(0, "red");
-            gradient.AddColorStop(0.4, "green");
-            gradient.AddColorStop(0.9, "blue");
+            gradient.AddColorStop(0.5, "green");
+            gradient.AddColorStop(1, "blue");
 
-            // Apply gradient and draw
+            // Apply gradient to fill and stroke styles
             context.FillStyle = gradient;
             context.StrokeStyle = gradient;
+
+            // Draw text and rectangle
             context.FillText("Aspose.HTML Canvas", 10, 90, 500);
             context.FillRect(0, 95, 500, 100);
 
@@ -43,11 +43,11 @@ class Program
                 document.RenderTo(device);
             }
 
-            System.Console.WriteLine("PDF generated successfully at: " + outputPath);
+            Console.WriteLine("PDF generated successfully at: " + outputPath);
         }
         catch (Exception ex)
         {
-            System.Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine("Error: " + ex.Message);
         }
     }
 }

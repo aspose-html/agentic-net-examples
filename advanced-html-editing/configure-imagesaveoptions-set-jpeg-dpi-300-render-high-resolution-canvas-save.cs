@@ -1,10 +1,6 @@
 // Configure ImageSaveOptions to set JPEG DPI to 300, then render a high‑resolution canvas and save.
 
 using System;
-using System.IO;
-using Aspose.Html;
-using Aspose.Html.Saving;
-using Aspose.Html.Rendering.Image;
 
 class Program
 {
@@ -12,31 +8,37 @@ class Program
     {
         try
         {
-            // Define input and output paths
-            string htmlPath = "sample.html";
-            string outputPath = "output.jpg";
+            // Define HTML content with a high‑resolution canvas
+            string htmlContent = "<!DOCTYPE html><html><body>" +
+                                 "<canvas id='c' width='2000' height='2000'></canvas>" +
+                                 "<script>" +
+                                 "var canvas=document.getElementById('c');" +
+                                 "var ctx=canvas.getContext('2d');" +
+                                 "ctx.fillStyle='red';" +
+                                 "ctx.fillRect(0,0,2000,2000);" +
+                                 "ctx.fillStyle='white';" +
+                                 "ctx.font='100px Arial';" +
+                                 "ctx.fillText('High DPI', 100, 1000);" +
+                                 "</script>" +
+                                 "</body></html>";
 
-            // Create a minimal HTML file if it does not exist
-            if (!File.Exists(htmlPath))
-            {
-                string htmlContent = "<!DOCTYPE html><html><head><title>Sample</title></head><body><h1>Hello, Aspose.HTML!</h1></body></html>";
-                File.WriteAllText(htmlPath, htmlContent);
-            }
-
-            // Load the HTML document from file
-            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlPath);
+            // Base URI for the HTML content
+            string baseUri = "about:blank";
 
             // Configure image save options with 300 DPI
-            Aspose.Html.Saving.ImageSaveOptions options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Jpeg);
+            var options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Jpeg);
             options.HorizontalResolution = 300;
             options.VerticalResolution = 300;
 
-            // Convert HTML to high‑resolution JPEG image
-            Aspose.Html.Converters.Converter.ConvertHTML(document, options, outputPath);
+            // Output file path
+            string outputPath = "high_res_output.jpg";
 
-            Console.WriteLine("Conversion completed successfully. Image saved to: " + Path.GetFullPath(outputPath));
+            // Convert HTML to JPEG image
+            Aspose.Html.Converters.Converter.ConvertHTML(htmlContent, baseUri, options, outputPath);
+
+            Console.WriteLine("Image saved to: " + outputPath);
         }
-        catch (Exception ex)
+        catch (System.Exception ex)
         {
             Console.WriteLine("Error: " + ex.Message);
         }
