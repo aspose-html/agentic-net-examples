@@ -1,28 +1,54 @@
 // Handle HTTP redirects by following 3xx Location headers and resending the request.
 
 using System;
-using System.IO;
+using System.Collections.Generic;
+using Aspose.Html;
+using Aspose.Html.Net;
+using Aspose.Html.Services;
+using Aspose.Html.Saving;
 
 class RedirectHandler : Aspose.Html.Net.MessageHandler
 {
     public override void Invoke(Aspose.Html.Net.INetworkOperationContext context)
     {
-        // First, let the request proceed normally.
+        // First request
         Next(context);
 
-        // After receiving the response, check for redirect status.
-        int statusCode = (int)context.Response.StatusCode;
-        if (statusCode >= 300 && statusCode < 400)
-        {
-            string location = context.Response.Headers["Location"];
-            if (!string.IsNullOrEmpty(location))
-            {
-                // Resolve the new URL against the original request URL.
-                Aspose.Html.Url newUrl = new Aspose.Html.Url(location, context.Request.RequestUri.Href);
-                context.Request.RequestUri = newUrl;
+        int redirectCount = 0;
+        const int maxRedirects = 3;
 
-                // Resend the request to the new location.
+        while (redirectCount < maxRedirects)
+        {
+            // Get status code
+            int statusCode = (int)context.Response.StatusCode;
+
+            // Look for Location header
+            string location = null;
+            foreach (var headerItem in context.Response.Headers)
+            {
+                if (headerItem == null) continue;
+                string headerStr = headerItem.ToString();
+                if (headerStr.StartsWith("Location:", StringComparison.OrdinalIgnoreCase))
+                {
+                    location = headerStr.Substring("Location:".Length).Trim();
+                    break;
+                }
+            }
+
+            // If it's a redirect and we have a Location, follow it
+            if (statusCode >= 300 && statusCode < 400 && !string.IsNullOrEmpty(location))
+            {
+                // Resolve relative URLs against the current request URI
+                var newUrl = new Aspose.Html.Url(location, context.Request.RequestUri.Href);
+                context.Request.RequestUri = newUrl;
+                redirectCount++;
+
+                // Resend the request
                 Next(context);
+            }
+            else
+            {
+                break;
             }
         }
     }
@@ -30,31 +56,30 @@ class RedirectHandler : Aspose.Html.Net.MessageHandler
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
-            // Prepare configuration and network service.
-            Aspose.Html.Configuration configuration = new Aspose.Html.Configuration();
-            Aspose.Html.Services.INetworkService networkService = configuration.GetService<Aspose.Html.Services.INetworkService>();
-            networkService.MessageHandlers.Add(new RedirectHandler());
+            // Create configuration and attach the redirect handler
+            var configuration = new Aspose.Html.Configuration();
+            Aspose.Html.Services.INetworkService network = configuration.GetService<Aspose.Html.Services.INetworkService>();
+            network.MessageHandlers.Add(new RedirectHandler());
 
-            // URL that triggers a redirect (example).
-            string sourceUrl = "https://httpbin.org/redirect/1";
-            string outputPath = Path.Combine(Directory.GetCurrentDirectory(), "result.html");
+            // URL that may issue redirects
+            string url = "https://httpbin.org/redirect/2";
 
-            // Load the document using the configuration with redirect handling.
-            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(sourceUrl, configuration))
+            // Load the document using the custom configuration
+            using (var document = new Aspose.Html.HTMLDocument(url, configuration))
             {
-                // Save the final document after following redirects.
+                // Save the final resolved page
+                string outputPath = "output.html";
                 document.Save(outputPath);
+                Console.WriteLine($"Document saved to '{outputPath}'.");
             }
-
-            Console.WriteLine("Document saved to: " + outputPath);
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

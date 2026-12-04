@@ -2,26 +2,31 @@
 
 using System;
 using System.IO;
+using System.Threading.Tasks;
+using Aspose.Html;
+using Aspose.Html.Net;
 
 class Program
 {
-    static void Main(string[] args)
+    static async Task Main()
     {
         try
         {
-            string url = "https://example.com/sample.html";
-            string outputPath = "downloaded.html";
+            string urlString = "https://example.com";
+            var url = new Aspose.Html.Url(urlString);
+            var request = new Aspose.Html.Net.RequestMessage(url);
 
-            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument())
+            using (var document = new Aspose.Html.HTMLDocument())
             {
-                Aspose.Html.Net.RequestMessage request = new Aspose.Html.Net.RequestMessage(new Aspose.Html.Url(url));
-                Aspose.Html.Net.ResponseMessage response = document.Context.Network.Send(request);
+                // Perform the request asynchronously using Task.Run (SendAsync is not available)
+                var response = await Task.Run(() => document.Context.Network.Send(request));
 
                 if (response.IsSuccess)
                 {
                     byte[] contentBytes = response.Content.ReadAsByteArray();
+                    string outputPath = "downloaded_content.bin";
                     File.WriteAllBytes(outputPath, contentBytes);
-                    Console.WriteLine($"File downloaded successfully to '{outputPath}'.");
+                    Console.WriteLine($"Downloaded {contentBytes.Length} bytes to {outputPath}");
                 }
                 else
                 {

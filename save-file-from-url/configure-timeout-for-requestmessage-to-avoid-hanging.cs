@@ -8,8 +8,10 @@ class Program
     {
         try
         {
+            // Create a request with a timeout to avoid hanging
             Aspose.Html.Net.RequestMessage request = new Aspose.Html.Net.RequestMessage("https://example.com");
             request.Timeout = System.TimeSpan.FromSeconds(10);
+
             try
             {
                 using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(request))
