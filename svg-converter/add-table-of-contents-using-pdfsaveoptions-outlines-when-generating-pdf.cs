@@ -1,38 +1,45 @@
 // Add a table of contents using PdfSaveOptions.Outlines when generating PDF.
 
 using System;
+using System.IO;
+using Aspose.Html;
+using Aspose.Html.Converters;
+using Aspose.Html.Saving;
+using Aspose.Html.Rendering.Pdf;
 
-namespace AsposeHtmlPdfExample
+class Program
 {
-    class Program
+    static void Main()
     {
-        static void Main()
+        try
         {
-            try
+            // Define input and output paths
+            string sourcePath = "sample.html";
+            string savePath = "output.pdf";
+
+            // Create a minimal HTML file if it does not exist
+            if (!File.Exists(sourcePath))
             {
-                // Sample HTML content
-                string htmlContent = "<!DOCTYPE html><html><head><title>Sample Document</title></head><body><h1>Chapter 1</h1><p>Some content here.</p><h2>Section 1.1</h2><p>More content.</p></body></html>";
-                string baseUri = "about:blank";
-
-                // Load HTML from string
-                Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, baseUri);
-
-                // Configure PDF save options
-                Aspose.Html.Saving.PdfSaveOptions options = new Aspose.Html.Saving.PdfSaveOptions();
-                options.FormFieldBehaviour = Aspose.Html.Rendering.Pdf.FormFieldBehaviour.Flattened;
-
-                // Note: PdfSaveOptions.Outlines is not available in the current API, so a table of contents cannot be set via this property.
-
-                // Convert HTML to PDF
-                string outputPath = "output.pdf";
-                Aspose.Html.Converters.Converter.ConvertHTML(document, options, outputPath);
-
-                Console.WriteLine("PDF successfully saved to: " + outputPath);
+                string htmlContent = "<!DOCTYPE html><html><head><title>Sample</title></head><body><h1>Sample Document</h1><p>This is a sample HTML file.</p></body></html>";
+                File.WriteAllText(sourcePath, htmlContent);
             }
-            catch (Exception ex)
-            {
-                Console.WriteLine("An error occurred: " + ex.Message);
-            }
+
+            // Load the HTML document
+            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(sourcePath);
+
+            // Configure PDF save options
+            Aspose.Html.Saving.PdfSaveOptions options = new Aspose.Html.Saving.PdfSaveOptions();
+            options.FormFieldBehaviour = Aspose.Html.Rendering.Pdf.FormFieldBehaviour.Flattened;
+            // Note: PdfSaveOptions does not expose an Outlines property in the current API.
+
+            // Convert HTML to PDF
+            Aspose.Html.Converters.Converter.ConvertHTML(document, options, savePath);
+
+            Console.WriteLine("PDF conversion completed successfully.");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("Error: " + ex.Message);
         }
     }
 }

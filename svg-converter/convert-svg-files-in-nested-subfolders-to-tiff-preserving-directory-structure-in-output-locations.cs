@@ -1,6 +1,7 @@
 // Convert SVG files located in nested subfolders to TIFF, preserving directory structure in output locations.
 
 using System;
+using System.IO;
 
 class Program
 {
@@ -8,22 +9,24 @@ class Program
     {
         try
         {
-            string inputFolder = "InputSvgs";
-            string outputFolder = "OutputTiffs";
+            string inputFolder = @"C:\InputSvg";
+            string outputFolder = @"C:\OutputTiff";
 
-            if (!System.IO.Directory.Exists(outputFolder))
-                System.IO.Directory.CreateDirectory(outputFolder);
+            if (!Directory.Exists(outputFolder))
+                Directory.CreateDirectory(outputFolder);
 
-            string[] svgFiles = System.IO.Directory.GetFiles(inputFolder, "*.svg", System.IO.SearchOption.AllDirectories);
+            string[] svgFiles = Directory.GetFiles(inputFolder, "*.svg", SearchOption.AllDirectories);
+            int total = svgFiles.Length;
 
-            foreach (string svgPath in svgFiles)
+            for (int i = 0; i < total; i++)
             {
-                string relativePath = System.IO.Path.GetRelativePath(inputFolder, svgPath);
-                string outputDir = System.IO.Path.Combine(outputFolder, System.IO.Path.GetDirectoryName(relativePath) ?? string.Empty);
-                if (!System.IO.Directory.Exists(outputDir))
-                    System.IO.Directory.CreateDirectory(outputDir);
-
-                string outputPath = System.IO.Path.Combine(outputDir, System.IO.Path.GetFileNameWithoutExtension(svgPath) + ".tiff");
+                string svgPath = svgFiles[i];
+                string relativePath = Path.GetRelativePath(inputFolder, svgPath);
+                string tiffRelative = Path.ChangeExtension(relativePath, ".tiff");
+                string tiffPath = Path.Combine(outputFolder, tiffRelative);
+                string tiffDir = Path.GetDirectoryName(tiffPath);
+                if (!Directory.Exists(tiffDir))
+                    Directory.CreateDirectory(tiffDir);
 
                 using (Aspose.Html.Dom.Svg.SVGDocument document = new Aspose.Html.Dom.Svg.SVGDocument(svgPath))
                 {
@@ -32,10 +35,11 @@ class Program
                     options.HorizontalResolution = 300;
                     options.VerticalResolution = 300;
 
-                    Aspose.Html.Converters.Converter.ConvertSVG(document, options, outputPath);
+                    Aspose.Html.Converters.Converter.ConvertSVG(document, options, tiffPath);
                 }
 
-                Console.WriteLine($"Converted: {svgPath} -> {outputPath}");
+                int percent = (i + 1) * 100 / total;
+                Console.WriteLine($"Converted {i + 1}/{total} ({percent}%) - {Path.GetFileName(tiffPath)}");
             }
         }
         catch (Exception ex)

@@ -2,7 +2,6 @@
 
 using System;
 using System.IO;
-using System.Drawing;
 
 class Program
 {
@@ -13,53 +12,50 @@ class Program
             string inputFolder = @"C:\SvgInput";
             string outputFolder = @"C:\SvgOutput";
 
-            if (!Directory.Exists(outputFolder))
-                Directory.CreateDirectory(outputFolder);
+            if (!System.IO.Directory.Exists(outputFolder))
+                System.IO.Directory.CreateDirectory(outputFolder);
 
-            string[] svgFiles = Directory.GetFiles(inputFolder, "*.svg", SearchOption.TopDirectoryOnly);
+            string[] svgFiles = System.IO.Directory.GetFiles(inputFolder, "*.svg");
             int total = svgFiles.Length;
-            string[] formats = new string[] { "png", "jpeg", "tiff" };
 
             for (int i = 0; i < total; i++)
             {
                 string svgPath = svgFiles[i];
-                string fileNameWithoutExt = Path.GetFileNameWithoutExtension(svgPath);
+                string baseFileName = System.IO.Path.GetFileNameWithoutExtension(svgPath);
 
                 using (Aspose.Html.Dom.Svg.SVGDocument document = new Aspose.Html.Dom.Svg.SVGDocument(svgPath))
                 {
-                    foreach (string fmt in formats)
-                    {
-                        Aspose.Html.Saving.ImageSaveOptions options;
-                        switch (fmt)
-                        {
-                            case "jpeg":
-                                options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Jpeg);
-                                break;
-                            case "tiff":
-                                options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Tiff);
-                                break;
-                            default: // png
-                                options = new Aspose.Html.Saving.ImageSaveOptions();
-                                break;
-                        }
+                    // Define target formats
+                    string[] extensions = { ".png", ".jpg", ".bmp", ".tiff" };
+                    Aspose.Html.Rendering.Image.ImageFormat[] formats = {
+                        Aspose.Html.Rendering.Image.ImageFormat.Png,
+                        Aspose.Html.Rendering.Image.ImageFormat.Jpeg,
+                        Aspose.Html.Rendering.Image.ImageFormat.Bmp,
+                        Aspose.Html.Rendering.Image.ImageFormat.Tiff
+                    };
 
+                    for (int f = 0; f < extensions.Length; f++)
+                    {
+                        string outputPath = System.IO.Path.Combine(outputFolder, baseFileName + extensions[f]);
+
+                        Aspose.Html.Saving.ImageSaveOptions options = new Aspose.Html.Saving.ImageSaveOptions();
                         options.HorizontalResolution = 300;
                         options.VerticalResolution = 300;
-                        options.BackgroundColor = Color.White;
+                        options.BackgroundColor = System.Drawing.Color.White;
                         options.UseAntialiasing = true;
+                        options.Format = formats[f];
 
-                        string outputPath = Path.Combine(outputFolder, $"{fileNameWithoutExt}.{fmt}");
                         Aspose.Html.Converters.Converter.ConvertSVG(document, options, outputPath);
                     }
                 }
 
                 int percent = (i + 1) * 100 / total;
-                Console.WriteLine($"Converted {i + 1}/{total} ({percent}%) - {Path.GetFileName(svgPath)}");
+                Console.WriteLine($"Converted {i + 1}/{total} ({percent}%) - {baseFileName}");
             }
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error: {ex.Message}");
+            Console.WriteLine("Error: " + ex.Message);
         }
     }
 }

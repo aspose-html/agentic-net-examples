@@ -1,10 +1,6 @@
 // Configure XpsSaveOptions to embed fonts within the XPS output for consistent rendering across devices.
 
 using System;
-using System.IO;
-using Aspose.Html;
-using Aspose.Html.Saving;
-using Aspose.Html.Converters;
 
 class Program
 {
@@ -12,29 +8,27 @@ class Program
     {
         try
         {
-            // Prepare a simple HTML file
-            string inputPath = Path.Combine(Directory.GetCurrentDirectory(), "sample.html");
-            File.WriteAllText(inputPath, "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>Sample</title></head><body><h1>Hello, XPS!</h1></body></html>");
-
-            // Load the HTML document from the file
-            HTMLDocument document = new HTMLDocument(inputPath);
+            // Sample HTML content
+            string htmlContent = "<!DOCTYPE html><html><head><title>Sample</title></head><body><h1>Hello, XPS!</h1></body></html>";
+            // Create HTMLDocument from inline content (base URI is required)
+            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
 
             // Configure XPS save options
-            XpsSaveOptions options = new XpsSaveOptions();
-            // Note: In this version of Aspose.HTML, font embedding is enabled by default or controlled by other settings.
-            // If a specific property for embedding fonts exists, it can be set here.
+            Aspose.Html.Saving.XpsSaveOptions options = new Aspose.Html.Saving.XpsSaveOptions();
+            // Note: XpsSaveOptions does not expose a property to control font embedding.
+            // Font embedding is handled automatically by the library and cannot be configured explicitly.
 
-            // Define output XPS file path
-            string outputPath = Path.Combine(Directory.GetCurrentDirectory(), "output.xps");
+            // Define output path
+            string outputPath = "output.xps";
 
             // Convert HTML to XPS
             Aspose.Html.Converters.Converter.ConvertHTML(document, options, outputPath);
 
-            Console.WriteLine("Conversion completed successfully. Output saved to: " + outputPath);
+            Console.WriteLine($"XPS file saved to: {outputPath}");
         }
         catch (Exception ex)
         {
-            Console.WriteLine("An error occurred: " + ex.Message);
+            Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

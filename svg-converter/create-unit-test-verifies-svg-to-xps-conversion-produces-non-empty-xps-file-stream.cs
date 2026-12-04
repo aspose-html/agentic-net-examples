@@ -1,9 +1,41 @@
 // Create a unit test that verifies SVG to XPS conversion produces a non‑empty XPS file stream.
 
 using System;
+using System.Collections.Generic;
 using System.IO;
-using Aspose.Html.Saving;
-using Aspose.Html.Converters;
+
+class MemoryStreamProvider : Aspose.Html.IO.ICreateStreamProvider, IDisposable
+{
+    private readonly List<MemoryStream> _streams = new List<MemoryStream>();
+
+    public IReadOnlyList<MemoryStream> Streams => _streams;
+
+    public System.IO.Stream GetStream(string name, string extension)
+    {
+        var ms = new MemoryStream();
+        _streams.Add(ms);
+        return ms;
+    }
+
+    public System.IO.Stream GetStream(string name, string extension, int page)
+    {
+        return GetStream(name, extension);
+    }
+
+    public void ReleaseStream(System.IO.Stream stream)
+    {
+        stream.Flush();
+    }
+
+    public void Dispose()
+    {
+        foreach (var ms in _streams)
+        {
+            ms.Dispose();
+        }
+        _streams.Clear();
+    }
+}
 
 class Program
 {
@@ -11,34 +43,29 @@ class Program
     {
         try
         {
-            // Prepare sample SVG content
+            // Sample SVG content
             string svgContent = "<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><rect width='100' height='100' fill='red'/></svg>";
-            string svgPath = Path.Combine(Path.GetTempPath(), "sample.svg");
-            string xpsPath = Path.Combine(Path.GetTempPath(), "output.xps");
+            string baseUri = "about:blank";
 
-            // Write SVG to a temporary file
-            File.WriteAllText(svgPath, svgContent);
+            // XPS save options
+            var options = new Aspose.Html.Saving.XpsSaveOptions();
 
-            // Convert SVG to XPS
-            XpsSaveOptions options = new XpsSaveOptions();
-            Aspose.Html.Converters.Converter.ConvertSVG(svgPath, options, xpsPath);
-
-            // Verify the XPS file is non‑empty
-            using (FileStream stream = File.OpenRead(xpsPath))
+            // Stream provider to capture output in memory
+            using (var provider = new MemoryStreamProvider())
             {
-                if (stream.Length > 0)
+                // Perform SVG to XPS conversion
+                Aspose.Html.Converters.Converter.ConvertSVG(svgContent, baseUri, options, provider);
+
+                // Verify that at least one stream was created and is non‑empty
+                if (provider.Streams.Count > 0 && provider.Streams[0].Length > 0)
                 {
-                    Console.WriteLine($"XPS conversion succeeded. File size: {stream.Length} bytes.");
+                    Console.WriteLine("Test passed: XPS stream is non‑empty.");
                 }
                 else
                 {
-                    Console.WriteLine("XPS conversion failed: generated file is empty.");
+                    Console.WriteLine("Test failed: XPS stream is empty.");
                 }
             }
-
-            // Cleanup temporary files (optional)
-            File.Delete(svgPath);
-            File.Delete(xpsPath);
         }
         catch (Exception ex)
         {

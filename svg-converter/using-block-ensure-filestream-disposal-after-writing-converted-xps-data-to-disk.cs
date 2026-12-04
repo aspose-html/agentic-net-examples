@@ -1,75 +1,89 @@
 // Use a using block to ensure FileStream disposal after writing converted XPS data to disk.
 
-namespace Example
+using System;
+using System.IO;
+using System.Collections.Generic;
+using Aspose.Html.IO;
+
+class MemoryStreamProvider : Aspose.Html.IO.ICreateStreamProvider, IDisposable
 {
-    class Program
+    public List<MemoryStream> Streams { get; } = new List<MemoryStream>();
+
+    public Stream GetStream(string name, string extension)
     {
-        static void Main()
+        MemoryStream ms = new MemoryStream();
+        Streams.Add(ms);
+        return ms;
+    }
+
+    public Stream GetStream(string name, string extension, int page)
+    {
+        MemoryStream ms = new MemoryStream();
+        Streams.Add(ms);
+        return ms;
+    }
+
+    public void ReleaseStream(Stream stream)
+    {
+        if (stream != null)
         {
-            string htmlPath = "sample.html";
-            string outputPath = "output.xps";
-
-            try
-            {
-                if (!System.IO.File.Exists(htmlPath))
-                {
-                    System.IO.File.WriteAllText(htmlPath, "<html><body><h1>Hello, Aspose.HTML!</h1></body></html>");
-                }
-
-                using (MemoryStreamProvider provider = new MemoryStreamProvider())
-                {
-                    Aspose.Html.Saving.XpsSaveOptions options = new Aspose.Html.Saving.XpsSaveOptions();
-                    Aspose.Html.Converters.Converter.ConvertHTML(htmlPath, options, provider);
-                    if (provider.Streams.Count > 0)
-                    {
-                        System.IO.MemoryStream xpsStream = provider.Streams[0];
-                        xpsStream.Position = 0;
-                        using (System.IO.FileStream fileStream = new System.IO.FileStream(outputPath, System.IO.FileMode.Create, System.IO.FileAccess.Write))
-                        {
-                            xpsStream.CopyTo(fileStream);
-                        }
-                    }
-                }
-            }
-            catch (System.Exception ex)
-            {
-                System.Console.WriteLine("Conversion failed: " + ex.Message);
-            }
+            stream.Flush();
         }
     }
 
-    class MemoryStreamProvider : Aspose.Html.IO.ICreateStreamProvider, System.IDisposable
+    public void Dispose()
     {
-        public System.Collections.Generic.List<System.IO.MemoryStream> Streams { get; } = new System.Collections.Generic.List<System.IO.MemoryStream>();
-
-        public System.IO.Stream GetStream(string name, string extension)
+        foreach (MemoryStream ms in Streams)
         {
-            var ms = new System.IO.MemoryStream();
-            Streams.Add(ms);
-            return ms;
+            ms.Dispose();
         }
+    }
+}
 
-        public System.IO.Stream GetStream(string name, string extension, int page)
-        {
-            var ms = new System.IO.MemoryStream();
-            Streams.Add(ms);
-            return ms;
-        }
+class Program
+{
+    static void Main()
+    {
+        string htmlPath = "sample.html";
+        string outputPath = "output.xps";
 
-        public void ReleaseStream(System.IO.Stream stream)
+        try
         {
-            if (stream != null)
+            // Ensure sample HTML file exists
+            if (!File.Exists(htmlPath))
             {
-                stream.Flush();
+                using (FileStream fs = new FileStream(htmlPath, FileMode.Create, FileAccess.Write))
+                using (StreamWriter writer = new StreamWriter(fs))
+                {
+                    writer.Write("<!DOCTYPE html><html><head><title>Sample</title></head><body><h1>Hello, Aspose.HTML!</h1></body></html>");
+                }
             }
-        }
 
-        public void Dispose()
-        {
-            foreach (var s in Streams)
+            // Create custom stream provider
+            using (MemoryStreamProvider provider = new MemoryStreamProvider())
             {
-                s.Dispose();
+                // Set up XPS save options
+                Aspose.Html.Saving.XpsSaveOptions options = new Aspose.Html.Saving.XpsSaveOptions();
+
+                // Convert HTML to XPS using the provider
+                Aspose.Html.Converters.Converter.ConvertHTML(htmlPath, options, provider);
+
+                // Get the first generated XPS stream
+                MemoryStream xpsStream = provider.Streams[0];
+                xpsStream.Position = 0;
+
+                // Write the XPS data to disk using a using block for FileStream
+                using (FileStream fileStream = new FileStream(outputPath, FileMode.Create, FileAccess.Write))
+                {
+                    xpsStream.CopyTo(fileStream);
+                }
             }
+
+            Console.WriteLine("Conversion completed successfully. XPS saved to: " + outputPath);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("Error: " + ex.Message);
         }
     }
 }

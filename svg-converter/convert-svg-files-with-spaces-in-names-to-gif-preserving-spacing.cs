@@ -3,46 +3,33 @@
 using System;
 using System.IO;
 
-class Program
+public class Program
 {
-    static void Main()
+    public static void Main()
     {
         try
         {
-            string inputDir = "input";
-            string outputDir = "output";
-            Directory.CreateDirectory(inputDir);
-            Directory.CreateDirectory(outputDir);
+            // Define SVG files with spaces in their names
+            string[] inputFiles = new string[] { "sample 1.svg", "sample 2.svg" };
 
-            // Create sample SVG files with spaces in their names
-            var sampleFiles = new[]
+            // Minimal SVG content to create sample files
+            string svgContent = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100\" height=\"100\"><rect width=\"100\" height=\"100\" fill=\"red\"/></svg>";
+
+            foreach (string inputPath in inputFiles)
             {
-                Path.Combine(inputDir, "sample 1.svg"),
-                Path.Combine(inputDir, "example test.svg")
-            };
-            string svgContent = @"<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><rect width='100' height='100' fill='red'/></svg>";
-            foreach (var filePath in sampleFiles)
-            {
-                File.WriteAllText(filePath, svgContent);
-            }
+                // Create the SVG file if it does not exist
+                File.WriteAllText(inputPath, svgContent);
 
-            // Convert each SVG to GIF, preserving spaces in the filename
-            foreach (var svgPath in Directory.GetFiles(inputDir, "*.svg"))
-            {
-                string fileNameWithoutExt = Path.GetFileNameWithoutExtension(svgPath);
-                string outputPath = Path.Combine(outputDir, fileNameWithoutExt + ".gif");
+                // Determine output GIF path preserving spaces
+                string outputPath = Path.ChangeExtension(inputPath, ".gif");
 
-                var options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Gif);
-                Aspose.Html.Converters.Converter.ConvertSVG(svgPath, options, outputPath);
+                // Set up image save options for GIF format
+                Aspose.Html.Saving.ImageSaveOptions options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Gif);
 
-                if (File.Exists(outputPath))
-                {
-                    Console.WriteLine($"Converted '{Path.GetFileName(svgPath)}' to '{Path.GetFileName(outputPath)}' successfully.");
-                }
-                else
-                {
-                    Console.WriteLine($"Failed to convert '{Path.GetFileName(svgPath)}'.");
-                }
+                // Convert SVG to GIF
+                Aspose.Html.Converters.Converter.ConvertSVG(inputPath, options, outputPath);
+
+                Console.WriteLine($"Converted \"{inputPath}\" to \"{outputPath}\".");
             }
         }
         catch (Exception ex)

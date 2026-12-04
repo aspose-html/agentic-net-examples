@@ -2,6 +2,7 @@
 
 using System;
 using System.Drawing;
+using System.IO;
 
 class Program
 {
@@ -9,28 +10,31 @@ class Program
     {
         try
         {
-            // Sample HTML content
-            string htmlContent = "<html><body><h1>Hello BMP</h1></body></html>";
-            string outputPath = "archival_output.bmp";
+            // Sample SVG content
+            string svgCode = "<svg width=\"100\" height=\"100\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"100\" height=\"100\" fill=\"red\"/></svg>";
 
-            // Load HTML from string
-            var document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
+            // Write SVG to a temporary file
+            string tempSvgPath = Path.Combine(Path.GetTempPath(), "sample.svg");
+            File.WriteAllText(tempSvgPath, svgCode);
 
-            // Configure image save options for BMP with high resolution
+            // Output BMP file path
+            string outputPath = Path.Combine(Directory.GetCurrentDirectory(), "archival.bmp");
+
+            // Configure BMP save options
             var options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Bmp);
             options.UseAntialiasing = true;
             options.HorizontalResolution = 400;
             options.VerticalResolution = 400;
-            options.BackgroundColor = System.Drawing.Color.AliceBlue;
+            options.BackgroundColor = Color.AliceBlue;
 
-            // Convert HTML to BMP
-            Aspose.Html.Converters.Converter.ConvertHTML(document, options, outputPath);
+            // Convert SVG to BMP
+            Aspose.Html.Converters.Converter.ConvertSVG(tempSvgPath, options, outputPath);
 
-            Console.WriteLine($"BMP image saved to: {outputPath}");
+            Console.WriteLine("SVG has been successfully converted to BMP.");
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error: {ex.Message}");
+            Console.WriteLine("Error: " + ex.Message);
         }
     }
 }

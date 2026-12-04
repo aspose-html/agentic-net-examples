@@ -2,10 +2,6 @@
 
 using System;
 using System.IO;
-using Aspose.Html.Dom.Svg;
-using Aspose.Html.Saving;
-using Aspose.Html.Drawing;
-using Aspose.Html.Converters;
 
 class Program
 {
@@ -13,43 +9,49 @@ class Program
     {
         try
         {
-            // Input SVG files
-            string[] svgFiles = new string[] { "sample1.svg", "sample2.svg" };
+            // Prepare directories
+            string dataDir = Path.Combine(Directory.GetCurrentDirectory(), "Data");
+            Directory.CreateDirectory(dataDir);
+            string outputDir = Path.Combine(Directory.GetCurrentDirectory(), "Output");
+            Directory.CreateDirectory(outputDir);
 
-            // Ensure sample SVG files exist
-            foreach (string path in svgFiles)
-            {
-                if (!File.Exists(path))
-                {
-                    string svgContent = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200\" height=\"200\"><rect width=\"200\" height=\"200\" fill=\"red\"/></svg>";
-                    File.WriteAllText(path, svgContent);
-                }
-            }
+            // Input SVG and output DOCX paths
+            string svgPath = Path.Combine(dataDir, "sample.svg");
+            string docxPath = Path.Combine(outputDir, "sample.docx");
 
-            foreach (string svgPath in svgFiles)
-            {
-                // Load SVG document
-                SVGDocument document = new SVGDocument(svgPath);
+            // Create a minimal SVG file
+            string svgContent = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200\" height=\"200\"><rect width=\"200\" height=\"200\" fill=\"red\"/></svg>";
+            File.WriteAllText(svgPath, svgContent);
 
-                // Create custom DocSaveOptions
-                DocSaveOptions options = new DocSaveOptions();
+            // Load SVG document
+            Aspose.Html.Dom.Svg.SVGDocument svgDoc = new Aspose.Html.Dom.Svg.SVGDocument(svgPath);
 
-                // Example custom page setup: A4 size with 1-inch margins
-                Size pageSize = new Size(595, 842); // width, height in points
-                Margin pageMargin = new Margin(72, 72, 72, 72); // left, top, right, bottom in points
-                Page anyPage = new Page(pageSize, pageMargin);
-                options.PageSetup.AnyPage = anyPage;
+            // Configure custom DocSaveOptions
+            Aspose.Html.Saving.DocSaveOptions saveOptions = new Aspose.Html.Saving.DocSaveOptions();
 
-                // Output DOCX path
-                string outputPath = Path.ChangeExtension(svgPath, ".docx");
+            // Custom page size (e.g., A4) and margins
+            int pageWidth = 595;   // width in points
+            int pageHeight = 842;  // height in points
+            Aspose.Html.Drawing.Size pageSize = new Aspose.Html.Drawing.Size(pageWidth, pageHeight);
 
-                // Convert SVG to DOCX
-                Aspose.Html.Converters.Converter.ConvertSVG(document, options, outputPath);
+            int marginLeft = 50;
+            int marginTop = 50;
+            int marginRight = 50;
+            int marginBottom = 50;
+            Aspose.Html.Drawing.Margin pageMargin = new Aspose.Html.Drawing.Margin(marginLeft, marginTop, marginRight, marginBottom);
 
-                // Log conversion details (SVG to DOCX)
-                int pageCount = 1; // SVG conversion results in a single page by default
-                Console.WriteLine($"Converted '{svgPath}' to '{outputPath}'. Page count: {pageCount}. Custom page size applied: {pageSize.Width}x{pageSize.Height} points, margins: {pageMargin.Left},{pageMargin.Top},{pageMargin.Right},{pageMargin.Bottom} points.");
-            }
+            Aspose.Html.Drawing.Page page = new Aspose.Html.Drawing.Page(pageSize, pageMargin);
+            saveOptions.PageSetup.AnyPage = page;
+
+            // Perform conversion: SVG -> DOCX
+            Aspose.Html.Converters.Converter.ConvertSVG(svgDoc, saveOptions, docxPath);
+
+            // Log conversion details
+            Console.WriteLine($"Converted SVG '{svgPath}' to DOCX '{docxPath}'.");
+            // Assuming a single-page DOCX result
+            Console.WriteLine("Page count: 1");
+            Console.WriteLine($"Custom page size: {pageWidth}x{pageHeight} points");
+            Console.WriteLine($"Margins (L,T,R,B): {marginLeft}, {marginTop}, {marginRight}, {marginBottom}");
         }
         catch (Exception ex)
         {
