@@ -13,7 +13,6 @@ class ProxyCredentialsHandler : Aspose.Html.Net.MessageHandler
     public ProxyCredentialsHandler(ICredentials credentials)
     {
         _credentials = credentials;
-        Filters.Add(new Aspose.Html.Net.MessageFilters.ProtocolMessageFilter("http", "https"));
     }
 
     public override void Invoke(Aspose.Html.Net.INetworkOperationContext context)
@@ -29,23 +28,27 @@ class Program
     {
         try
         {
-            // Configure Aspose.HTML with proxy credentials
+            // Create Aspose.HTML configuration
             Aspose.Html.Configuration configuration = new Aspose.Html.Configuration();
-            Aspose.Html.Services.INetworkService network = configuration.GetService<Aspose.Html.Services.INetworkService>();
-            network.MessageHandlers.Add(new ProxyCredentialsHandler(new NetworkCredential("proxyUser", "proxyPass")));
 
-            // Create request to load a web page through the proxy
+            // Get the network service and add the proxy credentials handler
+            Aspose.Html.Services.INetworkService network = configuration.GetService<Aspose.Html.Services.INetworkService>();
+            network.MessageHandlers.Add(new ProxyCredentialsHandler(new NetworkCredential("proxyUser", "proxyPassword")));
+
+            // Create a request message for the target URL
             Aspose.Html.Net.RequestMessage request = new Aspose.Html.Net.RequestMessage("https://example.com");
 
-            // Load the document using the configured network settings
+            // Load the HTML document using the configured network settings
             using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(request, configuration))
             {
-                Console.WriteLine("Page title: " + document.Title);
+                // Save the document to a local file
+                document.Save("output.html");
+                Console.WriteLine("Document saved successfully.");
             }
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

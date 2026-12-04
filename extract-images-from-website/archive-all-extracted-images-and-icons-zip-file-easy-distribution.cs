@@ -10,53 +10,76 @@ class Program
     {
         try
         {
-            // Input ZIP containing various files
-            string zipPath = "input.zip";
+            // Paths
+            string sourceZipPath = "source.zip";
+            string extractDir = Path.Combine(Path.GetTempPath(), "ExtractedImages");
+            string outputZipPath = "images_archive.zip";
 
-            // Directory to extract images and icons
-            string extractDir = Path.Combine(Path.GetTempPath(), "extractedImages");
+            // Ensure extraction directory exists
             Directory.CreateDirectory(extractDir);
 
-            // Extract .png and .ico files
-            using (FileStream zipStream = File.OpenRead(zipPath))
-            using (ZipArchive archive = new ZipArchive(zipStream, ZipArchiveMode.Read))
+            // Create a sample source zip if it does not exist
+            if (!File.Exists(sourceZipPath))
             {
-                foreach (ZipArchiveEntry entry in archive.Entries)
+                using (FileStream fs = new FileStream(sourceZipPath, FileMode.Create, FileAccess.Write))
+                using (ZipArchive zip = new ZipArchive(fs, ZipArchiveMode.Create))
                 {
-                    if (entry.FullName.EndsWith(".png", StringComparison.OrdinalIgnoreCase) ||
-                        entry.FullName.EndsWith(".ico", StringComparison.OrdinalIgnoreCase))
+                    ZipArchiveEntry imgEntry = zip.CreateEntry("sample1.png");
+                    using (Stream s = imgEntry.Open()) { /* empty placeholder */ }
+
+                    ZipArchiveEntry icoEntry = zip.CreateEntry("icons/sample2.ico");
+                    using (Stream s = icoEntry.Open()) { /* empty placeholder */ }
+
+                    ZipArchiveEntry txtEntry = zip.CreateEntry("readme.txt");
+                    using (Stream s = txtEntry.Open())
+                    using (StreamWriter writer = new StreamWriter(s))
                     {
-                        string entryPath = Path.Combine(extractDir, entry.FullName);
-                        Directory.CreateDirectory(Path.GetDirectoryName(entryPath));
-                        using (Stream entryStream = entry.Open())
-                        using (FileStream fileStream = File.Create(entryPath))
-                        {
-                            entryStream.CopyTo(fileStream);
-                        }
+                        writer.WriteLine("This is a sample text file.");
                     }
                 }
             }
 
-            // Create a new ZIP containing only the extracted images and icons
-            string outputZipPath = "images_icons.zip";
-            using (FileStream outStream = File.Create(outputZipPath))
-            using (ZipArchive outArchive = new ZipArchive(outStream, ZipArchiveMode.Create))
+            // Extract image and icon files from the source zip
+            using (FileStream zipStream = File.OpenRead(sourceZipPath))
+            using (ZipArchive archive = new ZipArchive(zipStream, ZipArchiveMode.Read))
             {
-                string[] files = Directory.GetFiles(extractDir, "*.*", SearchOption.AllDirectories);
-                foreach (string file in files)
+                foreach (ZipArchiveEntry entry in archive.Entries)
                 {
-                    string entryName = Path.GetRelativePath(extractDir, file);
-                    outArchive.CreateEntryFromFile(file, entryName);
+                    string lowerName = entry.FullName.ToLowerInvariant();
+                    if (lowerName.EndsWith(".png", StringComparison.OrdinalIgnoreCase) ||
+                        lowerName.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase) ||
+                        lowerName.EndsWith(".jpeg", StringComparison.OrdinalIgnoreCase) ||
+                        lowerName.EndsWith(".ico", StringComparison.OrdinalIgnoreCase))
+                    {
+                        string destinationPath = Path.Combine(extractDir, entry.FullName);
+                        Directory.CreateDirectory(Path.GetDirectoryName(destinationPath));
+                        entry.ExtractToFile(destinationPath, true);
+                    }
                 }
             }
 
-            Console.WriteLine("Extraction and re-archiving completed successfully.");
-            Console.WriteLine($"Extracted files are located at: {extractDir}");
-            Console.WriteLine($"Combined archive created at: {outputZipPath}");
+            // Create a new zip containing only the extracted images and icons
+            using (FileStream outStream = new FileStream(outputZipPath, FileMode.Create, FileAccess.Write))
+            using (ZipArchive outArchive = new ZipArchive(outStream, ZipArchiveMode.Create))
+            {
+                string[] files = Directory.GetFiles(extractDir, "*.*", SearchOption.AllDirectories);
+                foreach (string filePath in files)
+                {
+                    string relativePath = Path.GetRelativePath(extractDir, filePath);
+                    ZipArchiveEntry newEntry = outArchive.CreateEntry(relativePath, CompressionLevel.Optimal);
+                    using (Stream entryStream = newEntry.Open())
+                    using (FileStream fileStream = new FileStream(filePath, FileMode.Open, FileAccess.Read))
+                    {
+                        fileStream.CopyTo(entryStream);
+                    }
+                }
+            }
+
+            Console.WriteLine($"Images and icons have been archived to '{outputZipPath}'.");
         }
         catch (Exception ex)
         {
-            Console.Error.WriteLine($"Error: {ex.Message}");
+            Console.WriteLine("An error occurred: " + ex.Message);
         }
     }
 }

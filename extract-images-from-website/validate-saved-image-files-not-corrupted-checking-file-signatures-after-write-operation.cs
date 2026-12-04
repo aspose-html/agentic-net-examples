@@ -2,84 +2,70 @@
 
 using System;
 using System.IO;
+using Aspose.Html.Saving;
+using Aspose.Html.Rendering.Image;
 
-public class Program
+class Program
 {
-    public static void Main()
+    static void Main()
     {
         try
         {
-            string inputFolder = "Input";
-            string outputFolder = "Output";
+            // Prepare folders
+            string inputFolder = Path.Combine(Directory.GetCurrentDirectory(), "Input");
+            string outputFolder = Path.Combine(Directory.GetCurrentDirectory(), "Output");
             Directory.CreateDirectory(inputFolder);
             Directory.CreateDirectory(outputFolder);
 
+            // Create a minimal SVG file
             string svgPath = Path.Combine(inputFolder, "sample.svg");
-            string svgContent = "<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><rect width='100' height='100' fill='red'/></svg>";
+            string svgContent = @"<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'>
+  <rect width='200' height='200' fill='orange' />
+  <circle cx='100' cy='100' r='80' fill='blue' />
+</svg>";
             File.WriteAllText(svgPath, svgContent);
 
+            // High‑resolution JPEG
             string highOutputPath = Path.Combine(outputFolder, "high.jpg");
-            string lowOutputPath = Path.Combine(outputFolder, "low.jpg");
-
-            Aspose.Html.Saving.ImageSaveOptions highOptions = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Jpeg);
+            ImageSaveOptions highOptions = new ImageSaveOptions(ImageFormat.Jpeg);
             highOptions.HorizontalResolution = 300;
             highOptions.VerticalResolution = 300;
             Aspose.Html.Converters.Converter.ConvertSVG(svgPath, highOptions, highOutputPath);
 
-            Aspose.Html.Saving.ImageSaveOptions lowOptions = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Jpeg);
+            // Low‑resolution JPEG
+            string lowOutputPath = Path.Combine(outputFolder, "low.jpg");
+            ImageSaveOptions lowOptions = new ImageSaveOptions(ImageFormat.Jpeg);
             lowOptions.HorizontalResolution = 72;
             lowOptions.VerticalResolution = 72;
             Aspose.Html.Converters.Converter.ConvertSVG(svgPath, lowOptions, lowOutputPath);
 
-            bool highValid = IsJpegValid(highOutputPath);
-            bool lowValid = IsJpegValid(lowOutputPath);
+            // Verify JPEG signatures (0xFF,0xD8,0xFF)
+            bool highValid = CheckJpegSignature(highOutputPath);
+            bool lowValid = CheckJpegSignature(lowOutputPath);
 
-            if (!highValid || !lowValid)
+            if (highValid && lowValid)
             {
-                Console.WriteLine("One or both JPEG files are corrupted.");
-                return;
-            }
-
-            long highSize = new FileInfo(highOutputPath).Length;
-            long lowSize = new FileInfo(lowOutputPath).Length;
-
-            if (highSize > lowSize)
-            {
-                Console.WriteLine("High resolution image is larger than low resolution image.");
+                Console.WriteLine("Both images are valid JPEG files.");
             }
             else
             {
-                Console.WriteLine("Low resolution image is larger or equal to high resolution image.");
+                Console.WriteLine("One or more images are corrupted or not JPEG.");
             }
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine($"Error: {ex.Message}");
         }
     }
 
-    private static bool IsJpegValid(string path)
+    static bool CheckJpegSignature(string filePath)
     {
-        if (!File.Exists(path))
-            return false;
-
-        using (FileStream stream = File.OpenRead(path))
+        byte[] signature = new byte[3];
+        using (FileStream fs = File.OpenRead(filePath))
         {
-            if (stream.Length < 4)
-                return false;
-
-            byte[] header = new byte[2];
-            stream.Read(header, 0, 2);
-            if (header[0] != 0xFF || header[1] != 0xD8)
-                return false;
-
-            stream.Seek(-2, SeekOrigin.End);
-            byte[] footer = new byte[2];
-            stream.Read(footer, 0, 2);
-            if (footer[0] != 0xFF || footer[1] != 0xD9)
+            if (fs.Read(signature, 0, 3) < 3)
                 return false;
         }
-
-        return true;
+        return signature[0] == 0xFF && signature[1] == 0xD8 && signature[2] == 0xFF;
     }
 }

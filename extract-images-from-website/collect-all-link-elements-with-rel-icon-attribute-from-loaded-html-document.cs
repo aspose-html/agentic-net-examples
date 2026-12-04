@@ -2,9 +2,6 @@
 
 using System;
 using System.Collections.Generic;
-using Aspose.Html;
-using Aspose.Html.Collections;
-using Aspose.Html.Dom;
 
 class Program
 {
@@ -12,48 +9,52 @@ class Program
     {
         try
         {
-            // Sample HTML content with link icons
-            string htmlContent = "<!DOCTYPE html><html><head>" +
-                                 "<link rel=\"icon\" href=\"favicon.ico\" />" +
-                                 "<link rel=\"stylesheet\" href=\"styles.css\" />" +
-                                 "<link rel=\"icon\" href=\"https://example.com/icon.png\" />" +
-                                 "</head><body><h1>Hello World</h1></body></html>";
+            string htmlContent = @"<!DOCTYPE html>
+<html>
+<head>
+    <link rel='icon' href='icon1.png'>
+    <link rel='stylesheet' href='style.css'>
+    <link rel='icon' href='icon2.ico'>
+</head>
+<body></body>
+</html>";
 
-            // Load HTML document from inline content
-            using (HTMLDocument document = new HTMLDocument(htmlContent, "about:blank"))
+            // Load HTML from string (inline content)
+            var document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
+
+            // Get all <link> elements
+            Aspose.Html.Collections.HTMLCollection linkElements = document.GetElementsByTagName("link");
+
+            var iconLinks = new List<Dictionary<string, string>>();
+
+            for (int i = 0; i < linkElements.Length; i++)
             {
-                // Get all <link> elements
-                HTMLCollection linkElements = document.GetElementsByTagName("link");
-                List<string> iconHrefs = new List<string>();
-
-                for (int i = 0; i < linkElements.Length; i++)
+                Aspose.Html.Dom.Element link = linkElements[i] as Aspose.Html.Dom.Element;
+                if (link != null)
                 {
-                    Element link = linkElements[i] as Element;
-                    if (link != null)
+                    string rel = link.GetAttribute("rel");
+                    if (!string.IsNullOrEmpty(rel) && rel.Equals("icon", StringComparison.OrdinalIgnoreCase))
                     {
-                        string rel = link.GetAttribute("rel");
-                        if (!string.IsNullOrEmpty(rel) && rel.Equals("icon", StringComparison.OrdinalIgnoreCase))
+                        string href = link.GetAttribute("href");
+                        var item = new Dictionary<string, string>
                         {
-                            string href = link.GetAttribute("href");
-                            if (!string.IsNullOrEmpty(href))
-                            {
-                                iconHrefs.Add(href);
-                            }
-                        }
+                            { "rel", rel },
+                            { "href", href }
+                        };
+                        iconLinks.Add(item);
                     }
                 }
+            }
 
-                // Output collected icon hrefs
-                Console.WriteLine("Icon links found:");
-                foreach (string href in iconHrefs)
-                {
-                    Console.WriteLine(href);
-                }
+            Console.WriteLine("Collected <link rel='icon'> elements:");
+            foreach (var dict in iconLinks)
+            {
+                Console.WriteLine($" href = {dict["href"]}");
             }
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

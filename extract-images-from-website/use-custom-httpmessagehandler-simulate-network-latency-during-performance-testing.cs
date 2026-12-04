@@ -1,38 +1,44 @@
 // Use custom HttpMessageHandler to simulate network latency during performance testing.
 
+using System;
+using System.Diagnostics;
+using Aspose.Html.Net;
+using Aspose.Html.Services;
+
 public sealed class LatencyMessageHandler : Aspose.Html.Net.MessageHandler
 {
     public override void Invoke(Aspose.Html.Net.INetworkOperationContext context)
     {
-        System.DateTime startTime = System.DateTime.UtcNow;
+        DateTime startTime = DateTime.UtcNow;
         Next(context);
-        System.DateTime endTime = System.DateTime.UtcNow;
-        System.TimeSpan elapsed = endTime - startTime;
-        System.Diagnostics.Debug.WriteLine("Request: " + context.Request.RequestUri);
-        System.Diagnostics.Debug.WriteLine("Start: " + startTime.ToString("O"));
-        System.Diagnostics.Debug.WriteLine("End: " + endTime.ToString("O"));
-        System.Diagnostics.Debug.WriteLine("Elapsed: " + elapsed.TotalMilliseconds + " ms");
+        DateTime endTime = DateTime.UtcNow;
+        TimeSpan elapsed = endTime - startTime;
+        Debug.WriteLine("Request: " + context.Request.RequestUri);
+        Debug.WriteLine("Start: " + startTime.ToString("O"));
+        Debug.WriteLine("End: " + endTime.ToString("O"));
+        Debug.WriteLine("Elapsed: " + elapsed.TotalMilliseconds + " ms");
     }
 }
 
 public class Program
 {
-    public static void Main(string[] args)
+    public static void Main()
     {
         try
         {
-            var configuration = new Aspose.Html.Configuration();
-            var networkService = configuration.GetService<Aspose.Html.Services.INetworkService>();
+            Aspose.Html.Configuration configuration = new Aspose.Html.Configuration();
+            Aspose.Html.Services.INetworkService networkService = configuration.GetService<Aspose.Html.Services.INetworkService>();
             networkService.MessageHandlers.Add(new LatencyMessageHandler());
 
-            using (var document = new Aspose.Html.HTMLDocument("https://example.com", configuration))
+            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument("https://example.com", configuration))
             {
-                System.Console.WriteLine("Title: " + document.Title);
+                string title = document.Title;
+                Console.WriteLine("Document Title: " + title);
             }
         }
-        catch (System.Exception ex)
+        catch (Exception ex)
         {
-            System.Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine("Error: " + ex.Message);
         }
     }
 }

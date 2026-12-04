@@ -1,52 +1,84 @@
 // Implement progress reporting callback that reports number of images downloaded versus total.
 
 using System;
+using System.IO;
+using System.Net.Http;
+using Aspose.Html;
+using Aspose.Html.Collections;
+using Aspose.Html.Dom;
+using Aspose.Html.Net;
 
-public sealed class Program
+class Program
 {
-    public static void Main()
+    static void Main()
     {
         try
         {
+            // Define input HTML file and output directory
             string inputHtmlPath = "sample.html";
             string outputDir = "downloaded_images";
-            if (!System.IO.Directory.Exists(outputDir)) System.IO.Directory.CreateDirectory(outputDir);
-            if (!System.IO.File.Exists(inputHtmlPath))
+
+            // Ensure output directory exists
+            if (!Directory.Exists(outputDir))
+                Directory.CreateDirectory(outputDir);
+
+            // Create a minimal sample HTML file if it does not exist
+            if (!File.Exists(inputHtmlPath))
             {
-                string htmlContent = "<html><body><img src=\"https://via.placeholder.com/150\" /></body></html>";
-                System.IO.File.WriteAllText(inputHtmlPath, htmlContent);
+                string sampleHtml = @"<!DOCTYPE html>
+<html>
+<head><title>Sample</title></head>
+<body>
+    <img src=""https://via.placeholder.com/150.png"" alt=""Sample Image"" />
+    <img src=""https://via.placeholder.com/200.jpg"" alt=""Another Image"" />
+</body>
+</html>";
+                File.WriteAllText(inputHtmlPath, sampleHtml);
             }
 
-            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(inputHtmlPath))
+            // Load the HTML document
+            HTMLDocument document = new HTMLDocument(inputHtmlPath);
+
+            // Get all <img> elements
+            HTMLCollection images = document.GetElementsByTagName("img");
+            int total = images.Length;
+            int downloaded = 0;
+
+            using (HttpClient httpClient = new HttpClient())
             {
-                Aspose.Html.Collections.HTMLCollection images = document.GetElementsByTagName("img");
-                int total = images.Length;
-                using (System.Net.Http.HttpClient httpClient = new System.Net.Http.HttpClient())
+                for (int i = 0; i < total; i++)
                 {
-                    for (int i = 0; i < total; i++)
-                    {
-                        Aspose.Html.Dom.Element imgElement = (Aspose.Html.Dom.Element)images[i];
-                        string src = imgElement.GetAttribute("src");
-                        if (string.IsNullOrEmpty(src)) continue;
-                        Aspose.Html.Url imageUrl = new Aspose.Html.Url(src, document.BaseURI);
-                        string urlString = imageUrl.ToString();
-                        byte[] imageBytes = httpClient.GetByteArrayAsync(urlString).GetAwaiter().GetResult();
-                        string fileName = System.IO.Path.GetFileName(urlString);
-                        string savePath = System.IO.Path.Combine(outputDir, fileName);
-                        System.IO.File.WriteAllBytes(savePath, imageBytes);
-                        ReportProgress(i + 1, total);
-                    }
+                    Element imgElement = (Element)images[i];
+                    string src = imgElement.GetAttribute("src");
+                    if (string.IsNullOrEmpty(src))
+                        continue;
+
+                    // Resolve relative URLs against the document base URI
+                    Url imageUrl = new Url(src, document.BaseURI);
+                    string urlString = imageUrl.ToString();
+
+                    string extension = Path.GetExtension(urlString);
+                    if (!extension.Equals(".png", StringComparison.OrdinalIgnoreCase) &&
+                        !extension.Equals(".jpg", StringComparison.OrdinalIgnoreCase) &&
+                        !extension.Equals(".jpeg", StringComparison.OrdinalIgnoreCase))
+                        continue;
+
+                    // Download the image bytes
+                    byte[] imageBytes = httpClient.GetByteArrayAsync(urlString).GetAwaiter().GetResult();
+
+                    // Save the image to the output directory
+                    string fileName = Path.GetFileName(urlString);
+                    string savePath = Path.Combine(outputDir, fileName);
+                    File.WriteAllBytes(savePath, imageBytes);
+
+                    downloaded++;
+                    Console.WriteLine($"Downloaded {downloaded}/{total} images.");
                 }
             }
         }
-        catch (System.Exception ex)
+        catch (Exception ex)
         {
-            System.Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine($"Error: {ex.Message}");
         }
-    }
-
-    private static void ReportProgress(int downloaded, int total)
-    {
-        System.Console.WriteLine($"Downloaded {downloaded}/{total} images.");
     }
 }

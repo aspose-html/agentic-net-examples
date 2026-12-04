@@ -2,78 +2,37 @@
 
 using System;
 using System.Net.Http;
-using System.Collections.Generic;
-using Aspose.Html;
-
-class SimpleServiceProvider : IDisposable
-{
-    private readonly Dictionary<Type, Func<object>> _registrations = new Dictionary<Type, Func<object>>();
-    private readonly List<IDisposable> _disposables = new List<IDisposable>();
-
-    public void Register<TService>(Func<TService> factory)
-    {
-        _registrations[typeof(TService)] = () => factory();
-    }
-
-    public TService GetService<TService>()
-    {
-        if (_registrations.TryGetValue(typeof(TService), out var factory))
-        {
-            var instance = (TService)factory();
-            if (instance is IDisposable disposable)
-                _disposables.Add(disposable);
-            return instance;
-        }
-        throw new InvalidOperationException($"Service of type {typeof(TService)} is not registered.");
-    }
-
-    public void Dispose()
-    {
-        foreach (var disposable in _disposables)
-        {
-            disposable.Dispose();
-        }
-    }
-}
 
 class Program
 {
-    static Aspose.Html.HTMLDocument createDocumentMethod(string htmlContent, string baseUrl)
+    static string LoadHtml()
     {
-        return new Aspose.Html.HTMLDocument(htmlContent, baseUrl);
+        return "<html><body><h1>Hello, Aspose!</h1></body></html>";
     }
 
-    static string loadHtmlMethod()
+    static Aspose.Html.HTMLDocument CreateDocument(string htmlContent, string baseUrl)
     {
-        return "<html><body><h1>Hello DI</h1></body></html>";
+        return new Aspose.Html.HTMLDocument(htmlContent, baseUrl);
     }
 
     static void Main()
     {
         try
         {
-            using (var provider = new SimpleServiceProvider())
+            var document = CreateDocument(LoadHtml(), "about:blank");
+            using (document)
             {
-                // Register HttpClient
-                provider.Register<HttpClient>(() => new HttpClient());
-
-                // Register HTMLDocument
-                provider.Register<Aspose.Html.HTMLDocument>(() =>
-                    createDocumentMethod(loadHtmlMethod(), "about:blank"));
-
-                // Resolve services
-                var httpClient = provider.GetService<HttpClient>();
-                var document = provider.GetService<Aspose.Html.HTMLDocument>();
-
-                // Use the document
                 string outerHtml = ((Aspose.Html.HTMLElement)document.DocumentElement).OuterHTML;
-                Console.WriteLine("Document OuterHTML:");
+                Console.WriteLine("Outer HTML:");
                 Console.WriteLine(outerHtml);
             }
+
+            var httpClient = new HttpClient();
+            Console.WriteLine("HttpClient BaseAddress: " + (httpClient.BaseAddress?.ToString() ?? "null"));
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error: {ex.Message}");
+            Console.WriteLine("Error: " + ex.Message);
         }
     }
 }

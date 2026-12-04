@@ -3,10 +3,6 @@
 using System;
 using System.IO;
 using System.Net;
-using Aspose.Html;
-using Aspose.Html.Collections;
-using Aspose.Html.Dom;
-using Aspose.Html.Net;
 
 class Program
 {
@@ -16,49 +12,53 @@ class Program
         {
             string inputPath = "sample.html";
             string outputDir = "icons";
-            Directory.CreateDirectory(outputDir);
 
-            if (!File.Exists(inputPath))
+            // Ensure output directory exists
+            System.IO.Directory.CreateDirectory(outputDir);
+
+            // Create a minimal sample HTML file if it does not exist
+            if (!System.IO.File.Exists(inputPath))
             {
-                string htmlContent = "<html><body><img src=\"https://example.com/favicon.ico\"/></body></html>";
-                File.WriteAllText(inputPath, htmlContent);
+                string sampleHtml = "<html><body><img src=\"https://example.com/favicon.ico\"/></body></html>";
+                System.IO.File.WriteAllText(inputPath, sampleHtml);
             }
 
-            using (HTMLDocument document = new HTMLDocument(inputPath))
+            // Load the HTML document
+            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(inputPath))
             {
-                HTMLCollection images = document.GetElementsByTagName("img");
+                Aspose.Html.Collections.HTMLCollection images = document.GetElementsByTagName("img");
+
                 using (WebClient webClient = new WebClient())
                 {
                     for (int i = 0; i < images.Length; i++)
                     {
-                        Element imgElement = (Element)images[i];
+                        Aspose.Html.Dom.Element imgElement = (Aspose.Html.Dom.Element)images[i];
                         string src = imgElement.GetAttribute("src");
                         if (string.IsNullOrEmpty(src))
                             continue;
 
-                        Url imageUrl = new Url(src, document.BaseURI);
+                        // Resolve relative URLs against the document's base URI
+                        Aspose.Html.Url imageUrl = new Aspose.Html.Url(src, document.BaseURI.ToString());
                         string urlString = imageUrl.ToString();
-                        string extension = Path.GetExtension(urlString);
 
-                        if (!extension.Equals(".ico", StringComparison.OrdinalIgnoreCase) &&
-                            !extension.Equals(".png", StringComparison.OrdinalIgnoreCase) &&
-                            !extension.Equals(".jpg", StringComparison.OrdinalIgnoreCase) &&
-                            !extension.Equals(".jpeg", StringComparison.OrdinalIgnoreCase) &&
-                            !extension.Equals(".gif", StringComparison.OrdinalIgnoreCase) &&
-                            !extension.Equals(".svg", StringComparison.OrdinalIgnoreCase))
-                        {
+                        string extension = System.IO.Path.GetExtension(urlString);
+                        if (!extension.Equals(".png", System.StringComparison.OrdinalIgnoreCase) &&
+                            !extension.Equals(".jpg", System.StringComparison.OrdinalIgnoreCase) &&
+                            !extension.Equals(".jpeg", System.StringComparison.OrdinalIgnoreCase))
                             continue;
-                        }
 
+                        // Download the image data synchronously
                         byte[] imageBytes = webClient.DownloadData(urlString);
-                        string fileName = Path.GetFileName(urlString);
-                        string savePath = Path.Combine(outputDir, fileName);
-                        File.WriteAllBytes(savePath, imageBytes);
+
+                        // Save the image to the output directory
+                        string fileName = System.IO.Path.GetFileName(urlString);
+                        string savePath = System.IO.Path.Combine(outputDir, fileName);
+                        System.IO.File.WriteAllBytes(savePath, imageBytes);
                     }
                 }
             }
 
-            Console.WriteLine("Icons downloaded successfully.");
+            Console.WriteLine("Icon download completed.");
         }
         catch (Exception ex)
         {

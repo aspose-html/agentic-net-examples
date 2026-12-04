@@ -1,97 +1,121 @@
 // Document the extraction workflow with inline code comments and generate XML documentation for public methods.
 
 using System;
+using System.IO;
+using System.Text;
 
-namespace AsposeHtmlExtractionExample
+/// <summary>
+/// Demonstrates an extraction workflow using Aspose.HTML:
+/// - Loads HTML content.
+/// - Extracts image source URLs via XPath and logs them.
+/// - Performs accessibility validation and saves the report as XML.
+/// </summary>
+class Program
 {
     /// <summary>
-    /// Provides methods to extract image sources from HTML content and validate accessibility.
+    /// Entry point of the console application.
     /// </summary>
-    public static class HTMLProcessor
+    static void Main()
     {
-        /// <summary>
-        /// Extracts all image URLs from the specified HTML content, validates the document for accessibility,
-        /// logs the validation report and image sources, and saves the processed document to a file.
-        /// </summary>
-        /// <param name="htmlContent">The HTML markup to process.</param>
-        /// <param name="logPath">The file path where the log will be written.</param>
-        /// <param name="outputPath">The file path where the processed HTML document will be saved.</param>
-        public static void PerformExtraction(string htmlContent, string logPath, string outputPath)
+        try
         {
-            // Ensure the log file starts empty.
-            System.IO.File.WriteAllText(logPath, string.Empty + System.Environment.NewLine);
+            // Define sample HTML content and a base URL.
+            string htmlContent = @"<!DOCTYPE html>
+<html>
+<head><title>Sample</title></head>
+<body>
+    <h1>Demo</h1>
+    <img src=""https://example.com/image1.png"" alt=""Image 1"" />
+    <img src=""images/image2.jpg"" alt=""Image 2"" />
+</body>
+</html>";
+            string baseUrl = "about:blank";
 
-            // Load the HTML content using the two‑argument constructor (content, baseUri).
-            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank"))
+            // Path for the log file.
+            string logPath = "extraction_log.txt";
+
+            // Ensure previous log is cleared.
+            if (File.Exists(logPath))
+                File.Delete(logPath);
+
+            // Create the HTML document from the inline content.
+            using (Aspose.Html.HTMLDocument document = CreateDocument(htmlContent, baseUrl))
             {
-                // -----------------------------------------------------------------
-                // Accessibility validation
-                // -----------------------------------------------------------------
-                // Create a validator via the WebAccessibility factory.
-                Aspose.Html.Accessibility.AccessibilityValidator validator = new Aspose.Html.Accessibility.WebAccessibility().CreateValidator();
+                // Extract image sources and log them.
+                ExtractImageSources(document, logPath);
 
-                // Validate the document and obtain the result.
-                Aspose.Html.Accessibility.Results.ValidationResult validationResult = validator.Validate(document);
-
-                // Serialize the validation result to XML and append it to the log.
-                using (System.IO.StringWriter stringWriter = new System.IO.StringWriter())
-                {
-                    validationResult.SaveTo(stringWriter, Aspose.Html.Accessibility.Saving.ValidationResultSaveFormat.XML);
-                    System.IO.File.AppendAllText(logPath, stringWriter.ToString() + System.Environment.NewLine);
-                }
-
-                // -----------------------------------------------------------------
-                // XPath extraction of <img> elements
-                // -----------------------------------------------------------------
-                // Evaluate an XPath expression that selects all img elements.
-                Aspose.Html.Dom.XPath.IXPathResult xpathResult = document.Evaluate(
-                    "//img",
-                    document,
-                    document.CreateNSResolver(document),
-                    Aspose.Html.Dom.XPath.XPathResultType.Any,
-                    null);
-
-                // Iterate over the result set and log each image's src attribute.
-                Aspose.Html.Dom.Node node;
-                while ((node = xpathResult.IterateNext()) != null)
-                {
-                    Aspose.Html.HTMLImageElement img = (Aspose.Html.HTMLImageElement)node;
-                    System.IO.File.AppendAllText(logPath, img.Src + System.Environment.NewLine);
-                }
-
-                // -----------------------------------------------------------------
-                // Save the (potentially modified) document to the specified output path.
-                // -----------------------------------------------------------------
-                document.Save(outputPath);
+                // Validate accessibility and log the XML report.
+                ValidateAccessibility(document, logPath);
             }
+
+            Console.WriteLine("Extraction and validation completed successfully.");
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"Error: {ex.Message}");
         }
     }
 
-    class Program
+    /// <summary>
+    /// Creates an <see cref="Aspose.Html.HTMLDocument"/> from HTML markup.
+    /// </summary>
+    /// <param name="htmlContent">The HTML markup to load.</param>
+    /// <param name="baseUrl">The base URL used for resolving relative resources.</param>
+    /// <returns>A new instance of <see cref="Aspose.Html.HTMLDocument"/>.</returns>
+    static Aspose.Html.HTMLDocument CreateDocument(string htmlContent, string baseUrl)
     {
-        static void Main(string[] args)
+        // Use the two‑argument constructor to load inline HTML.
+        return new Aspose.Html.HTMLDocument(htmlContent, baseUrl);
+    }
+
+    /// <summary>
+    /// Extracts all image source URLs from the document using XPath and appends them to a log file.
+    /// </summary>
+    /// <param name="document">The HTML document to process.</param>
+    /// <param name="logPath">The file path where extracted URLs are logged.</param>
+    static void ExtractImageSources(Aspose.Html.HTMLDocument document, string logPath)
+    {
+        // XPath expression to select all <img> elements.
+        const string xpath = "//img";
+
+        // Evaluate the XPath expression.
+        Aspose.Html.Dom.XPath.IXPathResult result = document.Evaluate(
+            xpath,
+            document,
+            document.CreateNSResolver(document),
+            Aspose.Html.Dom.XPath.XPathResultType.Any,
+            null);
+
+        // Iterate over the resulting nodes.
+        Aspose.Html.Dom.Node node;
+        while ((node = result.IterateNext()) != null)
         {
-            try
-            {
-                // Sample HTML containing two images.
-                string sampleHtml = "<html><body><img src='image1.png'/><img src='image2.jpg'/></body></html>";
+            // Cast the node to an image element.
+            Aspose.Html.HTMLImageElement img = (Aspose.Html.HTMLImageElement)node;
+            // Log the src attribute.
+            File.AppendAllText(logPath, img.Src + Environment.NewLine);
+        }
+    }
 
-                // Define deterministic file paths for log and output.
-                string logFilePath = "extraction_log.txt";
-                string outputFilePath = "processed_document.html";
+    /// <summary>
+    /// Performs accessibility validation on the document and appends the XML report to the log file.
+    /// </summary>
+    /// <param name="document">The HTML document to validate.</param>
+    /// <param name="logPath">The file path where the validation report is appended.</param>
+    static void ValidateAccessibility(Aspose.Html.HTMLDocument document, string logPath)
+    {
+        // Create an accessibility validator using the default rule set.
+        Aspose.Html.Accessibility.AccessibilityValidator validator = new Aspose.Html.Accessibility.WebAccessibility().CreateValidator();
 
-                // Perform the extraction workflow.
-                HTMLProcessor.PerformExtraction(sampleHtml, logFilePath, outputFilePath);
+        // Run validation.
+        Aspose.Html.Accessibility.Results.ValidationResult validationResult = validator.Validate(document);
 
-                System.Console.WriteLine("Extraction completed successfully.");
-                System.Console.WriteLine("Log written to: " + logFilePath);
-                System.Console.WriteLine("Processed HTML saved to: " + outputFilePath);
-            }
-            catch (System.Exception ex)
-            {
-                // Print a clear error message if something goes wrong.
-                System.Console.WriteLine("An error occurred: " + ex.Message);
-            }
+        // Serialize the result to XML using a StringWriter.
+        using (StringWriter sw = new StringWriter(new StringBuilder()))
+        {
+            validationResult.SaveTo(sw, Aspose.Html.Accessibility.Saving.ValidationResultSaveFormat.XML);
+            // Append the XML report to the log.
+            File.AppendAllText(logPath, sw.ToString() + Environment.NewLine);
         }
     }
 }
