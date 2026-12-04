@@ -1,6 +1,9 @@
 // Load an HTML document, remove all comment nodes, and save the cleaned page locally.
 
 using System;
+using System.IO;
+using Aspose.Html;
+using Aspose.Html.Dom;
 
 class Program
 {
@@ -12,35 +15,34 @@ class Program
             string outputPath = "output.html";
 
             // Create a minimal sample HTML file if it does not exist
-            if (!System.IO.File.Exists(inputPath))
+            if (!File.Exists(inputPath))
             {
-                string sampleHtml = "<!DOCTYPE html><html><!-- comment --><head><title>Sample</title></head><body><p>Hello World</p><!-- another comment --></body></html>";
-                System.IO.File.WriteAllText(inputPath, sampleHtml);
+                string sampleHtml = "<!DOCTYPE html>\n<html>\n<head>\n<title>Sample</title>\n</head>\n<body>\n<!-- Sample comment -->\n<p>Hello World</p>\n</body>\n</html>";
+                File.WriteAllText(inputPath, sampleHtml);
             }
 
             // Load document
-            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(inputPath);
+            HTMLDocument document = new HTMLDocument(inputPath);
 
-            // Remove comment nodes recursively
+            // Remove comment nodes
             RemoveComments(document.DocumentElement);
 
             // Save cleaned document
             document.Save(outputPath);
         }
-        catch (System.Exception ex)
+        catch (Exception ex)
         {
-            System.Console.WriteLine(ex.Message);
+            Console.WriteLine(ex.Message);
         }
     }
 
-    static void RemoveComments(Aspose.Html.Dom.Node node)
+    static void RemoveComments(Node node)
     {
-        Aspose.Html.Dom.Node child = node.FirstChild;
+        Node child = node.FirstChild;
         while (child != null)
         {
-            Aspose.Html.Dom.Node next = child.NextSibling;
+            Node next = child.NextSibling;
 
-            // Use NodeName to identify comment nodes
             if (child.NodeName == "#comment")
             {
                 node.RemoveChild(child);

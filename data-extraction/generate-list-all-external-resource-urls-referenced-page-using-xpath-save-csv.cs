@@ -3,19 +3,6 @@
 using System;
 using System.IO;
 using System.Collections.Generic;
-using Aspose.Html.Saving;
-using Aspose.Html.Saving.ResourceHandlers;
-
-class MyResourceHandler : FileSystemResourceHandler
-{
-    public List<Resource> Resources = new List<Resource>();
-    public MyResourceHandler(string directory) : base(directory) { }
-    public override void HandleResource(Resource resource, ResourceHandlingContext context)
-    {
-        Resources.Add(resource);
-        base.HandleResource(resource, context);
-    }
-}
 
 class Program
 {
@@ -23,60 +10,87 @@ class Program
     {
         try
         {
-            // Define paths
-            string inputHtml = Path.Combine(Environment.CurrentDirectory, "input.html");
-            string outputHtml = Path.Combine(Environment.CurrentDirectory, "output.html");
-            string resourceDirectory = Path.Combine(Environment.CurrentDirectory, "resources");
-            string csvPath = Path.Combine(Environment.CurrentDirectory, "resources.csv");
+            // Input and output paths
+            string inputHtml = "input.html";
+            string outputHtml = "output.html";
+            string resourceDirectory = "resources";
+            string csvPath = "resources.csv";
 
-            // Ensure directories exist
-            Directory.CreateDirectory(resourceDirectory);
-
-            // Create a minimal sample HTML file if it does not exist
+            // Ensure sample input exists
             if (!File.Exists(inputHtml))
             {
-                string sampleHtml = @"<!DOCTYPE html>
-<html>
-<head>
-    <link rel=""stylesheet"" href=""https://example.com/style.css"">
-</head>
-<body>
-    <h1>Sample Page</h1>
-    <img src=""https://example.com/image.png"" alt=""Sample Image"">
-</body>
-</html>";
-                File.WriteAllText(inputHtml, sampleHtml);
+                File.WriteAllText(inputHtml,
+                    "<!DOCTYPE html><html><head><link rel=\"stylesheet\" href=\"style.css\"></head><body>" +
+                    "<img src=\"image.png\"/><script src=\"script.js\"></script></body></html>");
             }
 
             // Load the HTML document
             Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(inputHtml);
 
-            // Set up resource handler to capture external resources
+            // Custom resource handler to capture resources
             MyResourceHandler resourceHandler = new MyResourceHandler(resourceDirectory);
-            Aspose.Html.Saving.HTMLSaveOptions options = new Aspose.Html.Saving.HTMLSaveOptions();
 
-            // Save the document, which triggers resource handling
+            // Save the document while capturing resources
+            Aspose.Html.Saving.HTMLSaveOptions options = new Aspose.Html.Saving.HTMLSaveOptions();
             document.Save(resourceHandler, options);
 
-            // Write resources information to CSV
+            // XPath to select external resource URLs
+            string xpath = "//img/@src | //link[@rel='stylesheet']/@href | //script/@src";
+            Aspose.Html.Dom.XPath.IXPathResult xpathResult = ((Aspose.Html.Dom.Document)document).Evaluate(
+                xpath,
+                null,
+                null,
+                Aspose.Html.Dom.XPath.XPathResultType.UnorderedNodeIterator,
+                null);
+
+            // Write CSV with Type, URL, and LocalPath
             using (StreamWriter csvWriter = new StreamWriter(csvPath, false))
             {
                 csvWriter.WriteLine("Type,URL,LocalPath");
-                foreach (Resource resource in resourceHandler.Resources)
+                Aspose.Html.Dom.Node node = xpathResult.IterateNext();
+                while (node != null)
                 {
-                    string type = resource.MimeType != null ? resource.MimeType.ToString() : "unknown";
-                    string url = resource.OriginalUrl != null ? resource.OriginalUrl.ToString() : string.Empty;
-                    string localPath = resource.OutputUrl != null ? resource.OutputUrl.ToString() : string.Empty;
+                    string url = node.NodeValue?.ToString() ?? string.Empty;
+
+                    // Find the corresponding captured resource
+                    Aspose.Html.Saving.Resource matched = null;
+                    foreach (Aspose.Html.Saving.Resource res in resourceHandler.Resources)
+                    {
+                        if (res.OriginalUrl != null && res.OriginalUrl.Href == url)
+                        {
+                            matched = res;
+                            break;
+                        }
+                    }
+
+                    string type = matched?.MimeType != null ? matched.MimeType.ToString() : "unknown";
+                    string localPath = matched?.OutputUrl != null ? matched.OutputUrl.Href : string.Empty;
+
                     csvWriter.WriteLine($"{type},{url},{localPath}");
+                    node = xpathResult.IterateNext();
                 }
             }
 
-            // Save the processed HTML (optional)
+            // Save the final HTML document
             document.Save(outputHtml);
         }
         catch (Exception ex)
         {
             Console.WriteLine($"Error: {ex.Message}");
         }
+    }
+}
+
+// Custom resource handler that records each resource
+class MyResourceHandler : Aspose.Html.Saving.ResourceHandlers.FileSystemResourceHandler
+{
+    public List<Aspose.Html.Saving.Resource> Resources = new List<Aspose.Html.Saving.Resource>();
+
+    public MyResourceHandler(string directory) : base(directory) { }
+
+    public override void HandleResource(Aspose.Html.Saving.Resource resource, Aspose.Html.Saving.ResourceHandlingContext context)
+    {
+        Resources.Add(resource);
+        base.HandleResource(resource, context);
     }
 }

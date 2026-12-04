@@ -1,6 +1,7 @@
 // Resolve protocol‑relative URLs (starting with //) to absolute URLs using the Url class.
 
 using System;
+using System.IO;
 using Aspose.Html;
 using Aspose.Html.Net;
 using Aspose.Html.Services;
@@ -11,20 +12,31 @@ class Program
     {
         try
         {
-            // Create configuration and attach custom message handler
-            Aspose.Html.Configuration configuration = new Aspose.Html.Configuration();
-            INetworkService network = configuration.GetService<INetworkService>();
+            // Create configuration and obtain the network service
+            var configuration = new Aspose.Html.Configuration();
+            var network = configuration.GetService<Aspose.Html.Services.INetworkService>();
             network.MessageHandlers.Add(new ProtocolRelativeUrlHandler());
 
             // Sample HTML containing a protocol‑relative URL
-            string html = "<html><body><img src=\"//via.placeholder.com/150\" alt=\"Sample Image\"/></body></html>";
+            string htmlContent = "<html><body><img src='//example.com/image.png' alt='sample'></body></html>";
 
-            // Load the HTML with a base URI (required for resolving relative URLs)
-            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(html, new Aspose.Html.Url("https://example.com")))
+            // Write the HTML to a temporary file
+            string tempHtmlPath = Path.Combine(Path.GetTempPath(), "sample.html");
+            File.WriteAllText(tempHtmlPath, htmlContent);
+
+            // Load the document using the configuration (triggers network requests)
+            using (var document = new Aspose.Html.HTMLDocument(tempHtmlPath, configuration))
             {
-                // The custom handler will convert the protocol‑relative URL to an absolute one
-                Console.WriteLine(document.DocumentElement.OuterHTML);
+                // Locate the <img> element
+                var img = (Aspose.Html.HTMLImageElement)document.QuerySelector("img");
+
+                // Output the original and resolved src attributes
+                Console.WriteLine("Original src attribute: " + img.GetAttribute("src"));
+                Console.WriteLine("Resolved src URL: " + img.Src);
             }
+
+            // Clean up temporary file
+            File.Delete(tempHtmlPath);
         }
         catch (Exception ex)
         {
@@ -33,18 +45,16 @@ class Program
     }
 }
 
-// Custom message handler that resolves protocol‑relative URLs to absolute URLs
+// Message handler that resolves protocol‑relative URLs to absolute URLs
 class ProtocolRelativeUrlHandler : Aspose.Html.Net.MessageHandler
 {
     public override void Invoke(Aspose.Html.Net.INetworkOperationContext context)
     {
-        Aspose.Html.Url requestUrl = context.Request.RequestUri;
-
-        // If the protocol part is empty (protocol‑relative URL), prepend "https:"
-        if (string.IsNullOrEmpty(requestUrl.Protocol))
+        // If the URL lacks a protocol, prepend "https:"
+        if (string.IsNullOrEmpty(context.Request.RequestUri.Protocol))
         {
-            string absolute = "https:" + requestUrl.Pathname;
-            context.Request.RequestUri = new Aspose.Html.Url(absolute);
+            string absoluteUrl = "https:" + context.Request.RequestUri.Href;
+            context.Request.RequestUri = new Aspose.Html.Url(absoluteUrl);
         }
 
         Next(context);

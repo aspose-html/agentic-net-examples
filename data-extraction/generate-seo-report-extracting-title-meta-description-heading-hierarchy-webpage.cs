@@ -5,7 +5,6 @@ using System.IO;
 using System.Collections.Generic;
 using System.Text.Json;
 using Aspose.Html;
-using Aspose.Html.Dom;
 using Aspose.Html.Collections;
 
 public class OutlineNode
@@ -24,23 +23,24 @@ public class SeoReport
 
 public class Program
 {
-    public static void Main(string[] args)
+    public static void Main()
     {
         try
         {
-            string inputFolder = "Input";
-            string outputFolder = "Output";
+            string inputFolder = "InputHtml";
+            string outputFolder = "OutputReport";
 
-            if (!Directory.Exists(inputFolder))
-                Directory.CreateDirectory(inputFolder);
             if (!Directory.Exists(outputFolder))
                 Directory.CreateDirectory(outputFolder);
 
-            string samplePath = Path.Combine(inputFolder, "sample.html");
-            if (!File.Exists(samplePath))
+            if (!Directory.Exists(inputFolder))
+                Directory.CreateDirectory(inputFolder);
+
+            // Create a sample HTML file if none exist
+            if (Directory.GetFiles(inputFolder, "*.html").Length == 0)
             {
-                string sampleHtml = "<!DOCTYPE html><html><head><title>Sample Page</title><meta name=\"description\" content=\"This is a sample page for SEO report.\"></head><body><h1>Heading 1</h1><h2>Subheading 1.1</h2><h3>Sub-subheading</h3><h2>Subheading 1.2</h2></body></html>";
-                File.WriteAllText(samplePath, sampleHtml);
+                string samplePath = Path.Combine(inputFolder, "sample.html");
+                File.WriteAllText(samplePath, "<!DOCTYPE html><html><head><title>Sample Page</title><meta name=\"description\" content=\"This is a sample page for SEO report.\"></head><body><h1>Welcome</h1><h2>Overview</h2><h3>Details</h3></body></html>");
             }
 
             foreach (string htmlPath in Directory.GetFiles(inputFolder, "*.html"))
@@ -48,11 +48,17 @@ public class Program
                 HTMLDocument document = new HTMLDocument(htmlPath);
 
                 // Extract title
-                string title = document.Title ?? string.Empty;
+                string title = document.Title;
 
                 // Extract meta description
-                HTMLElement metaDescElem = document.QuerySelector("meta[name='description']") as HTMLElement;
-                string description = metaDescElem != null ? metaDescElem.GetAttribute("content") ?? string.Empty : string.Empty;
+                string description = string.Empty;
+                HTMLElement metaElement = document.QuerySelector("meta[name='description']") as HTMLElement;
+                if (metaElement != null)
+                {
+                    string attrValue = metaElement.GetAttribute("content");
+                    if (!string.IsNullOrEmpty(attrValue))
+                        description = attrValue.Trim();
+                }
 
                 // Extract heading hierarchy
                 Aspose.Html.Collections.NodeList headings = document.QuerySelectorAll("h1, h2, h3, h4, h5, h6");

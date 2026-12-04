@@ -9,15 +9,15 @@ class Program
         try
         {
             string url = "https://example.com";
-            var document = new Aspose.Html.HTMLDocument(url);
+            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(url);
 
-            var options = new Aspose.Html.Saving.HTMLSaveOptions();
-            // Skipping JavaScript handling is not supported in this version; the default behavior will be used.
+            Aspose.Html.Saving.HTMLSaveOptions options = new Aspose.Html.Saving.HTMLSaveOptions();
+            options.ResourceHandlingOptions.JavaScript = Aspose.Html.Saving.ResourceHandling.Discard;
 
             string outputPath = "saved.html";
             document.Save(outputPath, options);
 
-            Console.WriteLine("Document saved to: " + outputPath);
+            Console.WriteLine("Document saved to " + outputPath);
         }
         catch (Exception ex)
         {

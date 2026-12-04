@@ -8,8 +8,8 @@ class Program
     {
         try
         {
-            string htmlContent = "<html><head></head><body><div class='highlight'>Hello</div><p class='highlight'>World</p></body></html>";
-            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
+            string html = "<!DOCTYPE html><html><head><title>Test</title></head><body><p class='highlight'>First</p><div class=\"highlight\">Second</div><span>No highlight</span></body></html>";
+            var document = new Aspose.Html.HTMLDocument(html, "about:blank");
             Aspose.Html.Collections.NodeList elements = document.QuerySelectorAll(".highlight");
             foreach (Aspose.Html.HTMLElement element in elements)
             {
@@ -17,11 +17,11 @@ class Program
             }
             string outputPath = "output.html";
             document.Save(outputPath);
-            Console.WriteLine("Document saved to " + outputPath);
+            Console.WriteLine($"Document saved to {outputPath}");
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

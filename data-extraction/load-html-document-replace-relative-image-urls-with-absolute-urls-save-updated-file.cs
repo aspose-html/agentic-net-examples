@@ -17,19 +17,16 @@ class Program
             string inputPath = "input.html";
             string outputPath = "output.html";
 
+            // Create a minimal sample input file if it does not exist
             if (!File.Exists(inputPath))
             {
-                string sampleHtml = "<html><body><img src=\"150\" alt=\"Sample\"/></body></html>";
-                File.WriteAllText(inputPath, sampleHtml);
+                File.WriteAllText(inputPath, "<html><body><img src=\"images/sample.png\" /></body></html>");
             }
 
             using (HTMLDocument document = new HTMLDocument(inputPath))
             using (HttpClient httpClient = new HttpClient())
             {
                 HTMLCollection images = document.GetElementsByTagName("img");
-                // Base URI for resolving relative image URLs
-                Uri baseUri = new Uri("https://via.placeholder.com/");
-
                 for (int i = 0; i < images.Length; i++)
                 {
                     Element imageElement = (Element)images[i];
@@ -39,7 +36,10 @@ class Program
                         continue;
                     }
 
+                    // Resolve relative URL against the document's base URI
+                    Uri baseUri = new Uri(document.BaseURI, UriKind.Absolute);
                     Uri resolvedUri = new Uri(baseUri, src);
+
                     byte[] imageBytes = await httpClient.GetByteArrayAsync(resolvedUri.AbsoluteUri);
                     string mimeType = GetMimeType(Path.GetExtension(resolvedUri.AbsolutePath));
                     string dataUri = "data:" + mimeType + ";base64," + Convert.ToBase64String(imageBytes);
@@ -48,6 +48,8 @@ class Program
 
                 document.Save(outputPath);
             }
+
+            Console.WriteLine("Processing completed. Output saved to: " + outputPath);
         }
         catch (Exception ex)
         {

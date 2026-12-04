@@ -9,26 +9,30 @@ class Program
     {
         try
         {
-            string htmlContent = "<html><body><p>   This   is   a   test.   </p><div>Another    line.</div></body></html>";
-            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
+            // Sample HTML content
+            string htmlContent = "<html><body><p>   This   is   a   test. </p><div>   Another   line   </div></body></html>";
 
-            Aspose.Html.Collections.HTMLCollection allElements = document.GetElementsByTagName("*");
-            for (int i = 0; i < allElements.Length; i++)
+            // Load HTML document from string
+            var document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
+
+            // Create an iterator for all text nodes
+            var iterator = document.CreateNodeIterator(
+                document.DocumentElement,
+                Aspose.Html.Dom.Traversal.Filters.NodeFilter.SHOW_TEXT);
+
+            Aspose.Html.Dom.Node node;
+            while ((node = iterator.NextNode()) != null)
             {
-                Aspose.Html.HTMLElement element = (Aspose.Html.HTMLElement)allElements[i];
-                Aspose.Html.Collections.NodeList childNodes = element.ChildNodes;
-                for (int j = 0; j < childNodes.Length; j++)
+                if (node.NodeType == Aspose.Html.Dom.Node.TEXT_NODE)
                 {
-                    Aspose.Html.Dom.Node node = childNodes[j];
-                    if (node.NodeType == Aspose.Html.Dom.Node.TEXT_NODE)
-                    {
-                        Aspose.Html.Dom.Text textNode = (Aspose.Html.Dom.Text)node;
-                        string normalized = Regex.Replace(textNode.Data, @"\s+", " ").Trim();
-                        textNode.Data = normalized;
-                    }
+                    var textNode = (Aspose.Html.Dom.Text)node;
+                    // Normalize whitespace: collapse multiple spaces and trim
+                    string normalized = Regex.Replace(textNode.Data, @"\s+", " ").Trim();
+                    textNode.Data = normalized;
                 }
             }
 
+            // Save the cleaned HTML markup
             string outputPath = "cleaned.html";
             document.Save(outputPath);
         }

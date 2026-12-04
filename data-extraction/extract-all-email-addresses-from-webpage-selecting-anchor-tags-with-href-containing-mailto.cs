@@ -8,33 +8,31 @@ class Program
     {
         try
         {
-            string html = "<html><body>" +
-                          "<a href=\"mailto:john.doe@example.com\">John</a>" +
-                          "<a href=\"mailto:jane.smith@example.org\">Jane</a>" +
-                          "<a href=\"https://example.com\">Link</a>" +
-                          "</body></html>";
+            // URL of the webpage to process
+            string url = "https://example.com";
 
-            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(html, "about:blank");
+            // Load the HTML document from the URL
+            var document = new Aspose.Html.HTMLDocument(url);
 
-            Aspose.Html.Collections.NodeList nodes = document.QuerySelectorAll("a[href^='mailto:']");
+            // Select all anchor elements with an href attribute
+            Aspose.Html.Collections.NodeList nodes = document.QuerySelectorAll("a[href]");
 
             foreach (Aspose.Html.Dom.Node node in nodes)
             {
-                Aspose.Html.Dom.Element element = node as Aspose.Html.Dom.Element;
-                if (element != null)
+                if (node is Aspose.Html.HTMLElement element)
                 {
                     string href = element.GetAttribute("href");
                     if (!string.IsNullOrEmpty(href) && href.StartsWith("mailto:", StringComparison.OrdinalIgnoreCase))
                     {
                         string email = href.Substring("mailto:".Length);
-                        System.Console.WriteLine(email);
+                        Console.WriteLine(email);
                     }
                 }
             }
         }
         catch (Exception ex)
         {
-            System.Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

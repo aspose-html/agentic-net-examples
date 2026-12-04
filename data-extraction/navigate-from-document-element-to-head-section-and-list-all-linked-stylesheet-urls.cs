@@ -8,31 +8,55 @@ class Program
     {
         try
         {
-            string htmlContent = "<!DOCTYPE html><html><head><link rel=\"stylesheet\" href=\"style1.css\"><link rel=\"stylesheet\" href=\"style2.css\"><link rel=\"icon\" href=\"favicon.ico\"></head><body><p>Hello World</p></body></html>";
+            // Sample HTML content with stylesheet links
+            string htmlContent = "<!DOCTYPE html><html><head>" +
+                                 "<link rel=\"stylesheet\" href=\"style1.css\">" +
+                                 "<link rel=\"stylesheet\" href=\"style2.css\">" +
+                                 "<link rel=\"icon\" href=\"favicon.ico\">" +
+                                 "</head><body><p>Hello World</p></body></html>";
+
+            // Load the document (use two‑argument constructor for inline HTML)
             Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
 
-            // Navigate from the document element to the head section
+            // Get the <html> element (document element)
             Aspose.Html.Dom.Element htmlElement = document.DocumentElement;
-            Aspose.Html.Collections.HTMLCollection headCollection = htmlElement.GetElementsByTagName("head");
-            if (headCollection.Length == 0)
+
+            // Navigate to the <head> element
+            Aspose.Html.Dom.Element headElement = null;
+            Aspose.Html.Dom.Node child = htmlElement.FirstChild;
+            while (child != null)
             {
-                Console.WriteLine("No <head> element found.");
+                if (child.NodeType == Aspose.Html.Dom.Node.ELEMENT_NODE)
+                {
+                    Aspose.Html.Dom.Element elem = (Aspose.Html.Dom.Element)child;
+                    if (string.Equals(elem.TagName, "head", StringComparison.OrdinalIgnoreCase))
+                    {
+                        headElement = elem;
+                        break;
+                    }
+                }
+                child = child.NextSibling;
+            }
+
+            if (headElement == null)
+            {
+                Console.WriteLine("Head element not found.");
                 return;
             }
-            Aspose.Html.Dom.Element head = (Aspose.Html.Dom.Element)headCollection[0];
 
-            // List all linked stylesheet URLs
-            Aspose.Html.Collections.HTMLCollection linkElements = head.GetElementsByTagName("link");
-            for (int i = 0; i < linkElements.Length; i++)
+            // List all linked stylesheet URLs in the head
+            Aspose.Html.Collections.HTMLCollection linkElements = headElement.GetElementsByTagName("link");
+            foreach (Aspose.Html.Dom.Element link in linkElements)
             {
-                Aspose.Html.Dom.Element link = (Aspose.Html.Dom.Element)linkElements[i];
                 string rel = link.GetAttribute("rel");
-                if (string.Equals(rel, "stylesheet", StringComparison.OrdinalIgnoreCase))
+                if (!string.IsNullOrEmpty(rel) && rel.Equals("stylesheet", StringComparison.OrdinalIgnoreCase))
                 {
                     string href = link.GetAttribute("href");
                     if (!string.IsNullOrEmpty(href))
                     {
-                        Console.WriteLine(href);
+                        // Resolve relative URLs against the document's base URI
+                        Aspose.Html.Url resolvedUrl = new Aspose.Html.Url(href, document.BaseURI);
+                        Console.WriteLine(resolvedUrl.Href);
                     }
                 }
             }

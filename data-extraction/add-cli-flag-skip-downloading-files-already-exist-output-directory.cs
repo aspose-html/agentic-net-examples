@@ -4,10 +4,6 @@ using System;
 using System.IO;
 using System.IO.Compression;
 using System.Collections.Generic;
-using Aspose.Html;
-using Aspose.Html.Net;
-using Aspose.Html.Services;
-using Aspose.Html.Rendering.Pdf;
 
 public sealed class TimeoutHandler : Aspose.Html.Net.MessageHandler
 {
@@ -25,55 +21,42 @@ public class Program
         try
         {
             // Default values
-            string inputZip = Path.Combine(Environment.CurrentDirectory, "sample.zip");
-            string outputDir = Path.Combine(Environment.CurrentDirectory, "output");
+            string zipPath = "input.zip";
+            string outputDir = "output";
             bool skipExisting = false;
 
-            // Parse CLI arguments
-            for (int i = 0; i < args.Length; i++)
+            // Simple CLI parsing
+            foreach (string arg in args)
             {
-                if (args[i].Equals("--input", System.StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length)
-                {
-                    inputZip = args[i + 1];
-                    i++;
-                }
-                else if (args[i].Equals("--output", System.StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length)
-                {
-                    outputDir = args[i + 1];
-                    i++;
-                }
-                else if (args[i].Equals("--skip-existing", System.StringComparison.OrdinalIgnoreCase))
+                if (arg.Equals("--skip-existing", StringComparison.OrdinalIgnoreCase) ||
+                    arg.Equals("-s", StringComparison.OrdinalIgnoreCase))
                 {
                     skipExisting = true;
+                }
+                else if (arg.StartsWith("--zip=", StringComparison.OrdinalIgnoreCase))
+                {
+                    zipPath = arg.Substring("--zip=".Length);
+                }
+                else if (arg.StartsWith("--out=", StringComparison.OrdinalIgnoreCase))
+                {
+                    outputDir = arg.Substring("--out=".Length);
                 }
             }
 
             // Ensure output directory exists
             System.IO.Directory.CreateDirectory(outputDir);
 
-            // Create a minimal sample zip if it does not exist
-            if (!System.IO.File.Exists(inputZip))
-            {
-                string tempHtml = Path.Combine(Path.GetTempPath(), "sample.html");
-                System.IO.File.WriteAllText(tempHtml, "<!DOCTYPE html><html><body><h1>Sample</h1></body></html>");
-                using (System.IO.FileStream zipStream = System.IO.File.Create(inputZip))
-                using (System.IO.Compression.ZipArchive archive = new System.IO.Compression.ZipArchive(zipStream, System.IO.Compression.ZipArchiveMode.Create))
-                {
-                    archive.CreateEntryFromFile(tempHtml, "sample.html");
-                }
-                System.IO.File.Delete(tempHtml);
-            }
-
-            // Extract zip to a temporary directory
-            string extractDir = Path.Combine(Path.GetTempPath(), "AsposeHtmlExtract_" + System.Guid.NewGuid().ToString("N"));
+            // Extract HTML files from the ZIP to a temporary folder
+            string extractDir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "AsposeHtmlExtract_" + Guid.NewGuid().ToString("N"));
             System.IO.Directory.CreateDirectory(extractDir);
-            using (System.IO.FileStream zipStream = System.IO.File.OpenRead(inputZip))
-            using (System.IO.Compression.ZipArchive archive = new System.IO.Compression.ZipArchive(zipStream, System.IO.Compression.ZipArchiveMode.Read))
+
+            using (FileStream zipStream = File.OpenRead(zipPath))
+            using (ZipArchive archive = new ZipArchive(zipStream, ZipArchiveMode.Read))
             {
-                foreach (System.IO.Compression.ZipArchiveEntry entry in archive.Entries)
+                foreach (ZipArchiveEntry entry in archive.Entries)
                 {
-                    if (entry.FullName.EndsWith(".html", System.StringComparison.OrdinalIgnoreCase) ||
-                        entry.FullName.EndsWith(".htm", System.StringComparison.OrdinalIgnoreCase))
+                    if (entry.FullName.EndsWith(".html", StringComparison.OrdinalIgnoreCase) ||
+                        entry.FullName.EndsWith(".htm", StringComparison.OrdinalIgnoreCase))
                     {
                         string entryPath = System.IO.Path.Combine(extractDir, entry.FullName);
                         string entryFolder = System.IO.Path.GetDirectoryName(entryPath);
@@ -86,47 +69,57 @@ public class Program
                 }
             }
 
-            // Find HTML files
-            string[] htmlFiles = System.IO.Directory.GetFiles(extractDir, "*.html", System.IO.SearchOption.AllDirectories);
+            // Find all HTML files
+            string[] htmlFiles = System.IO.Directory.GetFiles(extractDir, "*.html", SearchOption.AllDirectories);
             if (htmlFiles.Length == 0)
             {
-                htmlFiles = System.IO.Directory.GetFiles(extractDir, "*.htm", System.IO.SearchOption.AllDirectories);
+                htmlFiles = System.IO.Directory.GetFiles(extractDir, "*.htm", SearchOption.AllDirectories);
             }
             if (htmlFiles.Length == 0)
             {
-                throw new System.IO.FileNotFoundException("No HTML files found after extraction.");
+                throw new FileNotFoundException("No HTML file found after ZIP extraction.");
             }
 
             // Process each HTML file
             foreach (string htmlPath in htmlFiles)
             {
-                string outputPath = System.IO.Path.Combine(outputDir, System.IO.Path.GetFileNameWithoutExtension(htmlPath) + ".pdf");
+                string fileNameWithoutExt = System.IO.Path.GetFileNameWithoutExtension(htmlPath);
+                string pdfPath = System.IO.Path.Combine(outputDir, fileNameWithoutExt + ".pdf");
 
-                if (skipExisting && System.IO.File.Exists(outputPath))
+                if (skipExisting && File.Exists(pdfPath))
                 {
-                    System.Console.WriteLine("Skipping existing file: " + outputPath);
+                    Console.WriteLine($"Skipping existing file: {pdfPath}");
                     continue;
                 }
 
+                // Configure Aspose.Html
                 Aspose.Html.Configuration configuration = new Aspose.Html.Configuration();
-                INetworkService networkService = configuration.GetService<Aspose.Html.Services.INetworkService>();
+                Aspose.Html.Services.INetworkService networkService = configuration.GetService<Aspose.Html.Services.INetworkService>();
                 networkService.MessageHandlers.Insert(0, new TimeoutHandler());
 
+                // Load HTML document
                 using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlPath, configuration))
-                using (Aspose.Html.Rendering.Pdf.PdfDevice device = new Aspose.Html.Rendering.Pdf.PdfDevice(outputPath))
+                using (Aspose.Html.Rendering.Pdf.PdfDevice device = new Aspose.Html.Rendering.Pdf.PdfDevice(pdfPath))
                 {
                     document.RenderTo(device);
                 }
 
-                System.Console.WriteLine("Converted: " + htmlPath + " -> " + outputPath);
+                Console.WriteLine($"Converted '{htmlPath}' to PDF at '{pdfPath}'.");
             }
 
-            // Cleanup extracted files
-            System.IO.Directory.Delete(extractDir, true);
+            // Cleanup temporary extraction folder
+            try
+            {
+                System.IO.Directory.Delete(extractDir, true);
+            }
+            catch
+            {
+                // Ignore cleanup errors
+            }
         }
-        catch (System.Exception ex)
+        catch (Exception ex)
         {
-            System.Console.Error.WriteLine("Error: " + ex.Message);
+            Console.Error.WriteLine($"Error: {ex.Message}");
         }
     }
 }

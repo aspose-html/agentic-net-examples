@@ -1,68 +1,64 @@
 // Apply retry logic with exponential backoff for failed download attempts.
 
-namespace AsposeHtmlRetryExample
+using System;
+using System.Threading;
+using Aspose.Html;
+using Aspose.Html.Net;
+using Aspose.Html.Services;
+using Aspose.Html.Saving;
+using Aspose.Html.Converters;
+
+class RetryMessageHandler : Aspose.Html.Net.MessageHandler
 {
-    class Program
+    private readonly int _maxRetries;
+    public RetryMessageHandler(int maxRetries)
     {
-        static void Main(string[] args)
+        _maxRetries = maxRetries;
+    }
+
+    public override void Invoke(Aspose.Html.Net.INetworkOperationContext context)
+    {
+        for (int attempt = 0; attempt <= _maxRetries; attempt++)
         {
-            try
-            {
-                Aspose.Html.Configuration configuration = new Aspose.Html.Configuration();
-                Aspose.Html.Services.INetworkService network = configuration.GetService<Aspose.Html.Services.INetworkService>();
-                network.MessageHandlers.Add(new RetryMessageHandler(3, 500));
+            this.Next(context);
+            int statusCode = (int)context.Response.StatusCode;
+            if (statusCode < 500)
+                break;
 
-                using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(configuration))
-                {
-                    Aspose.Html.Url url = new Aspose.Html.Url("https://example.com");
-                    Aspose.Html.Net.RequestMessage request = new Aspose.Html.Net.RequestMessage(url);
-                    Aspose.Html.Net.ResponseMessage response = document.Context.Network.Send(request);
-
-                    if (response.IsSuccess)
-                    {
-                        System.Byte[] contentBytes = response.Content.ReadAsByteArray();
-                        System.Console.WriteLine("Downloaded {0} bytes.", contentBytes.Length);
-                    }
-                    else
-                    {
-                        System.Console.WriteLine("Failed to download. Status code: {0}", (int)response.StatusCode);
-                    }
-                }
-            }
-            catch (System.Exception ex)
+            if (attempt < _maxRetries)
             {
-                System.Console.WriteLine("Error: " + ex.Message);
+                int delay = (int)Math.Pow(2, attempt) * 1000; // exponential backoff in milliseconds
+                Thread.Sleep(delay);
             }
         }
     }
+}
 
-    class RetryMessageHandler : Aspose.Html.Net.MessageHandler
+class Program
+{
+    static void Main()
     {
-        private readonly int _maxRetries;
-        private readonly int _baseDelayMs;
-
-        public RetryMessageHandler(int maxRetries, int baseDelayMs)
+        try
         {
-            _maxRetries = maxRetries;
-            _baseDelayMs = baseDelayMs;
+            ConvertUrlToPdfWithRetry("https://example.com", "output.pdf", 3);
+            Console.WriteLine("Conversion completed successfully.");
         }
-
-        public override void Invoke(Aspose.Html.Net.INetworkOperationContext context)
+        catch (Exception ex)
         {
-            for (int attempt = 0; attempt <= _maxRetries; attempt++)
-            {
-                Next(context);
-                int statusCode = (int)context.Response.StatusCode;
-                if (statusCode < 500)
-                {
-                    break;
-                }
-                if (attempt < _maxRetries)
-                {
-                    int delay = _baseDelayMs * (int)System.Math.Pow(2, attempt);
-                    System.Threading.Thread.Sleep(delay);
-                }
-            }
+            Console.WriteLine("Error: " + ex.Message);
+        }
+    }
+
+    static void ConvertUrlToPdfWithRetry(string url, string outputPath, int maxAttempts)
+    {
+        Aspose.Html.Configuration configuration = new Aspose.Html.Configuration();
+        Aspose.Html.Services.INetworkService network = configuration.GetService<Aspose.Html.Services.INetworkService>();
+        network.MessageHandlers.Add(new RetryMessageHandler(maxAttempts));
+
+        using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(url, configuration))
+        {
+            Aspose.Html.Saving.PdfSaveOptions options = new Aspose.Html.Saving.PdfSaveOptions();
+            Aspose.Html.Converters.Converter.ConvertHTML(document, options, outputPath);
         }
     }
 }

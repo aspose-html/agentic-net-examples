@@ -1,40 +1,56 @@
 // Use Document.SelectNodes with an XPath query to retrieve all table rows in an HTML table.
 
-namespace AsposeHtmlExample
+using System;
+
+class Program
 {
-    class Program
+    static void Main()
     {
-        static void Main()
+        try
         {
-            try
+            // Sample HTML containing a table
+            string htmlContent = @"
+                <html>
+                    <body>
+                        <table>
+                            <tr><td>Cell 1A</td><td>Cell 1B</td></tr>
+                            <tr><td>Cell 2A</td><td>Cell 2B</td></tr>
+                        </table>
+                    </body>
+                </html>";
+
+            // Load HTML from string (inline content)
+            var document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
+
+            // Evaluate XPath to select all table row elements
+            var xpathResult = document.Evaluate(
+                "//table//tr",
+                null,
+                null,
+                Aspose.Html.Dom.XPath.XPathResultType.UnorderedNodeIterator,
+                null);
+
+            // Iterate over the selected rows
+            Aspose.Html.Dom.Node node;
+            while ((node = xpathResult.IterateNext()) != null)
             {
-                string html = "<html><body><table><tr><td>Cell1</td><td>Cell2</td></tr><tr><td>Cell3</td><td>Cell4</td></tr></table></body></html>";
-                var document = new Aspose.Html.HTMLDocument(html, "about:blank");
-                Aspose.Html.Collections.HTMLCollection tables = document.GetElementsByTagName("table");
-                foreach (var tableNode in tables)
+                if (node is Aspose.Html.HTMLTableRowElement row)
                 {
-                    if (tableNode is Aspose.Html.HTMLTableElement table)
+                    // Iterate over cells in the current row
+                    foreach (var cellNode in row.Cells)
                     {
-                        Aspose.Html.Collections.HTMLCollection rows = table.GetElementsByTagName("tr");
-                        foreach (var rowNode in rows)
+                        if (cellNode is Aspose.Html.HTMLTableCellElement cell)
                         {
-                            if (rowNode is Aspose.Html.HTMLTableRowElement row)
-                            {
-                                Aspose.Html.Collections.HTMLCollection cells = row.Cells;
-                                foreach (var cell in cells)
-                                {
-                                    string cellText = cell.TextContent?.Trim();
-                                    System.Console.WriteLine(cellText);
-                                }
-                            }
+                            string cellText = cell.TextContent?.Trim();
+                            Console.WriteLine(cellText);
                         }
                     }
                 }
             }
-            catch (System.Exception ex)
-            {
-                System.Console.WriteLine("Error: " + ex.Message);
-            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }
