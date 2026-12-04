@@ -2,51 +2,59 @@
 
 using System;
 using System.Collections.Generic;
-using Aspose.Html;
-using Aspose.Html.Net;
-using Aspose.Html.Services;
+using System.Net;
 
-public sealed class LoggingHandler : Aspose.Html.Net.MessageHandler
+namespace AsposeHtmlExample
 {
-    private readonly List<string> _messages = new List<string>();
-    public IReadOnlyList<string> Messages => _messages.AsReadOnly();
-
-    public override void Invoke(Aspose.Html.Net.INetworkOperationContext context)
+    public sealed class LogMessageHandler : Aspose.Html.Net.MessageHandler
     {
-        using (var request = context.Request)
-        using (var response = context.Response)
+        private readonly List<string> _messages = new List<string>();
+        public IReadOnlyList<string> Messages => _messages.AsReadOnly();
+
+        public override void Invoke(Aspose.Html.Net.INetworkOperationContext context)
         {
+            // Continue the pipeline
             Next(context);
-            _messages.Add("Request " + request.RequestUri + " returned status " + response.StatusCode);
+
+            // Ensure RequestMessage and ResponseMessage are disposed
+            using (context.Request)
+            using (context.Response)
+            {
+                _messages.Add($"Request {context.Request.RequestUri} returned status {context.Response.StatusCode}");
+            }
         }
     }
-}
 
-public class Program
-{
-    public static void Main()
+    class Program
     {
-        try
+        static void Main(string[] args)
         {
-            Aspose.Html.Configuration configuration = new Aspose.Html.Configuration();
-            Aspose.Html.Services.INetworkService networkService = configuration.GetService<Aspose.Html.Services.INetworkService>();
-            LoggingHandler handler = new LoggingHandler();
-            networkService.MessageHandlers.Add(handler);
-
-            string htmlContent = "<html><body><h1>Hello, Aspose.HTML!</h1></body></html>";
-            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank", configuration))
+            try
             {
-                Console.WriteLine("Document loaded.");
-            }
+                // Create configuration and obtain network service
+                var configuration = new Aspose.Html.Configuration();
+                var networkService = configuration.GetService<Aspose.Html.Services.INetworkService>();
 
-            foreach (string message in handler.Messages)
-            {
-                Console.WriteLine(message);
+                // Add custom message handler
+                var handler = new LogMessageHandler();
+                networkService.MessageHandlers.Add(handler);
+
+                // Load a sample HTML document
+                using (var document = new Aspose.Html.HTMLDocument("https://example.com", configuration))
+                {
+                    // Document is loaded; no further action needed for this example
+                }
+
+                // Output logged request/response information
+                foreach (var message in handler.Messages)
+                {
+                    Console.WriteLine(message);
+                }
             }
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine("Error: " + ex.Message);
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error: {ex.Message}");
+            }
         }
     }
 }

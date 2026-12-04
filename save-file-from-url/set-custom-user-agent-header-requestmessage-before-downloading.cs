@@ -1,6 +1,9 @@
 // Set custom User-Agent header in RequestMessage before downloading.
 
 using System;
+using Aspose.Html.Net;
+using Aspose.Html.Services;
+using Aspose.Html;
 
 class UserAgentHandler : Aspose.Html.Net.MessageHandler
 {
@@ -17,23 +20,21 @@ class Program
     {
         try
         {
+            string url = "https://example.com";
+
             Aspose.Html.Configuration configuration = new Aspose.Html.Configuration();
+
             Aspose.Html.Services.INetworkService network = configuration.GetService<Aspose.Html.Services.INetworkService>();
             network.MessageHandlers.Add(new UserAgentHandler());
 
-            string url = "https://example.com";
-            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(url, configuration))
+            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(url, "", configuration))
             {
-                Aspose.Html.Saving.PdfSaveOptions options = new Aspose.Html.Saving.PdfSaveOptions();
-                string outputPath = "output.pdf";
-                Aspose.Html.Converters.Converter.ConvertHTML(document, options, outputPath);
+                Console.WriteLine("Document title: " + document.Title);
             }
-
-            System.Console.WriteLine("Conversion completed successfully.");
         }
         catch (Exception ex)
         {
-            System.Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine("Error: " + ex.Message);
         }
     }
 }

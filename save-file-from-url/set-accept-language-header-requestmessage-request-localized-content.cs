@@ -1,11 +1,6 @@
 // Set Accept-Language header in RequestMessage to request localized content.
 
 using System;
-using Aspose.Html;
-using Aspose.Html.Net;
-using Aspose.Html.Services;
-using Aspose.Html.Saving;
-using Aspose.Html.Converters;
 
 class AcceptLanguageHandler : Aspose.Html.Net.MessageHandler
 {
@@ -18,7 +13,7 @@ class AcceptLanguageHandler : Aspose.Html.Net.MessageHandler
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
@@ -29,11 +24,10 @@ class Program
             string url = "https://example.com";
             using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(url, configuration))
             {
-                Aspose.Html.Saving.PdfSaveOptions options = new Aspose.Html.Saving.PdfSaveOptions();
-                string outputPath = "output.pdf";
-                Aspose.Html.Converters.Converter.ConvertHTML(document, options, outputPath);
-                Console.WriteLine("PDF saved to " + outputPath);
+                document.Save("output.html");
             }
+
+            Console.WriteLine("Document saved successfully.");
         }
         catch (Exception ex)
         {

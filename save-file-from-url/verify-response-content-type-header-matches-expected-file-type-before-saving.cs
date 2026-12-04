@@ -2,15 +2,12 @@
 
 using System;
 using System.Collections.Generic;
-using Aspose.Html.Net;
-using Aspose.Html.Services;
-using Aspose.Html.Saving;
-using Aspose.Html.Converters;
-using Aspose.Html;
+using System.IO;
 
-class CustomHandler : Aspose.Html.Net.MessageHandler
+class ResponseHeaderHandler : Aspose.Html.Net.MessageHandler
 {
     public static List<string> capturedHeaders = new List<string>();
+
     public override void Invoke(Aspose.Html.Net.INetworkOperationContext context)
     {
         Next(context);
@@ -28,9 +25,12 @@ class Program
 {
     static string GetMimeTypeForDocumentOptions(object options)
     {
-        if (options is Aspose.Html.Saving.PdfSaveOptions) return "application/pdf";
-        if (options is Aspose.Html.Saving.DocSaveOptions) return "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
-        if (options is Aspose.Html.Saving.XpsSaveOptions) return "application/vnd.ms-xpsdocument";
+        if (options is Aspose.Html.Saving.PdfSaveOptions)
+            return "application/pdf";
+        if (options is Aspose.Html.Saving.DocSaveOptions)
+            return "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+        if (options is Aspose.Html.Saving.XpsSaveOptions)
+            return "application/vnd.ms-xpsdocument";
         return "application/octet-stream";
     }
 
@@ -38,43 +38,49 @@ class Program
     {
         try
         {
+            var configuration = new Aspose.Html.Configuration();
+            var networkService = configuration.GetService<Aspose.Html.Services.INetworkService>();
+            networkService.MessageHandlers.Add(new ResponseHeaderHandler());
+
             string url = "https://example.com";
-            string outputPath = "output.pdf";
-
-            Aspose.Html.Configuration configuration = new Aspose.Html.Configuration();
-            Aspose.Html.Services.INetworkService networkService = configuration.GetService<Aspose.Html.Services.INetworkService>();
-            networkService.MessageHandlers.Add(new CustomHandler());
-
-            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(url, configuration))
+            using (var document = new Aspose.Html.HTMLDocument(url, configuration))
             {
-                string expectedMime = GetMimeTypeForDocumentOptions(new Aspose.Html.Saving.PdfSaveOptions());
-                string actualMime = null;
-                foreach (string header in CustomHandler.capturedHeaders)
+                var options = new Aspose.Html.Saving.PdfSaveOptions();
+                string outputPath = "output.pdf";
+
+                Aspose.Html.Converters.Converter.ConvertHTML(document, options, outputPath);
+
+                string expectedMime = GetMimeTypeForDocumentOptions(options);
+                string contentTypeHeader = null;
+
+                foreach (var hdr in ResponseHeaderHandler.capturedHeaders)
                 {
-                    if (header.StartsWith("Content-Type:", StringComparison.OrdinalIgnoreCase))
+                    if (hdr.StartsWith("Content-Type:", StringComparison.OrdinalIgnoreCase))
                     {
-                        actualMime = header.Substring("Content-Type:".Length).Trim();
+                        contentTypeHeader = hdr.Substring("Content-Type:".Length).Trim();
                         break;
                     }
                 }
 
-                if (actualMime == null)
+                if (contentTypeHeader == null)
                 {
-                    System.Console.WriteLine("Content-Type header not found.");
+                    Console.WriteLine("Content-Type header not found.");
                 }
-                else if (!actualMime.Equals(expectedMime, StringComparison.OrdinalIgnoreCase))
+                else if (!string.Equals(contentTypeHeader, expectedMime, StringComparison.OrdinalIgnoreCase))
                 {
-                    System.Console.WriteLine($"Warning: Expected MIME '{expectedMime}' but got '{actualMime}'.");
+                    Console.WriteLine($"MIME type mismatch. Expected: {expectedMime}, Actual: {contentTypeHeader}. Deleting output.");
+                    if (File.Exists(outputPath))
+                        File.Delete(outputPath);
                 }
-
-                Aspose.Html.Saving.PdfSaveOptions options = new Aspose.Html.Saving.PdfSaveOptions();
-                Aspose.Html.Converters.Converter.ConvertHTML(document, options, outputPath);
-                System.Console.WriteLine("Conversion completed: " + outputPath);
+                else
+                {
+                    Console.WriteLine($"Conversion succeeded. MIME type verified: {contentTypeHeader}");
+                }
             }
         }
         catch (Exception ex)
         {
-            System.Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

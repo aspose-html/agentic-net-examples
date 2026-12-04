@@ -2,65 +2,61 @@
 
 using System;
 using System.IO;
+using Aspose.Html;
+using Aspose.Html.Net;
+using Aspose.Html.Services;
 
-class Program
-{
-    static void Main()
-    {
-        try
-        {
-            string dataDir = Path.Combine(Directory.GetCurrentDirectory(), "Data");
-            Directory.CreateDirectory(dataDir);
-
-            string logPath = Path.Combine(dataDir, "download_log.txt");
-            string outputPdfPath = Path.Combine(dataDir, "output.pdf");
-            string url = "https://example.com";
-
-            Aspose.Html.Configuration configuration = new Aspose.Html.Configuration();
-            Aspose.Html.Services.INetworkService networkService = configuration.GetService<Aspose.Html.Services.INetworkService>();
-            networkService.MessageHandlers.Add(new TimeLoggerMessageHandler(logPath));
-
-            System.Diagnostics.Stopwatch conversionTimer = System.Diagnostics.Stopwatch.StartNew();
-            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(url, configuration))
-            using (Aspose.Html.Rendering.Pdf.PdfDevice device = new Aspose.Html.Rendering.Pdf.PdfDevice(outputPdfPath))
-            {
-                document.RenderTo(device);
-            }
-            conversionTimer.Stop();
-
-            Console.WriteLine("Conversion completed in " + conversionTimer.Elapsed.TotalSeconds.ToString("F2") + " seconds.");
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine("Error: " + ex.Message);
-        }
-    }
-}
-
-public sealed class TimeLoggerMessageHandler : Aspose.Html.Net.MessageHandler
+public sealed class NetworkLogger : MessageHandler
 {
     private readonly string _logFilePath;
-
-    public TimeLoggerMessageHandler(string logFilePath)
+    public NetworkLogger(string logFilePath)
     {
         _logFilePath = logFilePath;
     }
 
-    public override void Invoke(Aspose.Html.Net.INetworkOperationContext context)
+    public override void Invoke(INetworkOperationContext context)
     {
-        DateTime startTime = DateTime.UtcNow;
-        using (StreamWriter writer = new StreamWriter(_logFilePath, true))
+        using (var writer = new StreamWriter(_logFilePath, true))
         {
-            writer.WriteLine($"Start: {startTime:O} | Request: {context.Request.RequestUri}");
+            writer.WriteLine("Download start: " + DateTime.Now.ToString("o"));
+            writer.WriteLine("Request URI: " + context.Request.RequestUri);
+            writer.WriteLine("Request Headers: " + context.Request.Headers);
         }
 
-        Next(context);
+        // Proceed with the request
+        base.Next(context);
 
-        DateTime endTime = DateTime.UtcNow;
-        using (StreamWriter writer = new StreamWriter(_logFilePath, true))
+        using (var writer = new StreamWriter(_logFilePath, true))
         {
-            writer.WriteLine($"End: {endTime:O} | Request: {context.Request.RequestUri}");
+            writer.WriteLine("Response Status: " + context.Response.StatusCode);
+            writer.WriteLine("Response Headers: " + context.Response.Headers);
+            writer.WriteLine("Download completed: " + DateTime.Now.ToString("o"));
             writer.WriteLine(new string('-', 40));
+        }
+    }
+}
+
+public class Program
+{
+    public static void Main()
+    {
+        try
+        {
+            string logPath = "download.log";
+            var configuration = new Configuration();
+            var networkService = configuration.GetService<INetworkService>();
+            networkService.MessageHandlers.Add(new NetworkLogger(logPath));
+
+            string url = "https://example.com";
+            var document = new HTMLDocument(url);
+            string outputPath = "output.html";
+            document.Save(outputPath);
+
+            Console.WriteLine("Document saved to " + outputPath);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("Error: " + ex.Message);
         }
     }
 }

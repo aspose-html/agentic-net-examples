@@ -1,21 +1,8 @@
 // Verify the HTTP response status code equals 200 before processing.
 
 using System;
+using System.Net.Http;
 using Aspose.Html;
-using Aspose.Html.Net;
-using Aspose.Html.Services;
-
-class StatusCodeHandler : Aspose.Html.Net.MessageHandler
-{
-    public override void Invoke(Aspose.Html.Net.INetworkOperationContext context)
-    {
-        Next(context);
-        if (context.Response.StatusCode != System.Net.HttpStatusCode.OK)
-        {
-            throw new System.Exception($"HTTP request failed with status code {(int)context.Response.StatusCode}");
-        }
-    }
-}
 
 class Program
 {
@@ -23,26 +10,32 @@ class Program
     {
         try
         {
-            Aspose.Html.Configuration configuration = new Aspose.Html.Configuration();
-            Aspose.Html.Services.INetworkService network = configuration.GetService<Aspose.Html.Services.INetworkService>();
-            network.MessageHandlers.Add(new StatusCodeHandler());
+            // Define the URL to load
+            string url = "https://example.com";
 
-            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument("https://example.com", configuration))
+            // Perform HTTP request and verify status code
+            using (HttpClient httpClient = new HttpClient())
             {
-                Aspose.Html.HTMLElement titleElement = document.GetElementsByTagName("title")[0] as Aspose.Html.HTMLElement;
-                if (titleElement != null)
+                HttpResponseMessage response = httpClient.GetAsync(url).Result;
+                if (!response.IsSuccessStatusCode)
                 {
-                    System.Console.WriteLine("Title: " + titleElement.TextContent);
+                    throw new InvalidOperationException($"HTTP request failed with status code {(int)response.StatusCode}");
                 }
-                else
+
+                // Read HTML content
+                string htmlContent = response.Content.ReadAsStringAsync().Result;
+
+                // Load HTML content into Aspose.HTML document
+                using (HTMLDocument document = new HTMLDocument(htmlContent, url))
                 {
-                    System.Console.WriteLine("Title element not found.");
+                    // Example processing: output the document title
+                    Console.WriteLine("Document title: " + document.Title);
                 }
             }
         }
         catch (Exception ex)
         {
-            System.Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine("Error: " + ex.Message);
         }
     }
 }
