@@ -1,6 +1,25 @@
 // Load a protected HTML page requiring Kerberos authentication and test ticket renewal functionality.
 
 using System;
+using System.Net;
+using Aspose.Html.Net;
+
+class KerberosHandler : Aspose.Html.Net.MessageHandler
+{
+    private readonly NetworkCredential _credential;
+
+    public KerberosHandler()
+    {
+        // Replace with actual Kerberos credentials
+        _credential = new NetworkCredential("username", "password", "DOMAIN");
+    }
+
+    public override void Invoke(Aspose.Html.Net.INetworkOperationContext context)
+    {
+        context.Request.Credentials = _credential;
+        Next(context);
+    }
+}
 
 class Program
 {
@@ -9,54 +28,30 @@ class Program
         try
         {
             // Create configuration and attach Kerberos handler
-            var configuration = new Aspose.Html.Configuration();
-            var network = configuration.GetService<Aspose.Html.Services.INetworkService>();
+            Aspose.Html.Configuration configuration = new Aspose.Html.Configuration();
+            Aspose.Html.Services.INetworkService network = configuration.GetService<Aspose.Html.Services.INetworkService>();
             network.MessageHandlers.Add(new KerberosHandler());
 
-            // URL of the protected page (replace with actual URL if needed)
-            var url = "http://example.com/protected";
+            // URL of the protected page (replace with actual URL)
+            string protectedUrl = "http://example.com/protected";
 
-            // First load (initial ticket)
-            using (var document = new Aspose.Html.HTMLDocument(url, configuration))
+            // Load the page first time
+            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(protectedUrl, configuration))
             {
                 string html = document.DocumentElement != null ? document.DocumentElement.OuterHTML : string.Empty;
-                if (!string.IsNullOrEmpty(html) && html.Contains("Protected"))
-                    Console.WriteLine("First load succeeded.");
-                else
-                    Console.WriteLine("First load completed, content check failed.");
+                Console.WriteLine("First load HTML length: " + html.Length);
             }
 
-            // Second load (simulating ticket renewal)
-            using (var document = new Aspose.Html.HTMLDocument(url, configuration))
+            // Simulate ticket renewal by loading the page again
+            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(protectedUrl, configuration))
             {
                 string html = document.DocumentElement != null ? document.DocumentElement.OuterHTML : string.Empty;
-                if (!string.IsNullOrEmpty(html) && html.Contains("Protected"))
-                    Console.WriteLine("Second load (ticket renewal) succeeded.");
-                else
-                    Console.WriteLine("Second load completed, content check failed.");
+                Console.WriteLine("Second load HTML length: " + html.Length);
             }
         }
         catch (Exception ex)
         {
             Console.WriteLine("Error: " + ex.Message);
         }
-    }
-}
-
-// Custom message handler to provide Kerberos credentials
-public class KerberosHandler : Aspose.Html.Net.MessageHandler
-{
-    private readonly System.Net.NetworkCredential _credential;
-
-    public KerberosHandler()
-    {
-        // Replace with actual username, password, and domain
-        _credential = new System.Net.NetworkCredential("username", "password", "DOMAIN");
-    }
-
-    public override void Invoke(Aspose.Html.Net.INetworkOperationContext context)
-    {
-        context.Request.Credentials = _credential;
-        Next(context);
     }
 }

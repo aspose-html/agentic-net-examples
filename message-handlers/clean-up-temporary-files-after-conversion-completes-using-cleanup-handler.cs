@@ -5,79 +5,67 @@ using System.IO;
 using System.Collections.Generic;
 using Aspose.Html.IO;
 
-public class MemoryStreamProvider : ICreateStreamProvider, IDisposable
+class MemoryStreamProvider : Aspose.Html.IO.ICreateStreamProvider
 {
-    public List<MemoryStream> Streams = new List<MemoryStream>();
-
+    public List<MemoryStream> streams = new List<MemoryStream>();
     public Stream GetStream(string name, string extension)
     {
         var ms = new MemoryStream();
-        Streams.Add(ms);
+        streams.Add(ms);
         return ms;
     }
-
     public Stream GetStream(string name, string extension, int page)
     {
         var ms = new MemoryStream();
-        Streams.Add(ms);
+        streams.Add(ms);
         return ms;
     }
-
-    public void ReleaseStream(Stream stream)
-    {
-        // No action needed for in-memory streams
-    }
-
+    public void ReleaseStream(Stream stream) { }
     public void Dispose()
     {
-        foreach (var s in Streams)
+        foreach (var s in streams)
         {
             s.Dispose();
         }
     }
 }
 
-public class Program
+class Program
 {
-    public static void Main()
+    static void Main()
     {
-        string inputFolder = "InputHtml";
-        string outputFolder = "OutputPdf";
         try
         {
+            string inputFolder = "TempInput";
+            string outputFolder = "Output";
             Directory.CreateDirectory(inputFolder);
             Directory.CreateDirectory(outputFolder);
 
-            string htmlPath = Path.Combine(inputFolder, "sample.html");
-            File.WriteAllText(htmlPath, "<html><body><h1>Hello Aspose HTML</h1></body></html>");
+            string sampleHtmlPath = Path.Combine(inputFolder, "sample.html");
+            File.WriteAllText(sampleHtmlPath, "<html><body><h1>Hello World</h1></body></html>");
 
-            string outputPath = Path.Combine(outputFolder, "sample.pdf");
-
-            using (var document = new Aspose.Html.HTMLDocument(htmlPath))
+            foreach (string htmlPath in Directory.GetFiles(inputFolder, "*.html"))
             {
-                var options = new Aspose.Html.Saving.PdfSaveOptions();
-                using (var provider = new MemoryStreamProvider())
+                using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlPath))
                 {
+                    string outputPath = Path.Combine(outputFolder, Path.GetFileNameWithoutExtension(htmlPath) + ".pdf");
+                    var provider = new MemoryStreamProvider();
+                    var options = new Aspose.Html.Saving.PdfSaveOptions();
+
                     Aspose.Html.Converters.Converter.ConvertHTML(document, options, provider);
-                    if (provider.Streams.Count > 0)
+
+                    MemoryStream resultStream = provider.streams[0];
+                    resultStream.Position = 0;
+                    using (FileStream fileStream = new FileStream(outputPath, FileMode.Create, FileAccess.Write))
                     {
-                        var resultStream = provider.Streams[0];
-                        resultStream.Position = 0;
-                        using (var fileStream = new FileStream(outputPath, FileMode.Create, FileAccess.Write))
-                        {
-                            resultStream.CopyTo(fileStream);
-                        }
+                        resultStream.CopyTo(fileStream);
                     }
+                    provider.Dispose();
                 }
             }
 
-            // Cleanup temporary HTML file
-            if (File.Exists(htmlPath))
-            {
-                File.Delete(htmlPath);
-            }
-
-            Console.WriteLine("Conversion completed successfully.");
+            // Cleanup temporary input files and folder
+            Directory.Delete(inputFolder, true);
         }
         catch (Exception ex)
         {

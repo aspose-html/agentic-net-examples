@@ -4,23 +4,35 @@ using System;
 using System.IO;
 using System.IO.Compression;
 using Aspose.Html;
-using Aspose.Html;
-using Aspose.Html.Services;
 using Aspose.Html.Net;
+using Aspose.Html.Services;
 using Aspose.Html.Rendering.Pdf;
 
-class Program
+public sealed class LocalFileOnlyHandler : Aspose.Html.Net.MessageHandler
 {
-    static void Main()
+    public override void Invoke(Aspose.Html.Net.INetworkOperationContext context)
+    {
+        string requestUri = context.Request.RequestUri == null ? string.Empty : context.Request.RequestUri.ToString();
+        if (!string.IsNullOrEmpty(requestUri) && !requestUri.StartsWith("file:", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException("Only local file resources are allowed.");
+        }
+        Next(context);
+    }
+}
+
+public class Program
+{
+    public static void Main()
     {
         try
         {
-            // Define paths
+            // Paths
             string zipPath = "sample.zip";
-            string extractDir = Path.Combine(Path.GetTempPath(), "HTMLFromZip");
+            string extractDir = Path.Combine(Path.GetTempPath(), "ExtractedHtml");
             Directory.CreateDirectory(extractDir);
 
-            // Extract HTML files from the ZIP archive
+            // Extract HTML files from ZIP
             using (FileStream zipStream = File.OpenRead(zipPath))
             using (ZipArchive archive = new ZipArchive(zipStream, ZipArchiveMode.Read))
             {
@@ -30,11 +42,7 @@ class Program
                         entry.FullName.EndsWith(".htm", StringComparison.OrdinalIgnoreCase))
                     {
                         string entryPath = Path.Combine(extractDir, entry.FullName);
-                        string entryFolder = Path.GetDirectoryName(entryPath);
-                        if (!string.IsNullOrEmpty(entryFolder))
-                        {
-                            Directory.CreateDirectory(entryFolder);
-                        }
+                        Directory.CreateDirectory(Path.GetDirectoryName(entryPath));
                         entry.ExtractToFile(entryPath, true);
                     }
                 }
@@ -54,50 +62,25 @@ class Program
 
             // Configure Aspose.HTML
             Aspose.Html.Configuration configuration = new Aspose.Html.Configuration();
-            INetworkService network = configuration.GetService<INetworkService>();
+            Aspose.Html.Services.INetworkService network = configuration.GetService<Aspose.Html.Services.INetworkService>();
+            // Insert custom handler before others
+            network.MessageHandlers.Insert(0, new LocalFileOnlyHandler());
 
-            // Insert ZipFileSchemaMessageHandler before other handlers
-            network.MessageHandlers.Insert(0, new ZipFileSchemaMessageHandler());
-
-            // Optional: add a simple logging handler
-            network.MessageHandlers.Add(new LogHandler());
-
-            // Load the HTML document
-            using (HTMLDocument document = new HTMLDocument(htmlPath, configuration))
+            // Load document
+            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlPath, configuration))
             {
                 // Render to PDF
-                string outputPath = Path.Combine(extractDir, "output.pdf");
-                using (PdfDevice device = new PdfDevice(outputPath))
+                string outputPath = "output.pdf";
+                using (Aspose.Html.Rendering.Pdf.PdfDevice device = new Aspose.Html.Rendering.Pdf.PdfDevice(outputPath))
                 {
                     document.RenderTo(device);
                 }
-
-                Console.WriteLine($"PDF generated at: {outputPath}");
+                Console.WriteLine($"PDF generated at: {Path.GetFullPath(outputPath)}");
             }
         }
         catch (Exception ex)
         {
             Console.WriteLine($"Error: {ex.Message}");
         }
-    }
-}
-
-// Custom handler to resolve resources inside a ZIP archive (placeholder implementation)
-class ZipFileSchemaMessageHandler : MessageHandler
-{
-    public override void Invoke(INetworkOperationContext context)
-    {
-        // Placeholder: actual ZIP schema handling logic would go here
-        Next(context);
-    }
-}
-
-// Simple logging handler
-class LogHandler : MessageHandler
-{
-    public override void Invoke(INetworkOperationContext context)
-    {
-        Next(context);
-        Console.WriteLine($"{context.Request.RequestUri} | {context.Response.StatusCode}");
     }
 }

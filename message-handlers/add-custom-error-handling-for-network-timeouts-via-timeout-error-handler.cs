@@ -1,8 +1,6 @@
 // Add custom error handling for network timeouts via a timeout‑error handler.
 
-using System;
-
-public sealed class TimeoutHandler : Aspose.Html.Net.MessageHandler
+public sealed class TimeoutErrorHandler : Aspose.Html.Net.MessageHandler
 {
     public override void Invoke(Aspose.Html.Net.INetworkOperationContext context)
     {
@@ -13,26 +11,20 @@ public sealed class TimeoutHandler : Aspose.Html.Net.MessageHandler
 
 public class Program
 {
-    public static void Main(string[] args)
+    public static void Main()
     {
         try
         {
-            Aspose.Html.Configuration configuration = new Aspose.Html.Configuration();
-            Aspose.Html.Services.INetworkService networkService = configuration.GetService<Aspose.Html.Services.INetworkService>();
-            networkService.MessageHandlers.Add(new TimeoutHandler());
+            var configuration = new Aspose.Html.Configuration();
+            var networkService = configuration.GetService<Aspose.Html.Services.INetworkService>();
+            networkService.MessageHandlers.Add(new TimeoutErrorHandler());
 
-            Aspose.Html.Net.RequestMessage request = new Aspose.Html.Net.RequestMessage("https://example.com");
-            request.Timeout = System.TimeSpan.FromSeconds(5);
+            var document = new Aspose.Html.HTMLDocument("https://example.com", configuration);
+            System.Console.WriteLine("Document loaded. Title: " + document.Title);
 
-            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(request))
-            {
-                string html = document.DocumentElement != null ? document.DocumentElement.OuterHTML : string.Empty;
-                System.Console.WriteLine(html);
-            }
-        }
-        catch (System.TimeoutException)
-        {
-            System.Console.WriteLine("The request timed out.");
+            var outputPath = "output.html";
+            document.Save(outputPath);
+            System.Console.WriteLine("Document saved to " + outputPath);
         }
         catch (System.Exception ex)
         {

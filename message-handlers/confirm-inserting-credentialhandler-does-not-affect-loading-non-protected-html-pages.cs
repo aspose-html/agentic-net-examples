@@ -24,7 +24,7 @@ class Program
         {
             Aspose.Html.Configuration configuration = new Aspose.Html.Configuration();
             Aspose.Html.Services.INetworkService network = configuration.GetService<Aspose.Html.Services.INetworkService>();
-            network.MessageHandlers.Add(new CredentialHandler(new System.Net.NetworkCredential("user", "pass")));
+            network.MessageHandlers.Add(new CredentialHandler(new System.Net.NetworkCredential("user", "password")));
 
             using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument("https://example.com", configuration))
             {

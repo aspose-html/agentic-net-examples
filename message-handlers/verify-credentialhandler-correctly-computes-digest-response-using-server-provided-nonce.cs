@@ -11,7 +11,7 @@ class DigestCredentialHandler : Aspose.Html.Net.MessageHandler
     public override void Invoke(Aspose.Html.Net.INetworkOperationContext context)
     {
         Next(context);
-        if (context.Response.StatusCode != HttpStatusCode.Unauthorized)
+        if (context.Response.StatusCode != System.Net.HttpStatusCode.Unauthorized)
             return;
 
         string wwwAuth = context.Response.Headers["WWW-Authenticate"];
@@ -22,16 +22,14 @@ class DigestCredentialHandler : Aspose.Html.Net.MessageHandler
         foreach (string part in wwwAuth.Split(','))
         {
             string trimmed = part.Trim();
-            if (trimmed.StartsWith("nonce=", StringComparison.OrdinalIgnoreCase))
+            if (trimmed.StartsWith("nonce=", System.StringComparison.OrdinalIgnoreCase))
             {
-                int start = trimmed.IndexOf('=') + 1;
-                string value = trimmed.Substring(start).Trim('\"');
-                nonce = value;
+                nonce = trimmed.Substring(7, trimmed.Length - 8);
                 break;
             }
         }
 
-        Console.WriteLine("Server nonce: " + nonce);
+        System.Console.WriteLine("Server nonce: " + nonce);
     }
 }
 
@@ -41,22 +39,26 @@ class Program
     {
         try
         {
+            // Create configuration and network service
             Aspose.Html.Configuration configuration = new Aspose.Html.Configuration();
-            INetworkService network = configuration.GetService<INetworkService>();
+            Aspose.Html.Services.INetworkService network = configuration.GetService<Aspose.Html.Services.INetworkService>();
             network.MessageHandlers.Add(new DigestCredentialHandler());
 
-            Aspose.Html.Net.RequestMessage request = new Aspose.Html.Net.RequestMessage("http://example.com/protected");
-            request.Credentials = new NetworkCredential("user", "password");
+            // Prepare request with credentials
+            Aspose.Html.Net.RequestMessage request = new Aspose.Html.Net.RequestMessage("https://httpbin.org/digest-auth/auth/user/passwd");
+            request.Credentials = new System.Net.NetworkCredential("user", "passwd");
             request.PreAuthenticate = true;
 
+            // Load the document (this will trigger the handler)
             using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(request, configuration))
             {
-                Console.WriteLine("Document loaded. Title: " + document.Title);
+                // Simple verification that the document was loaded
+                System.Console.WriteLine("Document loaded. Title: " + document.Title);
             }
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
+            System.Console.WriteLine("Error: " + ex.Message);
         }
     }
 }

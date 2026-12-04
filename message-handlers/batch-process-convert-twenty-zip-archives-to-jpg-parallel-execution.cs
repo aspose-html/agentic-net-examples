@@ -4,82 +4,130 @@ using System;
 using System.IO;
 using System.IO.Compression;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
-using Aspose.Html.Converters;
-using Aspose.Html.Saving;
-using Aspose.Html.Rendering.Image;
 
-class Program
+public class MemoryStreamProvider : Aspose.Html.IO.ICreateStreamProvider, IDisposable
 {
-    static void Main()
+    private readonly List<MemoryStream> _streams = new List<MemoryStream>();
+
+    public IReadOnlyList<MemoryStream> Streams => _streams;
+
+    public Stream GetStream(string name, string extension)
+    {
+        var ms = new MemoryStream();
+        _streams.Add(ms);
+        return ms;
+    }
+
+    public Stream GetStream(string name, string extension, int page)
+    {
+        var ms = new MemoryStream();
+        _streams.Add(ms);
+        return ms;
+    }
+
+    public void ReleaseStream(Stream stream)
+    {
+        // No action needed; streams will be read later.
+    }
+
+    public void Dispose()
+    {
+        foreach (var ms in _streams)
+        {
+            ms.Dispose();
+        }
+        _streams.Clear();
+    }
+}
+
+public class Program
+{
+    public static void Main()
     {
         try
         {
-            // Prepare sample ZIP files (20 archives, each containing a simple HTML file)
-            string inputFolder = Path.Combine(Directory.GetCurrentDirectory(), "input_zips");
-            string outputFolder = Path.Combine(Directory.GetCurrentDirectory(), "output_images");
-            Directory.CreateDirectory(inputFolder);
-            Directory.CreateDirectory(outputFolder);
+            string baseDir = Path.Combine(Directory.GetCurrentDirectory(), "InputZips");
+            Directory.CreateDirectory(baseDir);
 
-            List<string> zipPaths = new List<string>();
+            // Create 20 sample ZIP archives each containing a simple HTML file
             for (int i = 1; i <= 20; i++)
             {
-                string zipPath = Path.Combine(inputFolder, $"sample{i}.zip");
-                using (FileStream zipToCreate = new FileStream(zipPath, FileMode.Create))
-                using (ZipArchive archive = new ZipArchive(zipToCreate, ZipArchiveMode.Update))
+                string zipPath = Path.Combine(baseDir, $"sample{i}.zip");
+                if (!File.Exists(zipPath))
                 {
-                    ZipArchiveEntry htmlEntry = archive.CreateEntry("page.html");
-                    using (StreamWriter writer = new StreamWriter(htmlEntry.Open()))
+                    using (var zip = ZipFile.Open(zipPath, ZipArchiveMode.Create))
                     {
-                        writer.Write("<!DOCTYPE html><html><body><h1>Sample Document " + i + "</h1></body></html>");
-                    }
-                }
-                zipPaths.Add(zipPath);
-            }
-
-            // Parallel processing of ZIP archives
-            Parallel.ForEach(zipPaths, zipPath =>
-            {
-                try
-                {
-                    using (FileStream zipStream = new FileStream(zipPath, FileMode.Open, FileAccess.Read))
-                    using (ZipArchive archive = new ZipArchive(zipStream, ZipArchiveMode.Read))
-                    {
-                        foreach (ZipArchiveEntry entry in archive.Entries)
+                        var entry = zip.CreateEntry("index.html");
+                        using (var writer = new StreamWriter(entry.Open()))
                         {
-                            if (entry.FullName.EndsWith(".html", StringComparison.OrdinalIgnoreCase))
-                            {
-                                // Extract HTML entry to a temporary file
-                                string tempHtmlPath = Path.GetTempFileName();
-                                using (FileStream tempFile = new FileStream(tempHtmlPath, FileMode.Create, FileAccess.Write))
-                                using (Stream entryStream = entry.Open())
-                                {
-                                    entryStream.CopyTo(tempFile);
-                                }
-
-                                // Prepare output JPG path
-                                string jpgFileName = Path.GetFileNameWithoutExtension(zipPath) + "_" + Path.GetFileNameWithoutExtension(entry.FullName) + ".jpg";
-                                string jpgOutputPath = Path.Combine(outputFolder, jpgFileName);
-
-                                // Set image save options for JPEG
-                                ImageSaveOptions options = new ImageSaveOptions(ImageFormat.Jpeg);
-
-                                // Convert HTML to JPEG
-                                Aspose.Html.Converters.Converter.ConvertHTML(tempHtmlPath, options, jpgOutputPath);
-
-                                // Clean up temporary HTML file
-                                File.Delete(tempHtmlPath);
-                            }
+                            writer.Write($"<html><body><h1>Sample {i}</h1></body></html>");
                         }
                     }
                 }
+            }
+
+            var zipFiles = Directory.GetFiles(baseDir, "*.zip");
+            string outputDir = Path.Combine(Directory.GetCurrentDirectory(), "OutputZips");
+            Directory.CreateDirectory(outputDir);
+
+            Parallel.ForEach(zipFiles, zipPath =>
+            {
+                try
+                {
+                    // Extract the first HTML entry to a temporary file
+                    string tempHtml = Path.GetTempFileName();
+                    using (var zip = ZipFile.OpenRead(zipPath))
+                    {
+                        var htmlEntry = zip.Entries.FirstOrDefault(e => e.FullName.EndsWith(".html", StringComparison.OrdinalIgnoreCase));
+                        if (htmlEntry == null)
+                        {
+                            Console.WriteLine($"No HTML file found in {zipPath}");
+                            return;
+                        }
+
+                        using (var entryStream = htmlEntry.Open())
+                        using (var tempFileStream = File.Create(tempHtml))
+                        {
+                            entryStream.CopyTo(tempFileStream);
+                        }
+                    }
+
+                    var options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Jpeg);
+                    var provider = new MemoryStreamProvider();
+
+                    // Convert HTML to JPEG images using a stream provider
+                    Aspose.Html.Converters.Converter.ConvertHTML(tempHtml, options, provider);
+
+                    // Create an output ZIP containing the generated JPEG images
+                    string outputZipPath = Path.Combine(outputDir, Path.GetFileNameWithoutExtension(zipPath) + "_images.zip");
+                    using (var outZip = ZipFile.Open(outputZipPath, ZipArchiveMode.Create))
+                    {
+                        int index = 0;
+                        foreach (var ms in provider.Streams)
+                        {
+                            ms.Position = 0;
+                            var entry = outZip.CreateEntry($"page{index}.jpg");
+                            using (var entryStream = entry.Open())
+                            {
+                                ms.CopyTo(entryStream);
+                            }
+                            index++;
+                        }
+                    }
+
+                    // Cleanup temporary files and provider
+                    File.Delete(tempHtml);
+                    provider.Dispose();
+                }
                 catch (Exception ex)
                 {
-                    Console.WriteLine($"Error processing ZIP '{zipPath}': {ex.Message}");
+                    Console.WriteLine($"Error processing {zipPath}: {ex.Message}");
                 }
             });
 
-            Console.WriteLine("Batch conversion completed successfully.");
+            Console.WriteLine("Batch conversion completed.");
         }
         catch (Exception ex)
         {

@@ -11,7 +11,7 @@ class DigestHandler : Aspose.Html.Net.MessageHandler
     public override void Invoke(Aspose.Html.Net.INetworkOperationContext context)
     {
         Next(context);
-        if (context.Response.StatusCode != System.Net.HttpStatusCode.Unauthorized)
+        if (context.Response.StatusCode != HttpStatusCode.Unauthorized)
             return;
 
         string wwwAuth = context.Response.Headers["WWW-Authenticate"];
@@ -22,21 +22,16 @@ class DigestHandler : Aspose.Html.Net.MessageHandler
         foreach (string part in wwwAuth.Split(','))
         {
             string trimmed = part.Trim();
-            if (trimmed.StartsWith("nonce=", System.StringComparison.OrdinalIgnoreCase))
+            if (trimmed.StartsWith("nonce=", StringComparison.OrdinalIgnoreCase))
             {
-                if (trimmed.Length > 6 && trimmed[6] == '\"')
-                {
-                    nonce = trimmed.Substring(7, trimmed.Length - 8);
-                }
-                else
-                {
-                    nonce = trimmed.Substring(6);
-                }
+                int start = trimmed.IndexOf('=') + 1;
+                string value = trimmed.Substring(start).Trim('\"');
+                nonce = value;
                 break;
             }
         }
 
-        System.Console.WriteLine("Server nonce: " + nonce);
+        Console.WriteLine("Server nonce: " + nonce);
     }
 }
 
@@ -47,21 +42,22 @@ class Program
         try
         {
             Aspose.Html.Configuration configuration = new Aspose.Html.Configuration();
-            Aspose.Html.Services.INetworkService network = configuration.GetService<Aspose.Html.Services.INetworkService>();
+            INetworkService network = configuration.GetService<INetworkService>();
             network.MessageHandlers.Add(new DigestHandler());
 
             Aspose.Html.Net.RequestMessage request = new Aspose.Html.Net.RequestMessage("https://httpbin.org/digest-auth/auth/user/passwd");
-            request.Credentials = new System.Net.NetworkCredential("user", "passwd");
+            request.Credentials = new NetworkCredential("user", "passwd");
             request.PreAuthenticate = true;
 
             using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(request, configuration))
             {
-                // Document loaded; handler will output the nonce.
+                // Access a property to ensure the document is loaded
+                Console.WriteLine("Document title: " + document.Title);
             }
         }
         catch (Exception ex)
         {
-            System.Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine("Error: " + ex.Message);
         }
     }
 }

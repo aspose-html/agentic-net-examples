@@ -3,10 +3,6 @@
 using System;
 using System.Diagnostics;
 using System.Collections.Concurrent;
-using System.IO;
-using Aspose.Html;
-using Aspose.Html.Net;
-using Aspose.Html.Services;
 
 abstract class RequestDurationLoggingMessageHandler : Aspose.Html.Net.MessageHandler
 {
@@ -33,6 +29,7 @@ class StartRequestDurationLoggingMessageHandler : RequestDurationLoggingMessageH
     public override void Invoke(Aspose.Html.Net.INetworkOperationContext context)
     {
         StartTimer(context.Request.RequestUri);
+        Debug.WriteLine($"Start: {DateTime.UtcNow:o}, resource: {context.Request.RequestUri.Pathname}");
         Next(context);
     }
 }
@@ -41,9 +38,9 @@ class StopRequestDurationLoggingMessageHandler : RequestDurationLoggingMessageHa
 {
     public override void Invoke(Aspose.Html.Net.INetworkOperationContext context)
     {
-        Next(context);
         TimeSpan duration = StopTimer(context.Request.RequestUri);
-        Debug.WriteLine($"Elapsed: {duration:g}, resource: {context.Request.RequestUri.Pathname}");
+        Debug.WriteLine($"End: {DateTime.UtcNow:o}, elapsed: {duration:g}, resource: {context.Request.RequestUri.Pathname}");
+        Next(context);
     }
 }
 
@@ -53,22 +50,15 @@ class Program
     {
         try
         {
-            // Prepare sample HTML file
-            string htmlContent = "<html><body><h1>Hello, Aspose.HTML!</h1></body></html>";
-            string inputPath = Path.Combine(Path.GetTempPath(), "sample.html");
-            File.WriteAllText(inputPath, htmlContent);
-
-            // Configure Aspose.HTML with custom message handlers
-            Aspose.Html.Configuration configuration = new Aspose.Html.Configuration();
-            INetworkService networkService = configuration.GetService<INetworkService>();
+            var configuration = new Aspose.Html.Configuration();
+            var networkService = configuration.GetService<Aspose.Html.Services.INetworkService>();
             networkService.MessageHandlers.Add(new StartRequestDurationLoggingMessageHandler());
             networkService.MessageHandlers.Add(new StopRequestDurationLoggingMessageHandler());
 
-            // Load the document (this will trigger the handlers)
-            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(inputPath, configuration))
-            {
-                Console.WriteLine("Document loaded successfully.");
-            }
+            // Load a sample HTML document; the network handlers will log timestamps.
+            var document = new Aspose.Html.HTMLDocument("https://example.com", configuration);
+            // Optionally, access a property to ensure the document is fully loaded.
+            Debug.WriteLine($"Document title: {document.Title}");
         }
         catch (Exception ex)
         {
