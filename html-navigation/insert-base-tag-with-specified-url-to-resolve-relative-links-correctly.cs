@@ -3,9 +3,6 @@
 using System;
 using System.IO;
 using System.Threading.Tasks;
-using Aspose.Html;
-using Aspose.Html.Collections;
-using Aspose.Html.Dom;
 
 class Program
 {
@@ -19,34 +16,30 @@ class Program
 
             if (!File.Exists(inputPath))
             {
-                File.WriteAllText(inputPath, "<!DOCTYPE html><html><head><title>Sample</title></head><body><img src=\"images/pic.png\" /></body></html>");
+                File.WriteAllText(inputPath,
+                    "<html><head></head><body><img src=\"images/pic.png\"/></body></html>");
             }
 
-            using (HTMLDocument document = new HTMLDocument(inputPath))
+            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(inputPath))
             {
-                // Create <base> element with the specified href
-                Element baseElement = (Element)document.CreateElement("base");
+                // Create <base href="..."> element
+                Aspose.Html.Dom.Element baseElement = (Aspose.Html.Dom.Element)document.CreateElement("base");
                 baseElement.SetAttribute("href", baseUrl);
 
-                // Insert the <base> element into <head>
-                HTMLCollection heads = document.GetElementsByTagName("head");
+                // Find <head> element
+                Aspose.Html.Collections.HTMLCollection heads = document.GetElementsByTagName("head");
                 if (heads.Length > 0)
                 {
-                    Element head = (Element)heads[0];
-                    // Insert as the first child of <head>
+                    Aspose.Html.Dom.Element head = (Aspose.Html.Dom.Element)heads[0];
+                    // Insert <base> as the first child of <head>
                     head.InsertBefore(baseElement, head.FirstChild);
                 }
                 else
                 {
-                    // If <head> does not exist, create it and prepend to <html>
-                    Element head = (Element)document.CreateElement("head");
+                    // If <head> does not exist, create it and append <base>
+                    Aspose.Html.Dom.Element head = (Aspose.Html.Dom.Element)document.CreateElement("head");
+                    document.DocumentElement.AppendChild(head);
                     head.AppendChild(baseElement);
-                    HTMLCollection htmls = document.GetElementsByTagName("html");
-                    if (htmls.Length > 0)
-                    {
-                        Element html = (Element)htmls[0];
-                        html.InsertBefore(head, html.FirstChild);
-                    }
                 }
 
                 document.Save(outputPath);

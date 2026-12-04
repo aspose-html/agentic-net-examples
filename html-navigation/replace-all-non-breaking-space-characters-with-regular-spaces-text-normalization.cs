@@ -8,24 +8,25 @@ class Program
     {
         try
         {
-            string htmlContent = "Hello\u00A0World! This\u00A0is\u00A0a\u00A0test.";
-            string outputPath = "output.html";
+            // Sample HTML containing non‑breaking space characters (U+00A0) and &nbsp; entity
+            string htmlContent = "<html><body>Sample&nbsp;text with non‑breaking space.</body></html>";
 
-            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
+            // Replace Unicode non‑breaking space characters with regular spaces
+            string normalized = htmlContent.Replace('\u00A0', ' ');
+            // Replace HTML non‑breaking space entity with regular spaces
+            normalized = normalized.Replace("&nbsp;", " ");
 
-            Aspose.Html.HTMLElement body = (Aspose.Html.HTMLElement)document.Body;
-            string bodyHtml = body.InnerHTML;
-            string normalized = bodyHtml.Replace('\u00A0', ' ');
-            body.InnerHTML = normalized;
-
-            Aspose.Html.Saving.HTMLSaveOptions options = new Aspose.Html.Saving.HTMLSaveOptions();
-            document.Save(outputPath, options);
-
-            Console.WriteLine("Normalization completed. Output saved to " + outputPath);
+            // Load the normalized HTML into a document
+            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(normalized, "about:blank"))
+            {
+                string outputPath = "normalized_output.html";
+                document.Save(outputPath);
+                Console.WriteLine("Normalized HTML saved to: " + outputPath);
+            }
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
+            Console.Error.WriteLine("An error occurred: " + ex.Message);
         }
     }
 }

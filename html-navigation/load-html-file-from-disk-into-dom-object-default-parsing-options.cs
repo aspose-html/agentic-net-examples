@@ -1,36 +1,33 @@
 // Load an HTML file from disk into a DOM object using default parsing options.
 
 using System;
-using System.IO;
-using Aspose.Html;
-using Aspose.Html.Dom;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
-            string inputPath = "input.html";
+            string inputPath = "sample.html";
 
             // Create a minimal HTML file if it does not exist
-            if (!File.Exists(inputPath))
+            if (!System.IO.File.Exists(inputPath))
             {
-                string sampleHtml = "<!DOCTYPE html><html><head><title>Sample</title></head><body><p>Hello, Aspose.HTML!</p></body></html>";
-                File.WriteAllText(inputPath, sampleHtml);
+                System.IO.File.WriteAllText(
+                    inputPath,
+                    "<!DOCTYPE html><html><head><title>Sample</title></head><body><p>Hello World</p></body></html>"
+                );
             }
 
             // Load the HTML file into a DOM object using default parsing options
-            HTMLDocument document = new HTMLDocument(inputPath);
+            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(inputPath);
 
-            // Optional: output the outer HTML to verify loading
-            string outerHtml = document.DocumentElement.OuterHTML;
-            Console.WriteLine("Loaded HTML Document:");
-            Console.WriteLine(outerHtml);
+            // Example usage: output the document title
+            Console.WriteLine("HTML document loaded. Title: " + document.Title);
         }
         catch (System.Exception ex)
         {
-            System.Console.WriteLine(ex.Message);
+            Console.WriteLine(ex.Message);
         }
     }
 }

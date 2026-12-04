@@ -1,10 +1,9 @@
 // Generate a site map XML file by traversing all internal links discovered in the HTML document.
 
 using System;
-using System.IO;
 using System.Collections.Generic;
-using System.Text;
-using Aspose.Html;
+using System.IO;
+using System.Xml;
 using Aspose.Html.Dom;
 using Aspose.Html.Dom.XPath;
 
@@ -19,32 +18,31 @@ class Program
                 <html>
                     <head><title>Sample Page</title></head>
                     <body>
-                        <a href=""#section1"">Section 1</a>
-                        <a href=""/about.html"">About</a>
-                        <a href=""https://example.com/contact"">Contact (external)</a>
-                        <a href=""page2.html"">Page 2</a>
-                        <a href=""#section2"">Section 2</a>
+                        <a href=""page1.html"">Page 1</a>
+                        <a href=""/about/contact.html"">Contact</a>
+                        <a href=""#section"">Section</a>
+                        <a href=""https://example.com/external"">External</a>
+                        <a href=""http://another.com/page"">Another External</a>
                     </body>
                 </html>";
 
             // Load HTML document from inline content
             var document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
 
-            // XPath to select all anchor elements with href attribute
+            // Evaluate XPath to select all anchor elements with href attribute
             IXPathResult result = document.Evaluate(
                 "//a[@href]",
                 document,
                 document.CreateNSResolver(document),
-                XPathResultType.Any,
+                Aspose.Html.Dom.XPath.XPathResultType.UnorderedNodeIterator,
                 null);
 
-            var internalLinks = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var urls = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             Node node;
             while ((node = result.IterateNext()) != null)
             {
-                var anchor = (Aspose.Html.HTMLAnchorElement)node;
-                string href = anchor.Href;
-
+                var element = (Element)node;
+                string href = element.GetAttribute("href");
                 if (string.IsNullOrEmpty(href))
                     continue;
 
@@ -53,32 +51,35 @@ class Program
                                   href.StartsWith("https://", StringComparison.OrdinalIgnoreCase);
                 if (!isExternal)
                 {
-                    internalLinks.Add(href);
+                    // Resolve relative URLs against the document's base URI
+                    var resolved = new Aspose.Html.Url(href, document.BaseURI);
+                    urls.Add(resolved.Href);
                 }
             }
 
-            // Build sitemap XML
-            var sb = new StringBuilder();
-            sb.AppendLine(@"<?xml version=""1.0"" encoding=""UTF-8""?>");
-            sb.AppendLine(@"<urlset xmlns=""http://www.sitemaps.org/schemas/sitemap/0.9"">");
-            foreach (var link in internalLinks)
-            {
-                // Resolve relative URLs against a base (using the base URI of the document)
-                string absoluteUrl = new Uri(new Uri("https://example.com/"), link).AbsoluteUri;
-                sb.AppendLine("  <url>");
-                sb.AppendLine($"    <loc>{System.Security.SecurityElement.Escape(absoluteUrl)}</loc>");
-                sb.AppendLine("  </url>");
-            }
-            sb.AppendLine(@"</urlset>");
+            // Create sitemap XML
+            var xmlDoc = new XmlDocument();
+            XmlElement urlset = xmlDoc.CreateElement("urlset");
+            urlset.SetAttribute("xmlns", "http://www.sitemaps.org/schemas/sitemap/0.9");
+            xmlDoc.AppendChild(urlset);
 
-            // Write sitemap to file
-            string outputPath = "sitemap.xml";
-            File.WriteAllText(outputPath, sb.ToString(), Encoding.UTF8);
-            Console.WriteLine($"Sitemap generated at: {Path.GetFullPath(outputPath)}");
+            foreach (string loc in urls)
+            {
+                XmlElement urlElem = xmlDoc.CreateElement("url");
+                XmlElement locElem = xmlDoc.CreateElement("loc");
+                locElem.InnerText = loc;
+                urlElem.AppendChild(locElem);
+                urlset.AppendChild(urlElem);
+            }
+
+            // Save sitemap to file
+            string outputPath = Path.Combine(Directory.GetCurrentDirectory(), "sitemap.xml");
+            xmlDoc.Save(outputPath);
+            Console.WriteLine($"Sitemap generated at: {outputPath}");
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

@@ -1,7 +1,6 @@
 // List all downloadable file links by filtering anchor hrefs with common file extensions.
 
 using System;
-using System.Collections.Generic;
 
 class Program
 {
@@ -9,21 +8,25 @@ class Program
     {
         try
         {
-            string html = @"<html><body>" +
-                          "<a href='https://example.com/file.pdf'>PDF</a>" +
-                          "<a href='https://example.com/image.png'>Image</a>" +
-                          "<a href='https://example.com/page.html'>Page</a>" +
-                          "<a href='files/document.docx'>Doc</a>" +
-                          "</body></html>";
-
-            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(html, "about:blank"))
+            string samplePath = System.IO.Path.Combine(System.Environment.CurrentDirectory, "sample.html");
+            if (!System.IO.File.Exists(samplePath))
             {
-                List<string> downloadableLinks = new List<string>();
+                string htmlContent = "<html><body>" +
+                    "<a href=\"file1.pdf\">PDF</a>" +
+                    "<a href=\"file2.docx\">DOCX</a>" +
+                    "<a href=\"image.png\">Image</a>" +
+                    "<a href=\"https://example.com\">External</a>" +
+                    "</body></html>";
+                System.IO.File.WriteAllText(samplePath, htmlContent);
+            }
+
+            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(samplePath))
+            {
+                System.Collections.Generic.List<string> downloadableLinks = new System.Collections.Generic.List<string>();
                 string[] extensions = new string[]
                 {
-                    ".pdf", ".doc", ".docx", ".xls", ".xlsx", ".zip", ".rar",
-                    ".png", ".jpg", ".jpeg", ".gif", ".txt", ".csv",
-                    ".mp3", ".mp4", ".avi", ".mov"
+                    ".pdf", ".docx", ".xlsx", ".zip", ".png", ".jpg", ".jpeg",
+                    ".gif", ".txt", ".csv", ".mp3", ".mp4"
                 };
 
                 foreach (Aspose.Html.Dom.Element linkElement in document.Links)
@@ -33,28 +36,31 @@ class Program
                         continue;
 
                     Aspose.Html.Url resolvedUrl = new Aspose.Html.Url(href, document.BaseURI);
-                    string lowerHref = resolvedUrl.ToString().ToLowerInvariant();
+                    string urlString = resolvedUrl.Href;
+                    string ext = System.IO.Path.GetExtension(urlString);
+                    if (string.IsNullOrEmpty(ext))
+                        continue;
 
-                    foreach (string ext in extensions)
+                    foreach (string e in extensions)
                     {
-                        if (lowerHref.EndsWith(ext))
+                        if (ext.Equals(e, System.StringComparison.OrdinalIgnoreCase))
                         {
-                            downloadableLinks.Add(resolvedUrl.ToString());
+                            downloadableLinks.Add(urlString);
                             break;
                         }
                     }
                 }
 
-                Console.WriteLine("Downloadable file links:");
+                System.Console.WriteLine("Downloadable file links found:");
                 foreach (string link in downloadableLinks)
                 {
-                    Console.WriteLine(link);
+                    System.Console.WriteLine(link);
                 }
             }
         }
-        catch (Exception ex)
+        catch (System.Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
+            System.Console.WriteLine("Error: " + ex.Message);
         }
     }
 }

@@ -1,44 +1,27 @@
 // Replace all occurrences of a deprecated attribute (e.g., align) with equivalent CSS styling.
 
 using System;
-using System.IO;
-using Aspose.Html;
-using Aspose.Html.Collections;
-using Aspose.Html.Dom;
 
 class Program
 {
-    static void Main()
+    static void Main(string[] args)
     {
         try
         {
-            // Sample HTML with deprecated align attributes
-            string htmlContent = "<html><body>" +
-                                 "<p align=\"center\">Centered paragraph.</p>" +
-                                 "<div align=\"right\">Right-aligned div.</div>" +
-                                 "<table align=\"left\"><tr><td>Left-aligned table.</td></tr></table>" +
-                                 "</body></html>";
+            string htmlContent = "<!DOCTYPE html><html><head><title>Sample</title></head><body><p align=\"center\">Centered paragraph.</p><div align=\"right\">Right aligned div.</div></body></html>";
+            var document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
 
-            // Load HTML from string (inline content)
-            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
-
-            // Select all elements that have an 'align' attribute
             Aspose.Html.Collections.NodeList elements = document.QuerySelectorAll("[align]");
-
-            // Replace 'align' attribute with equivalent CSS styling
             foreach (Aspose.Html.HTMLElement element in elements)
             {
                 string alignValue = element.GetAttribute("align");
                 element.RemoveAttribute("align");
-                // Apply CSS text-align based on the original attribute value
-                element.Style.TextAlign = alignValue;
+                element.Style.SetProperty("text-align", alignValue);
             }
 
-            // Save the modified document
-            string outputPath = Path.Combine(Directory.GetCurrentDirectory(), "output.html");
+            string outputPath = "output.html";
             document.Save(outputPath);
-
-            Console.WriteLine($"HTML processed and saved to: {outputPath}");
+            Console.WriteLine($"Modified HTML saved to {outputPath}");
         }
         catch (Exception ex)
         {

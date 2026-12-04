@@ -1,11 +1,9 @@
 // Identify inline style definitions and move them to an external stylesheet for cleaner markup.
 
 using System;
-using System.Text;
-using System.Linq;
 using Aspose.Html;
 using Aspose.Html.Dom;
-using Aspose.Html;
+using Aspose.Html.Collections;
 
 class Program
 {
@@ -14,60 +12,48 @@ class Program
         try
         {
             // Sample HTML with inline styles
-            string htmlContent = "<html><head></head><body>" +
-                                 "<p style=\"color:red; font-size:14px;\">Hello</p>" +
-                                 "<div style=\"margin:10px; background-color:lightblue;\">World</div>" +
-                                 "</body></html>";
-
-            // Load HTML document from string (use two-argument constructor)
+            string htmlContent = "<!DOCTYPE html><html><head><title>Sample</title></head><body><p style=\"color:red; font-weight:bold;\">Hello World</p><div style=\"margin:10px; background:#eee;\">Box</div></body></html>";
+            // Load HTML from string
             Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
 
-            // Build CSS rules extracted from inline styles
-            StringBuilder cssBuilder = new StringBuilder();
-            int styleIndex = 0;
+            // Create a <style> element and append it to <head>
+            Aspose.Html.Dom.Element styleElement = document.CreateElement("style");
+            Aspose.Html.HTMLElement head = (Aspose.Html.HTMLElement)document.GetElementsByTagName("head")[0];
+            head.AppendChild(styleElement);
 
-            // Find all elements with a 'style' attribute
-            Aspose.Html.Collections.NodeList nodesWithStyle = document.QuerySelectorAll("[style]");
-            foreach (Node node in nodesWithStyle)
+            // Find all elements with a "style" attribute
+            Aspose.Html.Collections.NodeList styledElements = document.QuerySelectorAll("[style]");
+            int classCounter = 1;
+            for (int i = 0; i < styledElements.Length; i++)
             {
-                Aspose.Html.HTMLElement element = (Aspose.Html.HTMLElement)node;
+                Aspose.Html.Dom.Element element = (Aspose.Html.Dom.Element)styledElements[i];
                 string inlineStyle = element.GetAttribute("style");
-                if (string.IsNullOrWhiteSpace(inlineStyle))
+                if (string.IsNullOrEmpty(inlineStyle))
                     continue;
 
-                // Create a unique class name
-                string className = $"extracted-style-{styleIndex}";
-                styleIndex++;
+                // Generate a unique class name
+                string className = "cls" + classCounter++;
+                // Append CSS rule to the <style> element
+                string rule = $".{className} {{ {inlineStyle} }}\n";
+                styleElement.TextContent += rule;
 
-                // Append the class to existing class attribute if any
+                // Preserve existing class attribute if any
                 string existingClass = element.GetAttribute("class");
-                string newClass = string.IsNullOrEmpty(existingClass) ? className : existingClass + " " + className;
-                element.SetAttribute("class", newClass);
+                string newClassValue = string.IsNullOrEmpty(existingClass) ? className : existingClass + " " + className;
+                element.SetAttribute("class", newClassValue);
 
                 // Remove the inline style attribute
                 element.RemoveAttribute("style");
-
-                // Add CSS rule for the new class
-                cssBuilder.AppendLine($".{className} {{{inlineStyle}}}");
             }
-
-            // Create a <style> element with the extracted CSS
-            Aspose.Html.Dom.Element styleElement = document.CreateElement("style");
-            styleElement.TextContent = cssBuilder.ToString();
-
-            // Append the <style> element to <head>
-            Aspose.Html.HTMLElement head = (Aspose.Html.HTMLElement)document.GetElementsByTagName("head").First();
-            head.AppendChild(styleElement);
 
             // Save the modified document
             string outputPath = "output.html";
             document.Save(outputPath);
-
-            Console.WriteLine($"HTML saved to '{outputPath}'. Inline styles have been moved to an external stylesheet.");
+            Console.WriteLine($"Document saved to '{outputPath}'.");
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error: {ex.Message}");
+            Console.WriteLine("Error: " + ex.Message);
         }
     }
 }

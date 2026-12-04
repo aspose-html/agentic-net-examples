@@ -6,13 +6,13 @@ using Aspose.Html;
 using Aspose.Html.Net;
 using Aspose.Html.Services;
 
-class ParsingWarningHandler : Aspose.Html.Net.MessageHandler
+class LogMessageHandler : MessageHandler
 {
-    public override void Invoke(Aspose.Html.Net.INetworkOperationContext context)
+    public override void Invoke(INetworkOperationContext context)
     {
         if (context.Response.StatusCode != HttpStatusCode.OK)
         {
-            Console.WriteLine($"Warning: Request to {context.Request.RequestUri} returned status {context.Response.StatusCode}");
+            Console.WriteLine($"Network warning: {context.Request.RequestUri} returned status {context.Response.StatusCode}");
         }
         Next(context);
     }
@@ -24,20 +24,25 @@ class Program
     {
         try
         {
+            // Create configuration and attach a message handler to capture network warnings
+            var configuration = new Configuration();
+            var networkService = configuration.GetService<INetworkService>();
+            var handlers = networkService.MessageHandlers;
+            handlers.Insert(0, new LogMessageHandler());
+
             // Sample HTML with an unknown tag and attribute
-            string htmlContent = "<html><head><title>Test</title></head><body><unknownTag unknownAttr='value'>Hello</unknownTag></body></html>";
+            string htmlContent = "<html><head><title>Sample</title></head><body><unknownTag unknownAttr='value'>Hello</unknownTag></body></html>";
 
-            // Create configuration and attach the custom warning handler
-            Aspose.Html.Configuration configuration = new Aspose.Html.Configuration();
-            Aspose.Html.Services.INetworkService networkService = configuration.GetService<Aspose.Html.Services.INetworkService>();
-            Aspose.Html.Net.MessageHandlerCollection handlers = networkService.MessageHandlers;
-            handlers.Insert(0, new ParsingWarningHandler());
+            // Load HTML content using the configuration
+            var document = new HTMLDocument(htmlContent, "about:blank", configuration);
 
-            // Load the HTML document using the two‑argument constructor (inline content)
-            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank", configuration);
-
-            // Simple output to confirm document loaded
-            Console.WriteLine($"Document title: {document.Title}");
+            // Simple processing: list all element tag names
+            var elements = document.GetElementsByTagName("*");
+            for (int i = 0; i < elements.Length; i++)
+            {
+                var element = (Aspose.Html.Dom.Element)elements[i];
+                Console.WriteLine($"Tag: {element.TagName}");
+            }
         }
         catch (Exception ex)
         {

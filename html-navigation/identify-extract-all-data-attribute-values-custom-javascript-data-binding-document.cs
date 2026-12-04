@@ -1,6 +1,10 @@
 // Identify and extract all data‑attribute values for custom JavaScript data binding in the document.
 
 using System;
+using System.IO;
+using Aspose.Html;
+using Aspose.Html.Dom;
+using Aspose.Html.Collections;
 
 class Program
 {
@@ -8,41 +12,50 @@ class Program
     {
         try
         {
-            // Sample HTML content with data- attributes
-            string htmlContent = "<html><body>" +
-                                 "<div data-id='123' data-name='test'></div>" +
-                                 "<span data-value='abc'></span>" +
-                                 "<p>No data attribute here</p>" +
-                                 "</body></html>";
+            // Prepare sample input file
+            string inputPath = "sample.html";
+            if (!File.Exists(inputPath))
+            {
+                string sampleHtml = @"<!DOCTYPE html>
+<html>
+<head><title>Sample</title></head>
+<body>
+    <div id='item1' data-id='123' data-name='ItemOne'>Content 1</div>
+    <span data-info='extra' class='label'>Label</span>
+    <p>No data attribute here</p>
+</body>
+</html>";
+                File.WriteAllText(inputPath, sampleHtml);
+            }
 
-            // Load document from inline HTML (use two‑argument constructor)
-            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
+            // Load the HTML document
+            HTMLDocument document = new HTMLDocument(inputPath);
 
             // Get all elements in the document
-            Aspose.Html.Collections.HTMLCollection allElements = document.GetElementsByTagName("*");
+            HTMLCollection allElements = document.GetElementsByTagName("*");
 
-            // Iterate over each element
+            // Iterate over each element and extract data-attribute values
             for (int i = 0; i < allElements.Length; i++)
             {
-                Aspose.Html.Dom.Element element = (Aspose.Html.Dom.Element)allElements[i];
-                // Get the attribute collection of the element
+                Element element = (Element)allElements[i];
+                // Access the element's attributes collection
                 var attributes = element.Attributes;
-
-                // Iterate over attributes
                 for (int j = 0; j < attributes.Length; j++)
                 {
-                    Aspose.Html.Dom.Attr attribute = (Aspose.Html.Dom.Attr)attributes[j];
-                    string name = attribute.Name;
-                    if (name != null && name.StartsWith("data-"))
+                    // Each attribute is an Attr node
+                    Attr attr = (Attr)attributes[j];
+                    string attrName = attr.Name;
+                    if (attrName.StartsWith("data-"))
                     {
-                        System.Console.WriteLine(attribute.Value);
+                        string attrValue = element.GetAttribute(attrName);
+                        Console.WriteLine($"{attrName} = {attrValue}");
                     }
                 }
             }
         }
-        catch (System.Exception ex)
+        catch (Exception ex)
         {
-            System.Console.WriteLine(ex.Message);
+            Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

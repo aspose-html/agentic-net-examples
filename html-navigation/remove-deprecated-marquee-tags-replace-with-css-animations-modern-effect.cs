@@ -1,6 +1,7 @@
 // Remove all deprecated <marquee> tags and replace them with CSS animations for modern effect.
 
 using System;
+using Aspose.Html;
 
 class Program
 {
@@ -8,57 +9,63 @@ class Program
     {
         try
         {
-            string htmlContent = "<html><head><title>Test</title></head><body><marquee>Scrolling Text</marquee></body></html>";
-            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
+            // Sample HTML with <marquee> tags
+            string htmlContent = @"
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Marquee Demo</title>
+</head>
+<body>
+    <marquee>Scrolling Text 1</marquee>
+    <p>Some other content.</p>
+    <marquee>Scrolling Text 2</marquee>
+</body>
+</html>";
 
-            Aspose.Html.Dom.Element style = document.CreateElement("style");
-            style.TextContent = @"
+            // Load HTML from string
+            var document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
+
+            // Find all <marquee> elements
+            var marqueeNodes = document.QuerySelectorAll("marquee");
+            foreach (Aspose.Html.Dom.Node node in marqueeNodes)
+            {
+                var oldMarquee = (Aspose.Html.HTMLElement)node;
+
+                // Create a replacement <div> with a CSS class
+                var replacement = (Aspose.Html.HTMLElement)document.CreateElement("div");
+                replacement.ClassName = "marquee-replacement";
+                replacement.InnerHTML = oldMarquee.InnerHTML;
+
+                // Replace the <marquee> with the new <div>
+                oldMarquee.ParentNode.ReplaceChild(replacement, oldMarquee);
+            }
+
+            // Add CSS animation for the replacement class
+            var styleElement = document.CreateElement("style");
+            styleElement.TextContent = @"
 .marquee-replacement {
-    overflow: hidden;
-    white-space: nowrap;
     display: inline-block;
+    white-space: nowrap;
+    overflow: hidden;
     animation: marquee 5s linear infinite;
 }
 @keyframes marquee {
-    from { transform: translateX(100%); }
-    to { transform: translateX(-100%); }
+    0% { transform: translateX(100%); }
+    100% { transform: translateX(-100%); }
 }";
-            Aspose.Html.Dom.Element head = (Aspose.Html.Dom.Element)document.QuerySelector("head");
-            if (head != null)
-            {
-                head.AppendChild(style);
-            }
-            else
-            {
-                Aspose.Html.Dom.Element newHead = document.CreateElement("head");
-                newHead.AppendChild(style);
-                Aspose.Html.Dom.Element html = (Aspose.Html.Dom.Element)document.QuerySelector("html");
-                if (html != null)
-                {
-                    html.InsertBefore(newHead, html.FirstChild);
-                }
-            }
+            var head = (Aspose.Html.HTMLElement)document.QuerySelector("head");
+            head.AppendChild(styleElement);
 
-            Aspose.Html.Collections.NodeList marquees = document.QuerySelectorAll("marquee");
-            for (int i = 0; i < marquees.Length; i++)
-            {
-                Aspose.Html.Dom.Element marquee = (Aspose.Html.Dom.Element)marquees[i];
-                string text = ((Aspose.Html.HTMLElement)marquee).TextContent;
-
-                Aspose.Html.Dom.Element span = document.CreateElement("span");
-                span.SetAttribute("class", "marquee-replacement");
-                ((Aspose.Html.HTMLElement)span).TextContent = text;
-
-                marquee.ParentNode.ReplaceChild(span, marquee);
-            }
-
+            // Save the modified HTML
             string outputPath = "output.html";
             document.Save(outputPath);
-            Console.WriteLine($"HTML saved to {outputPath}");
+
+            Console.WriteLine($"HTML processed and saved to '{outputPath}'.");
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error: {ex.Message}");
+            Console.WriteLine("An error occurred: " + ex.Message);
         }
     }
 }

@@ -8,13 +8,13 @@ class Program
     {
         try
         {
-            // Input HTML content
-            string htmlContent = "<!DOCTYPE html><html><head></head><body></body></html>";
-            // Create HTML document from inline content
-            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
+            // Sample HTML content
+            string htmlContent = "<!DOCTYPE html><html><head></head><body><p>Hello, World!</p></body></html>";
+            // Load HTML document from string
+            var document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
 
-            // Get or create <head> element
-            Aspose.Html.HTMLElement head = document.QuerySelector("head") as Aspose.Html.HTMLElement;
+            // Get the <head> element, create if missing
+            var head = document.QuerySelector("head") as Aspose.Html.HTMLElement;
             if (head == null)
             {
                 head = (Aspose.Html.HTMLElement)document.CreateElement("head");
@@ -22,7 +22,7 @@ class Program
             }
 
             // Create <link rel=\"stylesheet\" href=\"styles.css\">
-            Aspose.Html.Dom.Element link = document.CreateElement("link");
+            var link = (Aspose.Html.HTMLElement)document.CreateElement("link");
             link.SetAttribute("rel", "stylesheet");
             link.SetAttribute("href", "styles.css");
 
@@ -33,11 +33,11 @@ class Program
             string outputPath = "output.html";
             document.Save(outputPath);
 
-            System.Console.WriteLine($"Document saved to '{outputPath}'.");
+            Console.WriteLine($"Document saved to '{outputPath}'.");
         }
-        catch (System.Exception ex)
+        catch (Exception ex)
         {
-            System.Console.WriteLine($"Error: {ex.Message}");
+            Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

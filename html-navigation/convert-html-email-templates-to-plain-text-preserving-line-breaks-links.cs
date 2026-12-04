@@ -4,11 +4,11 @@ using System;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
-            string htmlContent = "<html><body><p>Hello,</p><p>Please visit <a href=\"https://example.com\">our site</a> for more info.</p><p>Thanks!</p></body></html>";
+            string htmlContent = "<!DOCTYPE html><html><head><meta charset=\"UTF-8\"><title>Email</title></head><body><h1>Welcome</h1><p>Hello, this is an <a href=\"https://example.com\">example link</a> in the email.</p><p>Best regards,<br/>Team</p></body></html>";
             string baseUri = "about:blank";
             string outputPath = "email.txt";
 
@@ -16,11 +16,11 @@ class Program
 
             Aspose.Html.Converters.Converter.ConvertHTML(htmlContent, baseUri, options, outputPath);
 
-            System.Console.WriteLine("Conversion completed successfully. Output saved to: " + outputPath);
+            System.Console.WriteLine("Conversion completed. Output saved to " + outputPath);
         }
         catch (Exception ex)
         {
-            System.Console.WriteLine("An error occurred: " + ex.Message);
+            System.Console.WriteLine("Error: " + ex.Message);
         }
     }
 }
