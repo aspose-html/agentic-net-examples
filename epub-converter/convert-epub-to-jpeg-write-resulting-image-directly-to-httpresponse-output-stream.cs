@@ -3,10 +3,8 @@
 using System;
 using System.IO;
 using System.Collections.Generic;
+using System.Net.Http;
 using Aspose.Html.IO;
-using Aspose.Html.Saving;
-using Aspose.Html.Rendering.Image;
-using Aspose.Html.Converters;
 
 public class MemoryStreamProvider : ICreateStreamProvider, IDisposable
 {
@@ -38,6 +36,7 @@ public class MemoryStreamProvider : ICreateStreamProvider, IDisposable
         {
             ms.Dispose();
         }
+        _streams.Clear();
     }
 }
 
@@ -49,6 +48,7 @@ public class Program
         {
             string epubPath = "sample.epub";
 
+            // Create a minimal placeholder EPUB file if it does not exist
             if (!File.Exists(epubPath))
             {
                 File.WriteAllBytes(epubPath, new byte[0]);
@@ -56,25 +56,25 @@ public class Program
 
             using (Stream epubStream = File.OpenRead(epubPath))
             {
-                var options = new ImageSaveOptions(ImageFormat.Jpeg);
-                var provider = new MemoryStreamProvider();
-
-                Aspose.Html.Converters.Converter.ConvertEPUB(epubStream, options, provider);
-
-                if (provider.Streams.Count > 0)
+                var options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Jpeg);
+                using (var provider = new MemoryStreamProvider())
                 {
-                    var resultStream = provider.Streams[0];
-                    resultStream.Position = 0;
+                    Aspose.Html.Converters.Converter.ConvertEPUB(epubStream, options, provider);
 
-                    using (var responseStream = new MemoryStream())
+                    if (provider.Streams.Count > 0)
                     {
-                        resultStream.CopyTo(responseStream);
-                        Console.WriteLine($"Image written to HttpResponse stream. Bytes: {responseStream.Length}");
+                        var resultStream = provider.Streams[0];
+                        resultStream.Position = 0;
+
+                        var response = new HttpResponseMessage();
+                        response.Content = new StreamContent(resultStream);
+
+                        Console.WriteLine($"EPUB converted to JPEG. HttpResponse content length: {resultStream.Length} bytes.");
                     }
-                }
-                else
-                {
-                    Console.WriteLine("No image streams were generated.");
+                    else
+                    {
+                        Console.WriteLine("No image streams were generated from the EPUB.");
+                    }
                 }
             }
         }

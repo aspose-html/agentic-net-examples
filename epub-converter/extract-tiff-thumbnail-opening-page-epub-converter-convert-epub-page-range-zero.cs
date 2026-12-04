@@ -2,9 +2,9 @@
 
 using System;
 using System.IO;
-using System.Drawing;
 using Aspose.Html.Saving;
 using Aspose.Html.Rendering.Image;
+using Aspose.Html.Drawing;
 using Aspose.Html.Converters;
 
 class Program
@@ -13,29 +13,26 @@ class Program
     {
         try
         {
-            // Input EPUB file path
+            // Input EPUB file (ensure this file exists in the working directory)
             string inputPath = "sample.epub";
             // Output TIFF thumbnail path
             string outputPath = "thumbnail.tiff";
 
-            // Open EPUB file stream
-            using (FileStream stream = File.OpenRead(inputPath))
+            using (Stream stream = File.OpenRead(inputPath))
             {
-                // Configure image save options for TIFF
-                ImageSaveOptions options = new ImageSaveOptions(ImageFormat.Tiff)
-                {
-                    Compression = Compression.None,
-                    UseAntialiasing = true,
-                    HorizontalResolution = 300,
-                    VerticalResolution = 300,
-                    BackgroundColor = Color.White
-                };
+                // Configure image save options for TIFF format
+                ImageSaveOptions options = new ImageSaveOptions(ImageFormat.Tiff);
+                // Set page size for the thumbnail (e.g., 200x200 pixels)
+                options.PageSetup.AnyPage = new Page(
+                    new Size(Length.FromPixels(200), Length.FromPixels(200)),
+                    new Margin(0)
+                );
 
-                // Convert the opening page of the EPUB to a TIFF thumbnail
+                // Convert the first page (page range zero) of the EPUB to a TIFF thumbnail
                 Aspose.Html.Converters.Converter.ConvertEPUB(stream, options, outputPath);
             }
 
-            Console.WriteLine("Thumbnail saved to: " + Path.GetFullPath(outputPath));
+            Console.WriteLine("Thumbnail saved to: " + outputPath);
         }
         catch (Exception ex)
         {

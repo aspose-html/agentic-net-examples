@@ -1,6 +1,10 @@
 // Configure ImageSaveOptions to limit GIF file size by reducing color depth during EPUB conversion.
 
 using System;
+using System.IO;
+using Aspose.Html.Saving;
+using Aspose.Html.Rendering.Image;
+using Aspose.Html.Converters;
 
 class Program
 {
@@ -11,22 +15,24 @@ class Program
             string inputPath = "sample.epub";
             string outputPath = "output.gif";
 
-            if (!System.IO.File.Exists(inputPath))
+            // Ensure the sample EPUB exists; create a minimal placeholder if needed
+            if (!File.Exists(inputPath))
             {
-                System.IO.File.WriteAllBytes(inputPath, new byte[0]);
+                File.WriteAllBytes(inputPath, new byte[0]);
             }
 
-            using (System.IO.FileStream stream = System.IO.File.OpenRead(inputPath))
+            using (FileStream epubStream = File.OpenRead(inputPath))
             {
-                Aspose.Html.Saving.ImageSaveOptions options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Gif);
+                var options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Gif);
+                // Reduce resolution to help limit file size
                 options.HorizontalResolution = 72;
                 options.VerticalResolution = 72;
-                options.UseAntialiasing = true;
+                // Note: Direct color depth reduction is not exposed in ImageSaveOptions.
 
-                Aspose.Html.Converters.Converter.ConvertEPUB(stream, options, outputPath);
+                Aspose.Html.Converters.Converter.ConvertEPUB(epubStream, options, outputPath);
             }
 
-            Console.WriteLine("EPUB conversion to GIF completed successfully.");
+            Console.WriteLine("Conversion completed. Output saved to: " + outputPath);
         }
         catch (Exception ex)
         {

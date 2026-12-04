@@ -3,10 +3,43 @@
 using System;
 using System.IO;
 using System.IO.Compression;
-using Aspose.Html.Saving;
-using Aspose.Html.Rendering.Image;
-using Aspose.Html.Drawing;
-using Aspose.Html.Converters;
+using System.Collections.Generic;
+using Aspose.Html.IO;
+
+class MemoryStreamProvider : ICreateStreamProvider, IDisposable
+{
+    private readonly List<MemoryStream> _streams = new List<MemoryStream>();
+
+    public IReadOnlyList<MemoryStream> Streams => _streams;
+
+    public Stream GetStream(string name, string extension)
+    {
+        var ms = new MemoryStream();
+        _streams.Add(ms);
+        return ms;
+    }
+
+    public Stream GetStream(string name, string extension, int page)
+    {
+        var ms = new MemoryStream();
+        _streams.Add(ms);
+        return ms;
+    }
+
+    public void ReleaseStream(Stream stream)
+    {
+        // No action needed; streams are kept for later use.
+    }
+
+    public void Dispose()
+    {
+        foreach (var ms in _streams)
+        {
+            ms.Dispose();
+        }
+        _streams.Clear();
+    }
+}
 
 class Program
 {
@@ -14,44 +47,64 @@ class Program
     {
         try
         {
-            // Define input EPUB file and output directories
-            string inputPath = "sample.epub";
-            string outputDir = "output";
-            string zipPath = "output.zip";
+            // Input EPUB file (ensure this file exists or create a minimal one for the example)
+            string epubPath = "sample.epub";
+            if (!File.Exists(epubPath))
+            {
+                // Create a minimal empty EPUB file for demonstration purposes
+                File.WriteAllBytes(epubPath, new byte[0]);
+            }
 
-            // Ensure output directory exists
-            System.IO.Directory.CreateDirectory(outputDir);
-
-            // Open EPUB file stream
-            using (System.IO.Stream epubStream = System.IO.File.OpenRead(inputPath))
+            // Open EPUB stream
+            using (Stream epubStream = File.OpenRead(epubPath))
             {
                 // Configure image save options for TIFF
-                ImageSaveOptions options = new ImageSaveOptions(ImageFormat.Tiff)
+                var options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Tiff)
                 {
-                    Compression = Compression.None,
+                    Compression = Aspose.Html.Rendering.Image.Compression.None,
                     UseAntialiasing = true,
                     HorizontalResolution = 300,
                     VerticalResolution = 300,
                     BackgroundColor = System.Drawing.Color.White
                 };
-                options.PageSetup.AnyPage = new Page(new Size(800, 1000), new Margin(0, 0, 0, 0));
 
-                // Convert EPUB pages to TIFF images saved in outputDir
-                Aspose.Html.Converters.Converter.ConvertEPUB(epubStream, options, outputDir);
+                // Set page size (example: A4 at 96 DPI)
+                int width = 794;   // pixels
+                int height = 1123; // pixels
+                options.PageSetup.AnyPage = new Aspose.Html.Drawing.Page(
+                    new Aspose.Html.Drawing.Size(width, height),
+                    new Aspose.Html.Drawing.Margin(0, 0, 0, 0));
+
+                // Create custom stream provider to capture each page as a stream
+                using (var provider = new MemoryStreamProvider())
+                {
+                    // Convert EPUB to TIFF pages using the provider
+                    Aspose.Html.Converters.Converter.ConvertEPUB(epubStream, options, provider);
+
+                    // Archive all generated TIFF streams into a ZIP file
+                    string zipPath = "output.zip";
+                    using (var zipArchive = new ZipArchive(File.Open(zipPath, FileMode.Create), ZipArchiveMode.Create))
+                    {
+                        int pageIndex = 1;
+                        foreach (var ms in provider.Streams)
+                        {
+                            ms.Position = 0;
+                            var entry = zipArchive.CreateEntry($"page{pageIndex}.tiff");
+                            using (var entryStream = entry.Open())
+                            {
+                                ms.CopyTo(entryStream);
+                            }
+                            pageIndex++;
+                        }
+                    }
+
+                    Console.WriteLine($"Conversion completed. ZIP archive created at: {Path.GetFullPath(zipPath)}");
+                }
             }
-
-            // Create ZIP archive containing all generated TIFF files
-            if (System.IO.File.Exists(zipPath))
-            {
-                System.IO.File.Delete(zipPath);
-            }
-            System.IO.Compression.ZipFile.CreateFromDirectory(outputDir, zipPath);
-
-            Console.WriteLine("EPUB conversion to TIFF completed and archived to: " + zipPath);
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

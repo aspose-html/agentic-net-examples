@@ -10,21 +10,40 @@ class Program
     {
         try
         {
+            // List of EPUB files to convert
             var epubFiles = new List<string>
             {
                 "sample1.epub",
                 "sample2.epub"
             };
 
-            var options = new Aspose.Html.Saving.DocSaveOptions();
-
+            // Ensure sample input files exist (create empty placeholders if missing)
             foreach (var epubPath in epubFiles)
             {
-                string outputDirectory = Path.GetDirectoryName(epubPath) ?? string.Empty;
-                string outputFileName = Path.GetFileNameWithoutExtension(epubPath) + ".docx";
-                string outputPath = Path.Combine(outputDirectory, outputFileName);
+                if (!File.Exists(epubPath))
+                {
+                    File.WriteAllBytes(epubPath, new byte[0]);
+                }
+            }
 
-                ConvertEpubToDocx(epubPath, options, outputPath);
+            // Output directory
+            string outputDir = "Output";
+            if (!Directory.Exists(outputDir))
+            {
+                Directory.CreateDirectory(outputDir);
+            }
+
+            // Reusable save options
+            var saveOptions = new Aspose.Html.Saving.DocSaveOptions();
+            saveOptions.DocumentFormat = Aspose.Html.Rendering.Doc.DocumentFormat.DOCX;
+
+            // Convert each EPUB to DOCX
+            foreach (var epubPath in epubFiles)
+            {
+                string fileNameWithoutExt = Path.GetFileNameWithoutExtension(epubPath);
+                string outputPath = Path.Combine(outputDir, fileNameWithoutExt + ".docx");
+
+                ConvertEpubToDocx(epubPath, outputPath, saveOptions);
                 Console.WriteLine($"Converted '{epubPath}' to '{outputPath}'.");
             }
         }
@@ -34,7 +53,7 @@ class Program
         }
     }
 
-    static void ConvertEpubToDocx(string sourcePath, Aspose.Html.Saving.DocSaveOptions options, string outputPath)
+    static void ConvertEpubToDocx(string sourcePath, string outputPath, Aspose.Html.Saving.DocSaveOptions options)
     {
         Aspose.Html.Converters.Converter.ConvertEPUB(sourcePath, options, outputPath);
     }

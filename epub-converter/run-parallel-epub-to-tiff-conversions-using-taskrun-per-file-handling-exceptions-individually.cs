@@ -2,10 +2,8 @@
 
 using System;
 using System.IO;
-using System.Collections.Generic;
 using System.Threading.Tasks;
-using Aspose.Html.Saving;
-using Aspose.Html.Rendering.Image;
+using System.Collections.Generic;
 
 class Program
 {
@@ -13,49 +11,46 @@ class Program
     {
         try
         {
-            // Sample input EPUB files and corresponding output TIFF paths
-            var files = new List<(string inputPath, string outputPath)>
+            // Sample EPUB files (replace with actual paths as needed)
+            string[] epubFiles = new string[]
             {
-                ("sample1.epub", "output1.tiff"),
-                ("sample2.epub", "output2.tiff"),
-                ("sample3.epub", "output3.tiff")
+                "sample1.epub",
+                "sample2.epub"
             };
 
-            // Ensure sample EPUB files exist (create empty placeholders if needed)
-            foreach (var (inputPath, _) in files)
+            // Ensure output directory exists
+            string outputDir = "output";
+            if (!Directory.Exists(outputDir))
+                Directory.CreateDirectory(outputDir);
+
+            // Create placeholder EPUB files if they do not exist
+            foreach (var path in epubFiles)
             {
-                if (!File.Exists(inputPath))
-                {
-                    // Create a minimal empty EPUB file placeholder
-                    using (var fs = File.Create(inputPath))
-                    {
-                        // No content needed for demonstration purposes
-                    }
-                }
+                if (!File.Exists(path))
+                    File.WriteAllBytes(path, new byte[0]); // empty placeholder
             }
 
-            var tasks = new List<Task>();
+            List<Task> tasks = new List<Task>();
 
-            foreach (var (inputPath, outputPath) in files)
+            foreach (string epubPath in epubFiles)
             {
-                var task = Task.Run(() =>
+                tasks.Add(Task.Run(() =>
                 {
                     try
                     {
-                        using (Stream stream = File.OpenRead(inputPath))
+                        using (FileStream stream = File.OpenRead(epubPath))
                         {
-                            var options = new ImageSaveOptions(ImageFormat.Tiff);
+                            var options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Tiff);
+                            string outputPath = Path.Combine(outputDir, Path.GetFileNameWithoutExtension(epubPath) + ".tiff");
                             Aspose.Html.Converters.Converter.ConvertEPUB(stream, options, outputPath);
-                            Console.WriteLine($"Successfully converted '{inputPath}' to '{outputPath}'.");
+                            Console.WriteLine($"Converted '{epubPath}' to '{outputPath}'.");
                         }
                     }
                     catch (Exception ex)
                     {
-                        Console.WriteLine($"Error converting '{inputPath}': {ex.Message}");
+                        Console.WriteLine($"Error converting '{epubPath}': {ex.Message}");
                     }
-                });
-
-                tasks.Add(task);
+                }));
             }
 
             Task.WaitAll(tasks.ToArray());

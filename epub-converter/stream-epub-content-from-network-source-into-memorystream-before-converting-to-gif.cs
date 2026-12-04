@@ -3,43 +3,47 @@
 using System;
 using System.IO;
 using System.Net.Http;
+using System.Collections.Generic;
 using Aspose.Html.IO;
 using Aspose.Html.Saving;
 using Aspose.Html.Rendering.Image;
 using Aspose.Html.Converters;
 
-class MemoryStreamProvider : ICreateStreamProvider, IDisposable
+class MemoryStreamProvider : Aspose.Html.IO.ICreateStreamProvider, System.IDisposable
 {
-    public System.Collections.Generic.List<MemoryStream> Streams { get; } = new System.Collections.Generic.List<MemoryStream>();
+    private System.Collections.Generic.List<System.IO.MemoryStream> _streams = new System.Collections.Generic.List<System.IO.MemoryStream>();
 
-    public Stream GetStream(string name, string extension)
+    public System.IO.Stream GetStream(string name, string extension)
     {
         return GetStream(name, extension, 0);
     }
 
-    public Stream GetStream(string name, string extension, int page)
+    public System.IO.Stream GetStream(string name, string extension, int page)
     {
-        var ms = new MemoryStream();
-        Streams.Add(ms);
+        var ms = new System.IO.MemoryStream();
+        _streams.Add(ms);
         return ms;
     }
 
-    public void ReleaseStream(Stream stream)
+    public void ReleaseStream(System.IO.Stream stream)
     {
-        // No additional actions required for in-memory streams
+        if (stream != null)
+        {
+            stream.Flush();
+        }
     }
 
     public void Dispose()
     {
-        foreach (var ms in Streams)
+        foreach (var s in _streams)
         {
-            ms.Dispose();
+            s.Dispose();
         }
     }
 
-    public MemoryStream GetFirstStream()
+    public System.IO.Stream GetFirstStream()
     {
-        return Streams.Count > 0 ? Streams[0] : null;
+        return _streams.Count > 0 ? (System.IO.Stream)_streams[0] : null;
     }
 }
 
@@ -49,53 +53,48 @@ class Program
     {
         try
         {
-            // URL of the EPUB file to download
             string epubUrl = "https://example.com/sample.epub";
-            // Path where the resulting GIF will be saved
             string outputPath = "output.gif";
 
-            // Download EPUB content into a MemoryStream
-            using (HttpClient httpClient = new HttpClient())
-            using (HttpResponseMessage response = httpClient.GetAsync(epubUrl).Result)
+            using (var httpClient = new System.Net.Http.HttpClient())
             {
-                response.EnsureSuccessStatusCode();
-                using (Stream networkStream = response.Content.ReadAsStreamAsync().Result)
-                using (MemoryStream epubMemory = new MemoryStream())
+                using (var response = httpClient.GetAsync(epubUrl).Result)
                 {
-                    networkStream.CopyTo(epubMemory);
-                    epubMemory.Position = 0;
-
-                    // Set image conversion options to GIF
-                    ImageSaveOptions options = new ImageSaveOptions(ImageFormat.Gif);
-
-                    // Create custom stream provider to capture output in memory
-                    using (MemoryStreamProvider provider = new MemoryStreamProvider())
+                    response.EnsureSuccessStatusCode();
+                    using (var networkStream = response.Content.ReadAsStreamAsync().Result)
                     {
-                        // Convert EPUB to GIF using the provider
+                        var epubMemory = new System.IO.MemoryStream();
+                        networkStream.CopyTo(epubMemory);
+                        epubMemory.Position = 0;
+
+                        var options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Gif);
+                        var provider = new MemoryStreamProvider();
+
                         Aspose.Html.Converters.Converter.ConvertEPUB(epubMemory, options, provider);
 
-                        // Retrieve the generated GIF stream
-                        MemoryStream gifStream = provider.GetFirstStream();
+                        var gifStream = provider.GetFirstStream();
                         if (gifStream != null)
                         {
                             gifStream.Position = 0;
-                            using (FileStream file = File.Create(outputPath))
+                            using (var file = System.IO.File.Create(outputPath))
                             {
                                 gifStream.CopyTo(file);
                             }
-                            Console.WriteLine($"GIF image saved to: {outputPath}");
+                            System.Console.WriteLine("GIF saved to " + outputPath);
                         }
                         else
                         {
-                            Console.WriteLine("No GIF stream was generated.");
+                            System.Console.WriteLine("No GIF stream was generated.");
                         }
+
+                        provider.Dispose();
                     }
                 }
             }
         }
-        catch (Exception ex)
+        catch (System.Exception ex)
         {
-            Console.WriteLine($"Error: {ex.Message}");
+            System.Console.WriteLine("Error: " + ex.Message);
         }
     }
 }

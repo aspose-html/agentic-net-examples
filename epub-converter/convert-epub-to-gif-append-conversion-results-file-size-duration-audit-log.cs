@@ -1,57 +1,73 @@
 // Convert EPUB to GIF and append conversion results, including file size and duration, to an audit log.
 
+using System;
+using System.IO;
+using System.Diagnostics;
+using Aspose.Html.Saving;
+using Aspose.Html.Rendering.Image;
+using Aspose.Html.Converters;
+
 class Program
 {
     static void Main()
     {
         try
         {
-            // Define paths
-            string inputPath = "sample.epub";
-            string outputPath = "output.gif";
-            string logPath = "audit.log";
+            // Input EPUB file path
+            string inputPath = "input.epub";
 
-            // Ensure input file exists (create empty placeholder if missing)
-            if (!System.IO.File.Exists(inputPath))
+            // Ensure input file exists (for demonstration, create an empty file if missing)
+            if (!File.Exists(inputPath))
             {
-                System.IO.File.WriteAllBytes(inputPath, new byte[0]);
+                using (FileStream fs = File.Create(inputPath))
+                {
+                    // Empty placeholder EPUB file
+                }
             }
 
-            // Prepare conversion options
-            Aspose.Html.Saving.ImageSaveOptions options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Gif);
-            options.UseAntialiasing = true;
-            options.HorizontalResolution = 96;
-            options.VerticalResolution = 96;
-
-            // Measure conversion time
-            System.Diagnostics.Stopwatch stopwatch = System.Diagnostics.Stopwatch.StartNew();
-
-            // Perform conversion
-            using (System.IO.FileStream epubStream = System.IO.File.OpenRead(inputPath))
+            // Output directory and GIF file path
+            string outputDir = "output";
+            if (!Directory.Exists(outputDir))
             {
+                Directory.CreateDirectory(outputDir);
+            }
+            string outputPath = Path.Combine(outputDir, "output.gif");
+
+            // Audit log file path
+            string auditLogPath = "audit.log";
+
+            // Start timing
+            Stopwatch stopwatch = new Stopwatch();
+            stopwatch.Start();
+
+            // Open EPUB stream
+            using (FileStream epubStream = File.OpenRead(inputPath))
+            {
+                // Configure image save options for GIF
+                ImageSaveOptions options = new ImageSaveOptions(ImageFormat.Gif);
+                options.UseAntialiasing = true;
+                options.HorizontalResolution = 300;
+                options.VerticalResolution = 300;
+
+                // Perform conversion
                 Aspose.Html.Converters.Converter.ConvertEPUB(epubStream, options, outputPath);
             }
 
+            // Stop timing
             stopwatch.Stop();
 
             // Get output file size
-            long fileSize = new System.IO.FileInfo(outputPath).Length;
+            long fileSize = new FileInfo(outputPath).Length;
 
-            // Append audit log entry
-            string logEntry = System.String.Format("{0}: Converted '{1}' to '{2}'. Size={3} bytes, Duration={4} ms",
-                System.DateTime.Now,
-                inputPath,
-                outputPath,
-                fileSize,
-                stopwatch.ElapsedMilliseconds);
+            // Append conversion result to audit log
+            string logEntry = $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} - Converted '{inputPath}' to '{outputPath}'. Size: {fileSize} bytes. Duration: {stopwatch.Elapsed.TotalSeconds:F2} seconds.";
+            File.AppendAllText(auditLogPath, logEntry + Environment.NewLine);
 
-            System.IO.File.AppendAllText(logPath, logEntry + System.Environment.NewLine);
-
-            System.Console.WriteLine("Conversion completed successfully.");
+            Console.WriteLine("Conversion completed successfully.");
         }
-        catch (System.Exception ex)
+        catch (Exception ex)
         {
-            System.Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine("Error: " + ex.Message);
         }
     }
 }

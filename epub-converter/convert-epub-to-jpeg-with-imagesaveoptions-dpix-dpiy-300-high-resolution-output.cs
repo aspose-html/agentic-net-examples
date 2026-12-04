@@ -2,10 +2,6 @@
 
 using System;
 using System.IO;
-using System.Drawing;
-using Aspose.Html.Saving;
-using Aspose.Html.Rendering.Image;
-using Aspose.Html.Converters;
 
 class Program
 {
@@ -14,37 +10,33 @@ class Program
         try
         {
             // Define input EPUB file and output JPEG file paths
-            string inputPath = "sample.epub";
-            string outputPath = "output.jpg";
+            string inputPath = Path.Combine("Data", "sample.epub");
+            string outputPath = Path.Combine("Output", "sample_page.jpg");
 
-            // Ensure the input file exists (create an empty placeholder if necessary)
-            if (!File.Exists(inputPath))
-            {
-                using (FileStream placeholder = File.Create(inputPath))
-                {
-                    // No content needed for placeholder
-                }
-            }
+            // Ensure output directory exists
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            // Open the EPUB file stream
+            // Open the EPUB file as a stream
             using (FileStream stream = File.OpenRead(inputPath))
             {
                 // Configure image save options for high‑resolution JPEG
-                ImageSaveOptions options = new ImageSaveOptions(ImageFormat.Jpeg);
+                var options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Jpeg);
                 options.HorizontalResolution = 300;
                 options.VerticalResolution = 300;
                 options.UseAntialiasing = true;
-                options.BackgroundColor = Color.White;
+                options.BackgroundColor = System.Drawing.Color.White;
 
                 // Convert EPUB to JPEG
                 Aspose.Html.Converters.Converter.ConvertEPUB(stream, options, outputPath);
             }
 
-            Console.WriteLine("Conversion completed successfully. Output saved to: " + outputPath);
+            Console.WriteLine("EPUB successfully converted to high‑resolution JPEG at:");
+            Console.WriteLine(outputPath);
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Error during conversion: " + ex.Message);
+            Console.WriteLine("An error occurred during conversion:");
+            Console.WriteLine(ex.Message);
         }
     }
 }

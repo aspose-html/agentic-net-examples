@@ -3,9 +3,6 @@
 using System;
 using System.IO;
 using System.Threading.Tasks;
-using Aspose.Html.Saving;
-using Aspose.Html.Rendering.Image;
-using Aspose.Html.Converters;
 
 class Program
 {
@@ -13,35 +10,35 @@ class Program
     {
         try
         {
-            // Prepare input and output paths
+            // Define input and output locations
             string dataDir = "Data";
             string outputDir = "Output";
             Directory.CreateDirectory(dataDir);
             Directory.CreateDirectory(outputDir);
 
             string epubPath = Path.Combine(dataDir, "sample.epub");
-            string outputPath = Path.Combine(outputDir, "page.jpg");
+            string outputPath = Path.Combine(outputDir, "output.jpg");
 
-            // Ensure a placeholder EPUB file exists (for demonstration purposes)
+            // Ensure the EPUB file exists
             if (!File.Exists(epubPath))
             {
-                // Create an empty file; in a real scenario, provide a valid EPUB file.
-                File.WriteAllBytes(epubPath, new byte[0]);
+                Console.WriteLine($"EPUB file not found at '{epubPath}'. Please provide a valid file.");
+                return;
             }
 
-            // Configure image save options for JPEG format
-            ImageSaveOptions options = new ImageSaveOptions(ImageFormat.Jpeg);
-
-            // Perform conversion asynchronously to avoid blocking the calling thread
-            await Task.Run(() =>
+            // Open the EPUB file stream
+            using (FileStream epubStream = File.OpenRead(epubPath))
             {
-                using (FileStream stream = File.OpenRead(epubPath))
-                {
-                    Aspose.Html.Converters.Converter.ConvertEPUB(stream, options, outputPath);
-                }
-            });
+                // Configure image save options for JPEG
+                var options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Jpeg);
 
-            Console.WriteLine($"EPUB has been converted to JPEG and saved to: {outputPath}");
+                // Perform conversion asynchronously to avoid blocking the calling thread
+                await Task.Run(() =>
+                    Aspose.Html.Converters.Converter.ConvertEPUB(epubStream, options, outputPath)
+                );
+            }
+
+            Console.WriteLine($"EPUB successfully converted to JPEG at '{outputPath}'.");
         }
         catch (Exception ex)
         {

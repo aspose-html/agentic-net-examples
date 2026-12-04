@@ -11,46 +11,62 @@ class Program
     {
         try
         {
-            var inputFiles = new List<string>
+            // Sample EPUB files (ensure these exist or are created beforehand)
+            List<string> epubFiles = new List<string>
             {
                 "sample1.epub",
-                "sample2.epub"
+                "sample2.epub",
+                "sample3.epub"
             };
 
-            foreach (var file in inputFiles)
-            {
-                if (!File.Exists(file))
-                {
-                    File.WriteAllBytes(file, new byte[0]);
-                }
-            }
-
-            var outputDir = "output";
+            string outputDir = "output";
             Directory.CreateDirectory(outputDir);
 
-            var parallelOptions = new ParallelOptions { MaxDegreeOfParallelism = 4 };
-
-            Parallel.ForEach(inputFiles, parallelOptions, inputPath =>
+            ParallelOptions parallelOptions = new ParallelOptions
             {
-                var fileNameWithoutExt = Path.GetFileNameWithoutExtension(inputPath);
-                var outputPath = Path.Combine(outputDir, fileNameWithoutExt + ".gif");
+                MaxDegreeOfParallelism = 4 // Adjust as needed
+            };
 
-                using (var epubStream = File.OpenRead(inputPath))
+            Parallel.ForEach(epubFiles, parallelOptions, epubPath =>
+            {
+                try
                 {
-                    var options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Gif);
-                    options.UseAntialiasing = true;
-                    options.HorizontalResolution = 96;
-                    options.VerticalResolution = 96;
+                    if (!File.Exists(epubPath))
+                    {
+                        Console.WriteLine($"Input file not found: {epubPath}");
+                        return;
+                    }
 
-                    Aspose.Html.Converters.Converter.ConvertEPUB(epubStream, options, outputPath);
+                    string outputPath = Path.Combine(
+                        outputDir,
+                        Path.GetFileNameWithoutExtension(epubPath) + ".gif");
+
+                    using (FileStream epubStream = File.OpenRead(epubPath))
+                    {
+                        var options = new Aspose.Html.Saving.ImageSaveOptions(
+                            Aspose.Html.Rendering.Image.ImageFormat.Gif);
+
+                        options.UseAntialiasing = true;
+                        options.HorizontalResolution = 300;
+                        options.VerticalResolution = 300;
+
+                        Aspose.Html.Converters.Converter.ConvertEPUB(
+                            epubStream,
+                            options,
+                            outputPath);
+                    }
+
+                    Console.WriteLine($"Converted '{epubPath}' to '{outputPath}'.");
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"Error converting '{epubPath}': {ex.Message}");
                 }
             });
-
-            Console.WriteLine("Conversion completed.");
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error: {ex.Message}");
+            Console.WriteLine($"Fatal error: {ex.Message}");
         }
     }
 }
