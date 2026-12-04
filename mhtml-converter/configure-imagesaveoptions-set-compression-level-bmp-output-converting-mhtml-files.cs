@@ -2,6 +2,9 @@
 
 using System;
 using System.IO;
+using Aspose.Html.Saving;
+using Aspose.Html.Rendering.Image;
+using Aspose.Html.Converters;
 
 class Program
 {
@@ -9,38 +12,26 @@ class Program
     {
         try
         {
-            // Prepare input MHTML file
             string inputPath = "sample.mhtml";
-            if (!File.Exists(inputPath))
-            {
-                string mhtmlContent =
-                    "Content-Type: multipart/related; boundary=\"----=_NextPart_000_0000\"\r\n" +
-                    "\r\n" +
-                    "------=_NextPart_000_0000\r\n" +
-                    "Content-Type: text/html; charset=\"utf-8\"\r\n" +
-                    "\r\n" +
-                    "<html><body><h1>Hello BMP</h1></body></html>\r\n" +
-                    "------=_NextPart_000_0000--";
-                File.WriteAllText(inputPath, mhtmlContent);
-            }
-
-            // Output BMP file path
             string outputPath = "output.bmp";
 
-            // Open the MHTML file as a stream
-            using (Stream stream = File.OpenRead(inputPath))
+            // Create a minimal MHTML file if it does not exist
+            if (!File.Exists(inputPath))
             {
-                // Configure image save options for BMP
-                var options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Bmp);
-
-                // Optional rendering properties
-                options.HorizontalResolution = 96;
-                options.VerticalResolution = 96;
-                // options.UseAntialiasing = true; // uncomment if needed
-
-                // Convert MHTML to BMP image
-                Aspose.Html.Converters.Converter.ConvertMHTML(stream, options, outputPath);
+                File.WriteAllText(inputPath, "<html><body>Sample</body></html>");
             }
+
+            // Open the source MHTML file
+            Stream stream = File.OpenRead(inputPath);
+
+            // Configure image save options for BMP format
+            ImageSaveOptions options = new ImageSaveOptions(ImageFormat.Bmp);
+            // Note: Compression level for BMP is not supported by ImageSaveOptions in Aspose.HTML.
+
+            // Convert MHTML to BMP image
+            Aspose.Html.Converters.Converter.ConvertMHTML(stream, options, outputPath);
+
+            stream.Close();
 
             Console.WriteLine("Conversion completed successfully.");
         }

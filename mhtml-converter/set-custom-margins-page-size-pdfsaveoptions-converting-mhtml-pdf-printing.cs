@@ -1,62 +1,50 @@
 // Set custom margins and page size in PdfSaveOptions while converting MHTML to PDF for printing.
 
-namespace Example
+using System;
+using System.IO;
+
+class Program
 {
-    class Program
+    static void Main()
     {
-        static void Main()
+        try
         {
-            try
+            string mhtmlPath = "sample.mhtml";
+            string pdfPath = "output.pdf";
+
+            if (!File.Exists(mhtmlPath))
             {
-                string inputPath = "sample.mhtml";
-                string outputPath = "output.pdf";
-
-                if (!System.IO.File.Exists(inputPath))
-                {
-                    string mhtmlContent = @"From: <Saved by WebKit>
-Subject: Sample MHTML
-Date: Thu, 1 Jan 1970 00:00:00 GMT
-MIME-Version: 1.0
-Content-Type: multipart/related; boundary=""----=_NextPart_000_0000""; type=""text/html""; start=""file:///C:/sample.html""
-
-------=_NextPart_000_0000
-Content-Type: text/html; charset=""utf-8""
-Content-Transfer-Encoding: quoted-printable
-Content-Location: file:///C:/sample.html
-
-<html><body><h1>Hello, MHTML!</h1></body></html>
-
-------=_NextPart_000_0000--";
-                    System.IO.File.WriteAllText(inputPath, mhtmlContent);
-                }
-
-                using (System.IO.Stream stream = System.IO.File.OpenRead(inputPath))
-                {
-                    Aspose.Html.Saving.PdfSaveOptions options = new Aspose.Html.Saving.PdfSaveOptions();
-                    options.BackgroundColor = System.Drawing.Color.AliceBlue;
-
-                    Aspose.Html.Drawing.Size pageSize = new Aspose.Html.Drawing.Size(
-                        Aspose.Html.Drawing.Length.FromInches(8.5),
-                        Aspose.Html.Drawing.Length.FromInches(11));
-
-                    Aspose.Html.Drawing.Margin margins = new Aspose.Html.Drawing.Margin(
-                        Aspose.Html.Drawing.Unit.FromInches(1),
-                        Aspose.Html.Drawing.Unit.FromInches(1),
-                        Aspose.Html.Drawing.Unit.FromInches(1),
-                        Aspose.Html.Drawing.Unit.FromInches(1));
-
-                    Aspose.Html.Drawing.Page page = new Aspose.Html.Drawing.Page(pageSize, margins);
-                    options.PageSetup.AnyPage = page;
-
-                    Aspose.Html.Converters.Converter.ConvertMHTML(stream, options, outputPath);
-                }
-
-                System.Console.WriteLine("Conversion completed successfully.");
+                string simpleHtml = "<html><body><h1>Hello MHTML</h1></body></html>";
+                File.WriteAllText(mhtmlPath, simpleHtml);
             }
-            catch (System.Exception ex)
+
+            using (Stream stream = File.OpenRead(mhtmlPath))
             {
-                System.Console.WriteLine("Error: " + ex.Message);
+                Aspose.Html.Saving.PdfSaveOptions options = new Aspose.Html.Saving.PdfSaveOptions();
+
+                // Page size: 8.5 x 11 inches
+                Aspose.Html.Drawing.Size pageSize = new Aspose.Html.Drawing.Size(
+                    Aspose.Html.Drawing.Length.FromInches(8.5),
+                    Aspose.Html.Drawing.Length.FromInches(11));
+
+                // Margins: 1 inch on each side
+                Aspose.Html.Drawing.Margin margins = new Aspose.Html.Drawing.Margin(
+                    Aspose.Html.Drawing.Length.FromInches(1),
+                    Aspose.Html.Drawing.Length.FromInches(1),
+                    Aspose.Html.Drawing.Length.FromInches(1),
+                    Aspose.Html.Drawing.Length.FromInches(1));
+
+                Aspose.Html.Drawing.Page page = new Aspose.Html.Drawing.Page(pageSize, margins);
+                options.PageSetup.AnyPage = page;
+
+                Aspose.Html.Converters.Converter.ConvertMHTML(stream, options, pdfPath);
             }
+
+            Console.WriteLine("Conversion completed. PDF saved to " + pdfPath);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("Error: " + ex.Message);
         }
     }
 }

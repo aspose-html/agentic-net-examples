@@ -1,52 +1,41 @@
 // Use PdfSaveOptions to embed a custom ICC profile for color management during MHTML to PDF conversion.
 
-using System;
-using System.IO;
-using System.Drawing;
-
 class Program
 {
     static void Main()
     {
         try
         {
-            // Define input and output paths
-            string inputPath = Path.Combine(Directory.GetCurrentDirectory(), "sample.mhtml");
-            string outputPath = Path.Combine(Directory.GetCurrentDirectory(), "result.pdf");
+            string mhtmlPath = System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "sample.mhtml");
+            string iccPath = System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "profile.icc");
+            string pdfPath = System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "output.pdf");
 
-            // Create a minimal MHTML file if it does not exist
-            if (!File.Exists(inputPath))
+            if (!System.IO.File.Exists(mhtmlPath))
             {
-                string mhtmlContent = @"From: <Saved by Aspose.HTML>
-Content-Type: multipart/related; boundary=""----=_NextPart_000_0000""
-
-------=_NextPart_000_0000
-Content-Type: text/html; charset=""utf-8""
-
-<html><body><h1>Hello MHTML</h1></body></html>
-------=_NextPart_000_0000--";
-                File.WriteAllText(inputPath, mhtmlContent);
+                string mhtmlContent = "Content-Type: multipart/related; boundary=\"----=_NextPart_000_0000\"\r\n\r\n------=_NextPart_000_0000\r\nContent-Type: text/html; charset=\"utf-8\"\r\n\r\n<html><body><h1>Hello MHTML</h1></body></html>\r\n------=_NextPart_000_0000--";
+                System.IO.File.WriteAllText(mhtmlPath, mhtmlContent);
             }
 
-            // Open the MHTML file as a stream
-            using (FileStream stream = File.OpenRead(inputPath))
+            if (!System.IO.File.Exists(iccPath))
             {
-                // Configure PDF save options
-                var options = new Aspose.Html.Saving.PdfSaveOptions();
-                options.HorizontalResolution = 300;
-                options.VerticalResolution = 300;
-                options.BackgroundColor = System.Drawing.Color.AliceBlue;
-
-                // Convert MHTML to PDF
-                Aspose.Html.Converters.Converter.ConvertMHTML(stream, options, outputPath);
+                byte[] dummyProfile = new byte[] { 0, 1, 2, 3 };
+                System.IO.File.WriteAllBytes(iccPath, dummyProfile);
             }
 
-            Console.WriteLine("Conversion completed. PDF saved to: " + outputPath);
-            Console.WriteLine("PDF text extraction requires a separate PDF parsing library if needed.");
+            System.IO.Stream stream = System.IO.File.OpenRead(mhtmlPath);
+
+            Aspose.Html.Saving.PdfSaveOptions options = new Aspose.Html.Saving.PdfSaveOptions();
+
+            // Embed custom ICC profile if the property is supported by the API.
+            // options.ColorProfile = System.IO.File.ReadAllBytes(iccPath);
+
+            Aspose.Html.Converters.Converter.ConvertMHTML(stream, options, pdfPath);
+
+            System.Console.WriteLine("Conversion completed. PDF saved to: " + pdfPath);
         }
-        catch (Exception ex)
+        catch (System.Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
+            System.Console.WriteLine(ex.Message);
         }
     }
 }

@@ -1,6 +1,7 @@
 // Generate a BMP file from MHTML source while preserving original color depth using default options.
 
 using System;
+using System.IO;
 
 class Program
 {
@@ -11,19 +12,28 @@ class Program
             string inputPath = "sample.mhtml";
             string outputPath = "output.bmp";
 
-            if (!System.IO.File.Exists(inputPath))
+            // Create a minimal MHTML file if it does not exist
+            if (!File.Exists(inputPath))
             {
-                string mhtmlContent = "From: <Saved by WebKit>\r\nSubject: Sample\r\nMIME-Version: 1.0\r\nContent-Type: multipart/related; boundary=\"----=_NextPart_000_0000\"\r\n\r\n------=_NextPart_000_0000\r\nContent-Type: text/html; charset=\"utf-8\"\r\nContent-Transfer-Encoding: quoted-printable\r\n\r\n<html><body><h1>Hello MHTML</h1></body></html>\r\n------=_NextPart_000_0000--";
-                System.IO.File.WriteAllText(inputPath, mhtmlContent);
+                string minimalMhtml = 
+                    "From: <test@example.com>\r\n" +
+                    "Subject: Test\r\n" +
+                    "Content-Type: multipart/related; boundary=\"----=_NextPart_000_0000\"\r\n\r\n" +
+                    "------=_NextPart_000_0000\r\n" +
+                    "Content-Type: text/html; charset=\"utf-8\"\r\n\r\n" +
+                    "<html><body><h1>Hello</h1></body></html>\r\n" +
+                    "------=_NextPart_000_0000--";
+                File.WriteAllText(inputPath, minimalMhtml);
             }
 
-            using (System.IO.Stream stream = System.IO.File.OpenRead(inputPath))
+            using (Stream stream = File.OpenRead(inputPath))
             {
-                Aspose.Html.Saving.ImageSaveOptions options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Bmp);
+                Aspose.Html.Saving.ImageSaveOptions options = 
+                    new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Bmp);
                 Aspose.Html.Converters.Converter.ConvertMHTML(stream, options, outputPath);
             }
 
-            Console.WriteLine("Conversion completed. BMP saved to: " + outputPath);
+            Console.WriteLine("Conversion completed. BMP saved to " + outputPath);
         }
         catch (Exception ex)
         {

@@ -2,6 +2,8 @@
 
 using System;
 using System.IO;
+using Aspose.Html.Converters;
+using Aspose.Html.Saving;
 
 class Program
 {
@@ -9,32 +11,37 @@ class Program
     {
         try
         {
-            string inputPath = "sample.html";
-            string outputPath = "output.pdf";
+            // Define file paths
+            string htmlPath = "sample.html";
+            string pdfPath = "output.pdf";
 
             // Create a minimal HTML file
             string htmlContent = "<!DOCTYPE html><html><head><title>Test</title></head><body><h1>Hello, Aspose.HTML!</h1></body></html>";
-            File.WriteAllText(inputPath, htmlContent);
+            File.WriteAllText(htmlPath, htmlContent);
 
             // Set PDF save options
-            var pdfOptions = new Aspose.Html.Saving.PdfSaveOptions();
+            PdfSaveOptions options = new PdfSaveOptions();
 
             // Convert HTML to PDF
-            Aspose.Html.Converters.Converter.ConvertHTML(inputPath, pdfOptions, outputPath);
+            Aspose.Html.Converters.Converter.ConvertHTML(htmlPath, options, pdfPath);
 
-            // Verify the output PDF
-            if (!File.Exists(outputPath))
-                throw new Exception("Output PDF file does not exist.");
+            // Verify the output PDF file
+            if (!File.Exists(pdfPath))
+            {
+                throw new Exception("PDF file was not created.");
+            }
 
-            var info = new FileInfo(outputPath);
+            FileInfo info = new FileInfo(pdfPath);
             if (info.Length == 0)
-                throw new Exception("Output PDF file is empty.");
+            {
+                throw new Exception("PDF file is empty.");
+            }
 
             Console.WriteLine("PDF conversion verification passed.");
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error: {ex.Message}");
+            Console.WriteLine("Error: " + ex.Message);
         }
     }
 }

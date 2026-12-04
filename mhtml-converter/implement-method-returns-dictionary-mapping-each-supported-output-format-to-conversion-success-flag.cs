@@ -3,9 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using Aspose.Html.Converters;
 using Aspose.Html.Rendering.Image;
-using Aspose.Html.Saving;
 
 class Program
 {
@@ -13,18 +11,17 @@ class Program
     {
         try
         {
-            // Prepare a minimal MHTML file (empty content for demonstration)
-            string mhtmlPath = Path.Combine(Path.GetTempPath(), "sample.mhtml");
-            File.WriteAllText(mhtmlPath, string.Empty);
+            string mhtmlPath = "sample.mhtml";
+            if (!File.Exists(mhtmlPath))
+            {
+                // Create a minimal MHTML-like file (for demonstration purposes)
+                File.WriteAllText(mhtmlPath, "<html><body><p>Sample content</p></body></html>");
+            }
 
-            // Define the formats we want to attempt conversion for
-            var formats = new List<string> { "JPEG", "PNG", "GIF", "BMP", "TIFF" };
+            var formats = new List<string> { "JPEG", "PNG", "BMP", "GIF", "TIFF" };
+            var results = ConvertMhtmlToFormats(mhtmlPath, formats);
 
-            // Perform conversions and obtain success flags
-            var conversionResults = ConvertMhtmlToImages(mhtmlPath, formats);
-
-            // Output the results
-            foreach (var kvp in conversionResults)
+            foreach (var kvp in results)
             {
                 Console.WriteLine($"{kvp.Key}: {(kvp.Value ? "Success" : "Failed")}");
             }
@@ -35,7 +32,7 @@ class Program
         }
     }
 
-    private static Dictionary<string, bool> ConvertMhtmlToImages(string mhtmlPath, IEnumerable<string> formats)
+    static Dictionary<string, bool> ConvertMhtmlToFormats(string mhtmlPath, IEnumerable<string> formats)
     {
         var result = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
 
@@ -44,38 +41,32 @@ class Program
             bool success = false;
             try
             {
-                // Map format string to Aspose.Html.Rendering.Image.ImageFormat
-                ImageFormat imageFormat = GetImageFormat(format);
+                ImageFormat imgFormat = GetImageFormat(format);
+                string extension = GetExtension(imgFormat);
+                string tempOutputPath = Path.Combine(Path.GetTempPath(), $"output_{Guid.NewGuid()}{extension}");
 
-                // Create fresh input stream for each conversion
                 using (FileStream inputStream = File.OpenRead(mhtmlPath))
                 {
-                    // Configure image save options
-                    var options = new ImageSaveOptions(imageFormat);
-
-                    // Build temporary output file path with correct extension
-                    string extension = GetExtensionForImageFormat(imageFormat);
-                    string tempOutputPath = Path.Combine(Path.GetTempPath(), $"temp_{Guid.NewGuid()}{extension}");
-
-                    // Perform conversion
+                    var options = new Aspose.Html.Saving.ImageSaveOptions(imgFormat);
                     Aspose.Html.Converters.Converter.ConvertMHTML(inputStream, options, tempOutputPath);
+                }
 
-                    // Verify that the output file was created and has content
-                    if (File.Exists(tempOutputPath) && new FileInfo(tempOutputPath).Length > 0)
-                    {
-                        success = true;
-                    }
+                if (File.Exists(tempOutputPath) && new FileInfo(tempOutputPath).Length > 0)
+                {
+                    success = true;
+                    // Optionally read the bytes into memory (not required for the flag)
+                    // byte[] bytes = File.ReadAllBytes(tempOutputPath);
+                }
 
-                    // Clean up temporary file
-                    if (File.Exists(tempOutputPath))
-                    {
-                        File.Delete(tempOutputPath);
-                    }
+                // Clean up temporary file
+                if (File.Exists(tempOutputPath))
+                {
+                    File.Delete(tempOutputPath);
                 }
             }
             catch
             {
-                // Swallow exceptions for individual formats; success remains false
+                success = false;
             }
 
             result[format] = success;
@@ -84,7 +75,7 @@ class Program
         return result;
     }
 
-    private static ImageFormat GetImageFormat(string format)
+    static ImageFormat GetImageFormat(string format)
     {
         switch (format.Trim().ToUpperInvariant())
         {
@@ -92,10 +83,10 @@ class Program
                 return ImageFormat.Jpeg;
             case "PNG":
                 return ImageFormat.Png;
-            case "GIF":
-                return ImageFormat.Gif;
             case "BMP":
                 return ImageFormat.Bmp;
+            case "GIF":
+                return ImageFormat.Gif;
             case "TIFF":
                 return ImageFormat.Tiff;
             default:
@@ -103,13 +94,13 @@ class Program
         }
     }
 
-    private static string GetExtensionForImageFormat(ImageFormat format)
+    static string GetExtension(ImageFormat format)
     {
         if (format == ImageFormat.Jpeg) return ".jpg";
         if (format == ImageFormat.Png) return ".png";
-        if (format == ImageFormat.Gif) return ".gif";
         if (format == ImageFormat.Bmp) return ".bmp";
+        if (format == ImageFormat.Gif) return ".gif";
         if (format == ImageFormat.Tiff) return ".tiff";
-        return ".img";
+        throw new ArgumentException("Unsupported image format for extension mapping.");
     }
 }

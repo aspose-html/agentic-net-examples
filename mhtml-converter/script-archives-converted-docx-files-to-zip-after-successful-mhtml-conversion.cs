@@ -3,8 +3,8 @@
 using System;
 using System.IO;
 using System.IO.Compression;
-using Aspose.Html.Saving;
 using Aspose.Html.Converters;
+using Aspose.Html.Saving;
 
 class Program
 {
@@ -12,54 +12,49 @@ class Program
     {
         try
         {
-            // Define input MHTML files (hard‑coded for the example)
-            string[] mhtmlFiles = new string[]
+            // Define paths
+            string mhtmlPath = Path.Combine(Directory.GetCurrentDirectory(), "sample.mhtml");
+            string docxPath = Path.Combine(Directory.GetCurrentDirectory(), "converted.docx");
+            string zipPath = Path.Combine(Directory.GetCurrentDirectory(), "converted_docs.zip");
+
+            // Ensure a sample MHTML file exists
+            if (!File.Exists(mhtmlPath))
             {
-                "sample1.mhtml",
-                "sample2.mhtml"
-            };
-
-            // Ensure output directory exists
-            string outputDir = Path.Combine(Directory.GetCurrentDirectory(), "output");
-            Directory.CreateDirectory(outputDir);
-
-            // Path for the resulting zip archive
-            string zipPath = Path.Combine(Directory.GetCurrentDirectory(), "ConvertedDocs.zip");
-
-            // Create (or overwrite) the zip archive
-            using (FileStream zipStream = new FileStream(zipPath, FileMode.Create))
-            using (ZipArchive zip = new ZipArchive(zipStream, ZipArchiveMode.Create))
-            {
-                foreach (string mhtmlPath in mhtmlFiles)
-                {
-                    if (!File.Exists(mhtmlPath))
-                    {
-                        Console.WriteLine($"Input file not found: {mhtmlPath}");
-                        continue;
-                    }
-
-                    // Prepare output DOCX path
-                    string docxFileName = Path.GetFileNameWithoutExtension(mhtmlPath) + ".docx";
-                    string docxPath = Path.Combine(outputDir, docxFileName);
-
-                    // Convert MHTML to DOCX
-                    using (FileStream inputStream = File.OpenRead(mhtmlPath))
-                    {
-                        DocSaveOptions saveOptions = new DocSaveOptions();
-                        Aspose.Html.Converters.Converter.ConvertMHTML(inputStream, saveOptions, docxPath);
-                    }
-
-                    // Add the converted DOCX to the zip archive
-                    zip.CreateEntryFromFile(docxPath, docxFileName);
-                    Console.WriteLine($"Converted and archived: {docxFileName}");
-                }
+                string sampleMhtmlContent = "From: <test@example.com>\r\nSubject: Sample\r\nContent-Type: multipart/related; boundary=\"----=_NextPart_000_0000\"\r\n\r\n------=_NextPart_000_0000\r\nContent-Type: text/html; charset=\"utf-8\"\r\n\r\n<html><body><p>Sample MHTML content.</p></body></html>\r\n------=_NextPart_000_0000--";
+                File.WriteAllText(mhtmlPath, sampleMhtmlContent);
             }
 
-            Console.WriteLine($"All conversions completed. Archive created at: {zipPath}");
+            // Open MHTML stream
+            using (FileStream inputStream = File.OpenRead(mhtmlPath))
+            {
+                // Set DOCX save options
+                DocSaveOptions options = new DocSaveOptions();
+
+                // Convert MHTML to DOCX
+                Aspose.Html.Converters.Converter.ConvertMHTML(inputStream, options, docxPath);
+            }
+
+            // Verify conversion succeeded
+            if (!File.Exists(docxPath))
+            {
+                Console.WriteLine("Conversion failed: DOCX file not created.");
+                return;
+            }
+
+            // Create ZIP archive and add the converted DOCX
+            using (FileStream zipStream = new FileStream(zipPath, FileMode.Create))
+            using (ZipArchive archive = new ZipArchive(zipStream, ZipArchiveMode.Create, true))
+            {
+                archive.CreateEntryFromFile(docxPath, Path.GetFileName(docxPath));
+            }
+
+            Console.WriteLine("Conversion and archiving completed successfully.");
+            Console.WriteLine($"DOCX: {docxPath}");
+            Console.WriteLine($"ZIP : {zipPath}");
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error: {ex.Message}");
+            Console.WriteLine("An error occurred: " + ex.Message);
         }
     }
 }

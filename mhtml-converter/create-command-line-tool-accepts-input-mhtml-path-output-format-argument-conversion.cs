@@ -2,9 +2,10 @@
 
 using System;
 using System.IO;
-using Aspose.Html.Saving;
 using Aspose.Html.Converters;
+using Aspose.Html.Saving;
 using Aspose.Html.Rendering.Image;
+using Aspose.Html.Rendering.Doc;
 
 class Program
 {
@@ -15,48 +16,52 @@ class Program
             string inputPath = args.Length > 0 ? args[0] : "sample.mhtml";
             string format = args.Length > 1 ? args[1] : "XPS";
 
+            if (!File.Exists(inputPath))
+            {
+                Console.WriteLine($"Input file not found: {inputPath}");
+                return;
+            }
+
             string outputPath = ConvertMhtmlByFormat(inputPath, format);
-            Console.WriteLine("Conversion succeeded. Output file: " + outputPath);
+            Console.WriteLine($"Converted '{inputPath}' to '{outputPath}' as {format.ToUpperInvariant()}.");
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine($"Error: {ex.Message}");
         }
     }
 
     static string ConvertMhtmlByFormat(string inputPath, string format)
     {
-        if (!File.Exists(inputPath))
-            throw new FileNotFoundException("Input MHTML file not found.", inputPath);
-
-        string outputPath;
         using (FileStream stream = File.OpenRead(inputPath))
         {
-            if (string.Equals(format, "XPS", StringComparison.OrdinalIgnoreCase))
+            string outputPath;
+            switch (format.ToUpperInvariant())
             {
-                XpsSaveOptions options = new XpsSaveOptions();
-                outputPath = Path.ChangeExtension(inputPath, ".xps");
-                Aspose.Html.Converters.Converter.ConvertMHTML(stream, options, outputPath);
-            }
-            else if (string.Equals(format, "DOCX", StringComparison.OrdinalIgnoreCase))
-            {
-                DocSaveOptions options = new DocSaveOptions();
-                outputPath = Path.ChangeExtension(inputPath, ".docx");
-                Aspose.Html.Converters.Converter.ConvertMHTML(stream, options, outputPath);
-            }
-            else if (string.Equals(format, "JPEG", StringComparison.OrdinalIgnoreCase) ||
-                     string.Equals(format, "JPG", StringComparison.OrdinalIgnoreCase))
-            {
-                ImageSaveOptions options = new ImageSaveOptions(ImageFormat.Jpeg);
-                outputPath = Path.ChangeExtension(inputPath, ".jpg");
-                Aspose.Html.Converters.Converter.ConvertMHTML(stream, options, outputPath);
-            }
-            else
-            {
-                throw new ArgumentException("Unsupported format: " + format);
-            }
-        }
+                case "XPS":
+                    XpsSaveOptions xpsOptions = new XpsSaveOptions();
+                    outputPath = Path.ChangeExtension(inputPath, ".xps");
+                    Aspose.Html.Converters.Converter.ConvertMHTML(stream, xpsOptions, outputPath);
+                    break;
 
-        return outputPath;
+                case "DOCX":
+                    DocSaveOptions docOptions = new DocSaveOptions();
+                    docOptions.DocumentFormat = DocumentFormat.DOCX;
+                    outputPath = Path.ChangeExtension(inputPath, ".docx");
+                    Aspose.Html.Converters.Converter.ConvertMHTML(stream, docOptions, outputPath);
+                    break;
+
+                case "JPEG":
+                    ImageSaveOptions imgOptions = new ImageSaveOptions(ImageFormat.Jpeg);
+                    outputPath = Path.ChangeExtension(inputPath, ".jpg");
+                    Aspose.Html.Converters.Converter.ConvertMHTML(stream, imgOptions, outputPath);
+                    break;
+
+                default:
+                    throw new ArgumentException($"Unsupported format: {format}");
+            }
+
+            return outputPath;
+        }
     }
 }

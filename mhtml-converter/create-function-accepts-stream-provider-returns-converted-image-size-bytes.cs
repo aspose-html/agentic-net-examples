@@ -3,31 +3,26 @@
 using System;
 using System.IO;
 using System.Collections.Generic;
-using Aspose.Html.IO;
-using Aspose.Html.Saving;
-using Aspose.Html.Rendering.Image;
-using Aspose.Html.Converters;
-using Aspose.Html;
 
-class MemoryStreamProvider : Aspose.Html.IO.ICreateStreamProvider, System.IDisposable
+sealed class MemoryStreamProvider : Aspose.Html.IO.ICreateStreamProvider, IDisposable
 {
-    public System.Collections.Generic.List<System.IO.MemoryStream> Streams { get; } = new System.Collections.Generic.List<System.IO.MemoryStream>();
+    public List<MemoryStream> Streams { get; } = new List<MemoryStream>();
 
-    public System.IO.Stream GetStream(string name, string extension)
+    public Stream GetStream(string name, string extension)
     {
-        var ms = new System.IO.MemoryStream();
+        var ms = new MemoryStream();
         Streams.Add(ms);
         return ms;
     }
 
-    public System.IO.Stream GetStream(string name, string extension, int page)
+    public Stream GetStream(string name, string extension, int page)
     {
-        var ms = new System.IO.MemoryStream();
+        var ms = new MemoryStream();
         Streams.Add(ms);
         return ms;
     }
 
-    public void ReleaseStream(System.IO.Stream stream)
+    public void ReleaseStream(Stream stream)
     {
         if (stream != null)
         {
@@ -46,39 +41,43 @@ class MemoryStreamProvider : Aspose.Html.IO.ICreateStreamProvider, System.IDispo
 
 class Program
 {
-    static long GetConvertedImageSize(Aspose.Html.IO.ICreateStreamProvider provider)
-    {
-        string htmlContent = "<html><body><h1>Hello, Aspose.HTML!</h1></body></html>";
-        using (var document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank"))
-        {
-            var options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Png);
-            Aspose.Html.Converters.Converter.ConvertHTML(document, options, provider);
-        }
-
-        var concreteProvider = provider as MemoryStreamProvider;
-        if (concreteProvider != null && concreteProvider.Streams.Count > 0)
-        {
-            var resultStream = concreteProvider.Streams[0];
-            resultStream.Position = 0;
-            return resultStream.Length;
-        }
-
-        return 0;
-    }
-
     static void Main()
     {
         try
         {
-            using (var provider = new MemoryStreamProvider())
-            {
-                long sizeInBytes = GetConvertedImageSize(provider);
-                System.Console.WriteLine($"Converted image size: {sizeInBytes} bytes");
-            }
+            // Sample HTML content
+            string htmlContent = "<html><body><h1>Hello, Aspose.HTML!</h1></body></html>";
+
+            // Create HTML document from content
+            var document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
+
+            // Configure image save options (PNG format)
+            var options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Png);
+
+            // Create custom stream provider to capture output in memory
+            var provider = new MemoryStreamProvider();
+
+            // Convert HTML to image using the provider
+            Aspose.Html.Converters.Converter.ConvertHTML(document, options, provider);
+
+            // Get size of the first generated image in bytes
+            long imageSize = GetConvertedImageSize(provider);
+            Console.WriteLine($"Converted image size: {imageSize} bytes");
         }
-        catch (System.Exception ex)
+        catch (Exception ex)
         {
-            System.Console.WriteLine($"Error: {ex.Message}");
+            Console.WriteLine($"Error: {ex.Message}");
         }
+    }
+
+    static long GetConvertedImageSize(MemoryStreamProvider provider)
+    {
+        if (provider.Streams.Count > 0)
+        {
+            var stream = provider.Streams[0];
+            stream.Position = 0;
+            return stream.Length;
+        }
+        return 0;
     }
 }
