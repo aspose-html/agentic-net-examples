@@ -2,47 +2,64 @@
 
 using System;
 using System.IO;
-using System.Threading.Tasks;
+using Aspose.Html;
+using Aspose.Html.Collections;
+using Aspose.Html.Dom;
 
 class Program
 {
-    static async Task Main(string[] args)
+    static void Main()
     {
         try
         {
             string inputPath = "input.html";
             string outputPath = "output.html";
 
+            // Create a minimal sample HTML file if it does not exist
             if (!File.Exists(inputPath))
             {
-                string sampleHtml = "<html><body><h1>Sample</h1><img src=\"https://example.com/large-image.jpg\" alt=\"Large\" width=\"2000\" height=\"1500\"/></body></html>";
+                string sampleHtml = @"<!DOCTYPE html>
+<html>
+<head><title>Sample</title></head>
+<body>
+<h1>Image Lazy Loading Example</h1>
+<img src=""https://example.com/large-image.jpg"" alt=""Large Image"" />
+</body>
+</html>";
                 File.WriteAllText(inputPath, sampleHtml);
             }
 
-            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(inputPath))
+            // Load the HTML document from file
+            using (HTMLDocument document = new HTMLDocument(inputPath))
             {
-                Aspose.Html.Collections.HTMLCollection images = document.GetElementsByTagName("img");
+                // Get all <img> elements
+                HTMLCollection images = document.GetElementsByTagName("img");
+
+                // Placeholder 1x1 transparent GIF (base64)
+                const string placeholderSrc = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==";
+
                 for (int i = 0; i < images.Length; i++)
                 {
-                    Aspose.Html.Dom.Element imgElement = (Aspose.Html.Dom.Element)images[i];
-                    string src = imgElement.GetAttribute("src");
+                    Element imageElement = (Element)images[i];
+                    string src = imageElement.GetAttribute("src");
                     if (string.IsNullOrWhiteSpace(src))
-                    {
                         continue;
-                    }
 
-                    string placeholder = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==";
-                    imgElement.SetAttribute("src", placeholder);
-                    imgElement.SetAttribute("data-src", src);
-                    imgElement.SetAttribute("loading", "lazy");
+                    // Store original source in a data attribute
+                    imageElement.SetAttribute("data-src", src);
+                    // Replace src with placeholder
+                    imageElement.SetAttribute("src", placeholderSrc);
                 }
 
+                // Save the modified document
                 document.Save(outputPath);
             }
+
+            Console.WriteLine("Processing completed. Output saved to: " + outputPath);
         }
         catch (Exception ex)
         {
-            System.Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine("Error: " + ex.Message);
         }
     }
 }

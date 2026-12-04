@@ -1,7 +1,9 @@
 // Collapse multiple consecutive blank lines into a single blank line throughout the document.
 
 using System;
+using System.IO;
 using System.Text.RegularExpressions;
+using Aspose.Html;
 
 class Program
 {
@@ -9,34 +11,13 @@ class Program
     {
         try
         {
-            string htmlContent = @"<html>
-<head>
-<title>Sample</title>
-</head>
-
-<body>
-
-<h1>Header</h1>
-
-
-<p>Paragraph with
-
-multiple blank lines.</p>
-
-
-</body>
-</html>";
-            using (Aspose.Html.HTMLDocument doc = new Aspose.Html.HTMLDocument(htmlContent, "about:blank"))
-            {
-                string originalHtml = doc.DocumentElement.OuterHTML;
-                string collapsedHtml = Regex.Replace(originalHtml, @"(\r?\n){2,}", "\n");
-                using (Aspose.Html.HTMLDocument outputDoc = new Aspose.Html.HTMLDocument(collapsedHtml, "about:blank"))
-                {
-                    string outputPath = "output.html";
-                    outputDoc.Save(outputPath);
-                    Console.WriteLine($"Document saved to {outputPath}");
-                }
-            }
+            string htmlContent = "<!DOCTYPE html>\n<html>\n<head>\n<title>Sample</title>\n</head>\n<body>\n<h1>Hello World</h1>\n\n\n<p>This is a paragraph.</p>\n\n\n\n<p>Another paragraph.</p>\n</body>\n</html>";
+            var document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
+            string html = document.DocumentElement.OuterHTML;
+            string collapsedHtml = Regex.Replace(html, @"(\r?\n){2,}", "\n");
+            string outputPath = "output.html";
+            File.WriteAllText(outputPath, collapsedHtml);
+            Console.WriteLine($"HTML saved to {outputPath}");
         }
         catch (Exception ex)
         {

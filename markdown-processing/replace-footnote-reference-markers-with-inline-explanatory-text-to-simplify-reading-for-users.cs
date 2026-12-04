@@ -9,60 +9,64 @@ class Program
     {
         try
         {
-            // Sample HTML with footnote reference and definition
+            // Sample HTML with footnote references
             string htmlContent = @"
 <!DOCTYPE html>
 <html>
 <head><title>Sample</title></head>
 <body>
-<p>This is a sentence with a footnote reference<sup id='fnref1'><a href='#fn1'>1</a></sup>.</p>
-<p>Another sentence with a second footnote<sup id='fnref2'><a href='#fn2'>2</a></sup>.</p>
-
-<hr/>
-<ol>
-<li id='fn1'>First footnote explanation.</li>
-<li id='fn2'>Second footnote explanation.</li>
+<p>This is a sentence with a footnote reference<a href=""#fn1"">[1]</a>.</p>
+<p>Another reference<a href=""#fn2"">[2]</a> in the text.</p>
+<ol id=""footnotes"">
+<li id=""fn1"">First footnote explanation.</li>
+<li id=""fn2"">Second footnote explanation.</li>
 </ol>
 </body>
 </html>";
 
-            // Load HTML document from string (inline content)
+            // Load HTML from string (use two‑argument constructor with a dummy base URI)
             var document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
 
-            // Find all footnote reference links (href starts with '#fn')
-            Aspose.Html.Collections.NodeList anchors = document.QuerySelectorAll("a[href^='#fn']");
+            // Select all footnote reference links (href starts with '#fn')
+            var footnoteLinks = document.QuerySelectorAll("a[href^='#fn']");
 
-            foreach (Aspose.Html.Dom.Element anchor in anchors)
+            foreach (Aspose.Html.Dom.Node linkNode in footnoteLinks)
             {
-                string href = anchor.GetAttribute("href");
-                if (string.IsNullOrEmpty(href) || !href.StartsWith("#"))
-                    continue;
+                var linkElement = linkNode as Aspose.Html.HTMLElement;
+                if (linkElement == null) continue;
+
+                string href = linkElement.GetAttribute("href"); // e.g., "#fn1"
+                if (string.IsNullOrEmpty(href) || !href.StartsWith("#")) continue;
 
                 string footnoteId = href.Substring(1); // remove leading '#'
-                Aspose.Html.Dom.Element footnoteElement = document.GetElementById(footnoteId) as Aspose.Html.Dom.Element;
-                if (footnoteElement == null)
-                    continue;
+                var footnoteItem = document.GetElementById(footnoteId) as Aspose.Html.HTMLElement;
+                if (footnoteItem == null) continue;
 
-                string footnoteText = footnoteElement.TextContent.Trim();
+                string footnoteText = footnoteItem.TextContent.Trim();
 
-                // Create inline explanatory text node
-                Aspose.Html.Dom.Text textNode = document.CreateTextNode($" ({footnoteText})");
+                // Create a text node with the footnote explanation
+                var textNode = document.CreateTextNode(footnoteText) as Aspose.Html.Dom.Text;
+                if (textNode == null) continue;
 
-                // Replace the anchor element with the text node
-                Aspose.Html.Dom.Node parent = anchor.ParentNode;
-                parent.ReplaceChild(textNode, anchor);
+                // Replace the link with the inline footnote text
+                var parent = linkElement.ParentNode;
+                if (parent != null)
+                {
+                    parent.ReplaceChild(textNode, linkElement);
+                }
             }
 
             // Save the modified HTML to a file
             string outputPath = Path.Combine(Directory.GetCurrentDirectory(), "output.html");
             document.Save(outputPath);
 
-            Console.WriteLine("Footnote references have been replaced with inline text.");
-            Console.WriteLine("Modified HTML saved at: " + outputPath);
+            // Output the resulting HTML to console
+            Console.WriteLine(document.DocumentElement.OuterHTML);
+            Console.WriteLine("Conversion completed. HTML saved at " + outputPath);
         }
         catch (Exception ex)
         {
-            Console.WriteLine("An error occurred: " + ex.Message);
+            Console.WriteLine("Error: " + ex.Message);
         }
     }
 }

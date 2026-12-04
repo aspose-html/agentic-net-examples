@@ -2,37 +2,39 @@
 
 using System;
 using System.IO;
+using System.Text;
+using Aspose.Html.Converters;
+using Aspose.Html.Dom;
+using Aspose.Html.Collections;
 
-public class Program
+class Program
 {
-    public static void Main()
+    static void Main()
     {
         try
         {
-            string sourcePath = "input.md";
-            string markdownContent = "- [ ] Task one\n- [x] Task two\n- Regular item";
-            File.WriteAllText(sourcePath, markdownContent);
+            // Sample markdown with task list items
+            string markdown = "- [ ] Task 1\n- [x] Task 2\n- Normal item";
 
-            Aspose.Html.HTMLDocument document = Aspose.Html.Converters.Converter.ConvertMarkdown(sourcePath);
-
-            var checkboxes = document.QuerySelectorAll("input[type=checkbox]");
-            foreach (Aspose.Html.Dom.Element cb in checkboxes)
+            // Convert markdown to HTMLDocument
+            using (MemoryStream stream = new MemoryStream(Encoding.UTF8.GetBytes(markdown)))
             {
-                if (cb.ParentNode != null)
+                Aspose.Html.HTMLDocument document = Aspose.Html.Converters.Converter.ConvertMarkdown(stream, "about:blank");
+
+                // Find all checkbox inputs inside list items and remove them
+                Aspose.Html.Collections.NodeList inputs = document.QuerySelectorAll("li input[type=checkbox]");
+                for (int i = 0; i < inputs.Length; i++)
                 {
-                    cb.ParentNode.RemoveChild(cb);
+                    Element input = inputs[i] as Element;
+                    if (input != null && input.ParentNode != null)
+                    {
+                        input.ParentNode.RemoveChild(input);
+                    }
                 }
+
+                // Output the resulting HTML
+                Console.WriteLine(document.DocumentElement.OuterHTML);
             }
-
-            Aspose.Html.Saving.MarkdownSaveOptions saveOptions = new Aspose.Html.Saving.MarkdownSaveOptions();
-            saveOptions.Features = Aspose.Html.Saving.MarkdownFeatures.Link | Aspose.Html.Saving.MarkdownFeatures.AutomaticParagraph;
-
-            string outputPath = "output.md";
-            document.Save(outputPath, saveOptions);
-
-            Console.WriteLine("Conversion completed. Output saved at " + outputPath);
-            Console.WriteLine("Resulting markdown:");
-            Console.WriteLine(File.ReadAllText(outputPath));
         }
         catch (Exception ex)
         {

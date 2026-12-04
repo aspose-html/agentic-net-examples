@@ -2,9 +2,11 @@
 
 using System;
 using System.IO;
+using System.Text;
 using System.Security.Cryptography;
-using Aspose.Html.Saving;
+using System.Globalization;
 using Aspose.Html.Converters;
+using Aspose.Html;
 
 class Program
 {
@@ -13,38 +15,85 @@ class Program
         try
         {
             // Define input and output paths
-            string inputMhtmlPath = "sample.mht";
-            string outputDocxPath = "output.docx";
+            string inputPath = "input.md";
+            string outputPath = "output.md";
+            string htmlOutputPath = "output.html";
 
-            // Create a minimal MHTML file
-            string mhtmlContent = "From: <test@example.com>\nSubject: Test\n\n<html><body>Hello, Aspose!</body></html>";
-            File.WriteAllText(inputMhtmlPath, mhtmlContent);
-
-            // Open the MHTML file as a stream
-            using (Stream inputStream = File.OpenRead(inputMhtmlPath))
+            // Ensure a sample markdown file exists
+            if (!File.Exists(inputPath))
             {
-                // Set DOCX save options
-                DocSaveOptions options = new DocSaveOptions();
-
-                // Convert MHTML to DOCX
-                Aspose.Html.Converters.Converter.ConvertMHTML(inputStream, options, outputDocxPath);
+                string sample = "# SAMPLE TITLE\n" +
+                                "Some content.\n" +
+                                "## ANOTHER HEADING\n" +
+                                "More content.\n" +
+                                "### Mixed Case Heading\n";
+                File.WriteAllText(inputPath, sample, Encoding.UTF8);
             }
 
-            // Compute SHA-256 hash of the generated DOCX file
-            byte[] fileBytes = File.ReadAllBytes(outputDocxPath);
+            // Read all lines from the markdown file
+            string[] lines = File.ReadAllLines(inputPath, Encoding.UTF8);
+            for (int i = 0; i < lines.Length; i++)
+            {
+                string line = lines[i];
+                // Check if the line starts with one or more '#'
+                int hashCount = 0;
+                while (hashCount < line.Length && line[hashCount] == '#')
+                    hashCount++;
+
+                if (hashCount > 0)
+                {
+                    // Extract the heading text after the hashes
+                    string remainder = line.Substring(hashCount).TrimStart();
+                    if (!string.IsNullOrEmpty(remainder))
+                    {
+                        // Determine if the heading text is all uppercase (ignoring non-letter characters)
+                        string lettersOnly = "";
+                        foreach (char c in remainder)
+                        {
+                            if (char.IsLetter(c))
+                                lettersOnly += c;
+                        }
+
+                        if (!string.IsNullOrEmpty(lettersOnly) && lettersOnly == lettersOnly.ToUpperInvariant())
+                        {
+                            // Convert to title case
+                            string lower = remainder.ToLowerInvariant();
+                            string title = CultureInfo.CurrentCulture.TextInfo.ToTitleCase(lower);
+                            // Reconstruct the line preserving original hash count
+                            lines[i] = new string('#', hashCount) + " " + title;
+                        }
+                    }
+                }
+            }
+
+            // Write the modified markdown to the output file
+            File.WriteAllLines(outputPath, lines, Encoding.UTF8);
+
+            // Compute SHA-256 hash of the output file
+            byte[] outputBytes = File.ReadAllBytes(outputPath);
             using (SHA256 sha256 = SHA256.Create())
             {
-                byte[] hashBytes = sha256.ComputeHash(fileBytes);
-                string hash = BitConverter.ToString(hashBytes).Replace("-", "").ToLowerInvariant();
+                byte[] hashBytes = sha256.ComputeHash(outputBytes);
+                StringBuilder sb = new StringBuilder();
+                foreach (byte b in hashBytes)
+                    sb.Append(b.ToString("x2"));
+                Console.WriteLine($"Modified markdown saved to: {outputPath}");
+                Console.WriteLine($"SHA-256 hash: {sb}");
+            }
 
-                // Print results
-                Console.WriteLine("Output DOCX Path: " + Path.GetFullPath(outputDocxPath));
-                Console.WriteLine("SHA-256 Hash: " + hash);
+            // Convert the modified markdown to HTML using Aspose.Html
+            using (MemoryStream mdStream = new MemoryStream(Encoding.UTF8.GetBytes(File.ReadAllText(outputPath, Encoding.UTF8))))
+            {
+                // ConvertMarkdown returns an HTMLDocument
+                Aspose.Html.HTMLDocument htmlDoc = Aspose.Html.Converters.Converter.ConvertMarkdown(mdStream, "about:blank");
+                // Save the HTML document
+                htmlDoc.Save(htmlOutputPath);
+                Console.WriteLine($"Converted HTML saved to: {htmlOutputPath}");
             }
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

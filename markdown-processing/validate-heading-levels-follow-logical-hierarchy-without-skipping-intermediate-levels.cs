@@ -6,7 +6,9 @@ using System.Collections.Generic;
 using System.Text.Json;
 using Aspose.Html;
 using Aspose.Html.Dom;
-using Aspose.Html.Accessibility;
+using Aspose.Html.Dom.Traversal;
+using Aspose.Html.Rendering;
+using Aspose.Html.Saving;
 
 class OutlineNode
 {
@@ -24,28 +26,39 @@ class Program
             string inputFolder = "InputHtml";
             string outputFolder = "OutputJson";
 
-            if (!Directory.Exists(inputFolder))
-                Directory.CreateDirectory(inputFolder);
             if (!Directory.Exists(outputFolder))
                 Directory.CreateDirectory(outputFolder);
 
-            // Create a sample HTML file if none exist
-            string[] existingFiles = Directory.GetFiles(inputFolder, "*.html");
-            if (existingFiles.Length == 0)
+            if (!Directory.Exists(inputFolder))
+                Directory.CreateDirectory(inputFolder);
+
+            // Create a minimal sample HTML file if none exist
+            if (Directory.GetFiles(inputFolder, "*.html").Length == 0)
             {
                 string samplePath = Path.Combine(inputFolder, "sample.html");
-                File.WriteAllText(samplePath, "<!DOCTYPE html><html><body><h1>Title</h1><h2>Section</h2><h4>Subsection (skipped h3)</h4></body></html>");
+                File.WriteAllText(samplePath,
+@"<html>
+<head><title>Sample</title></head>
+<body>
+<h1>Title</h1>
+<h2>Section</h2>
+<h3>Subsection</h3>
+<h2>Another Section</h2>
+<h4>Skipped Level Example</h4>
+</body>
+</html>");
             }
 
             foreach (string htmlPath in Directory.GetFiles(inputFolder, "*.html"))
             {
                 HTMLDocument document = new HTMLDocument(htmlPath);
                 var headings = document.QuerySelectorAll("h1, h2, h3, h4, h5, h6");
+
                 var root = new List<OutlineNode>();
                 var stack = new Stack<OutlineNode>();
+
                 int previousLevel = 0;
                 bool hierarchyValid = true;
-                List<string> warnings = new List<string>();
 
                 for (int i = 0; i < headings.Length; i++)
                 {
@@ -53,12 +66,9 @@ class Program
                     string tag = element.TagName.ToLower();
                     int level = int.Parse(tag.Substring(1));
 
-                    // Check hierarchy
-                    if (i > 0 && level > previousLevel + 1)
-                    {
+                    if (level > previousLevel + 1)
                         hierarchyValid = false;
-                        warnings.Add($"Heading level skip detected at line {i + 1}: {tag} follows level {previousLevel}.");
-                    }
+
                     previousLevel = level;
 
                     OutlineNode node = new OutlineNode
@@ -83,16 +93,13 @@ class Program
                 string jsonPath = Path.Combine(outputFolder, Path.GetFileNameWithoutExtension(htmlPath) + ".json");
                 File.WriteAllText(jsonPath, json);
 
-                Console.WriteLine($"Processed '{Path.GetFileName(htmlPath)}'. Hierarchy valid: {hierarchyValid}");
-                foreach (string warning in warnings)
-                {
-                    Console.WriteLine("Warning: " + warning);
-                }
+                if (!hierarchyValid)
+                    System.Console.WriteLine($"[Warning] Heading hierarchy violation detected in file: {htmlPath}");
             }
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
+            System.Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

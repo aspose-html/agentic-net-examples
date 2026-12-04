@@ -3,7 +3,6 @@
 using System;
 using System.IO;
 using System.Text;
-using System.Globalization;
 
 class Program
 {
@@ -11,60 +10,65 @@ class Program
     {
         try
         {
-            string inputFolder = "InputMarkdown";
-            string outputFolder = "OutputHtml";
+            // Sample markdown content with headings
+            string markdown = @"
+# this is a sample heading
+## another heading level two
+### third level heading
+Normal paragraph text.
+";
 
-            if (!Directory.Exists(inputFolder))
-                Directory.CreateDirectory(inputFolder);
-            if (!Directory.Exists(outputFolder))
-                Directory.CreateDirectory(outputFolder);
-
-            // Create a sample markdown file if none exist
-            if (Directory.GetFiles(inputFolder, "*.md").Length == 0)
+            // Convert markdown to HTMLDocument
+            byte[] markdownBytes = Encoding.UTF8.GetBytes(markdown);
+            using (var markdownStream = new MemoryStream(markdownBytes))
             {
-                string samplePath = Path.Combine(inputFolder, "sample.md");
-                File.WriteAllText(samplePath, "# sample heading\n## another heading\nRegular text line.");
-            }
+                Aspose.Html.HTMLDocument document = Aspose.Html.Converters.Converter.ConvertMarkdown(markdownStream, "about:blank");
 
-            foreach (string mdPath in Directory.GetFiles(inputFolder, "*.md"))
-            {
-                string markdown = File.ReadAllText(mdPath);
-                var sb = new StringBuilder();
-
-                foreach (string rawLine in markdown.Split('\n'))
+                // Process heading elements (h1 to h6)
+                for (int level = 1; level <= 6; level++)
                 {
-                    string line = rawLine.TrimEnd('\r');
-                    int hashCount = 0;
-                    while (hashCount < line.Length && line[hashCount] == '#')
-                        hashCount++;
-
-                    if (hashCount > 0 && hashCount < line.Length && char.IsWhiteSpace(line[hashCount]))
+                    string tagName = "h" + level;
+                    Aspose.Html.Collections.HTMLCollection headings = document.GetElementsByTagName(tagName);
+                    for (int i = 0; i < headings.Length; i++)
                     {
-                        string afterHashes = line.Substring(hashCount).TrimStart();
-                        string titleCased = CultureInfo.CurrentCulture.TextInfo.ToTitleCase(afterHashes.ToLower());
-                        string newLine = new string('#', hashCount) + " " + titleCased;
-                        sb.AppendLine(newLine);
-                    }
-                    else
-                    {
-                        sb.AppendLine(line);
+                        Aspose.Html.HTMLElement heading = headings[i] as Aspose.Html.HTMLElement;
+                        if (heading != null && !string.IsNullOrEmpty(heading.InnerHTML))
+                        {
+                            heading.InnerHTML = ToTitleCase(heading.InnerHTML);
+                        }
                     }
                 }
 
-                string processedMarkdown = sb.ToString();
+                // Convert the modified HTMLDocument back to markdown
+                string outputPath = "output.md";
+                var markdownOptions = new Aspose.Html.Saving.MarkdownSaveOptions();
+                Aspose.Html.Converters.Converter.ConvertHTML(document, markdownOptions, outputPath);
 
-                using (var stream = new MemoryStream(Encoding.UTF8.GetBytes(processedMarkdown)))
-                {
-                    Aspose.Html.HTMLDocument document = Aspose.Html.Converters.Converter.ConvertMarkdown(stream, "about:blank");
-                    string outputPath = Path.Combine(outputFolder, Path.GetFileNameWithoutExtension(mdPath) + ".html");
-                    document.Save(outputPath);
-                    Console.WriteLine("Converted: " + outputPath);
-                }
+                Console.WriteLine("Conversion completed. HTML saved at " + outputPath);
             }
         }
         catch (Exception ex)
         {
             Console.WriteLine("Error: " + ex.Message);
         }
+    }
+
+    static string ToTitleCase(string input)
+    {
+        if (string.IsNullOrWhiteSpace(input))
+            return input;
+
+        var words = input.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        for (int i = 0; i < words.Length; i++)
+        {
+            string word = words[i];
+            if (word.Length > 0)
+            {
+                string firstChar = char.ToUpperInvariant(word[0]).ToString();
+                string rest = word.Length > 1 ? word.Substring(1).ToLowerInvariant() : string.Empty;
+                words[i] = firstChar + rest;
+            }
+        }
+        return string.Join(' ', words);
     }
 }

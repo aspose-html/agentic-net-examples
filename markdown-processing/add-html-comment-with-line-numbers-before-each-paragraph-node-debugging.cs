@@ -2,6 +2,10 @@
 
 using System;
 using System.IO;
+using Aspose.Html;
+using Aspose.Html.Collections;
+using Aspose.Html.Dom;
+using Aspose.Html.Dom;
 
 class Program
 {
@@ -12,41 +16,51 @@ class Program
             string inputPath = "input.html";
             string outputPath = "output.html";
 
+            // Create a minimal sample HTML file if it does not exist
             if (!File.Exists(inputPath))
             {
-                File.WriteAllText(inputPath, "<html><body><p>First paragraph.</p><div><p>Second paragraph.</p></div></body></html>");
+                File.WriteAllText(inputPath,
+@"<!DOCTYPE html>
+<html>
+<head><title>Sample</title></head>
+<body>
+<p>First paragraph.</p>
+<p>Second paragraph.</p>
+<p>Third paragraph.</p>
+</body>
+</html>");
             }
 
-            var document = new Aspose.Html.HTMLDocument(inputPath);
+            // Load the HTML document
+            HTMLDocument document = new HTMLDocument(inputPath);
 
-            int paragraphIndex = 1;
-            AddParagraphComments(document.DocumentElement, document, ref paragraphIndex);
+            // Get all paragraph elements
+            HTMLCollection paragraphs = document.GetElementsByTagName("p");
 
+            // Insert a comment with line numbers before each paragraph
+            for (int i = 0; i < paragraphs.Length; i++)
+            {
+                // Cast the node to HTMLElement
+                HTMLElement paragraph = paragraphs[i] as HTMLElement;
+                if (paragraph == null)
+                    continue;
+
+                // Create comment node
+                Comment comment = document.CreateComment($"Line {i + 1}");
+
+                // Insert comment before the paragraph
+                Node parent = paragraph.ParentNode;
+                parent.InsertBefore(comment, paragraph);
+            }
+
+            // Save the modified document
             document.Save(outputPath);
-            Console.WriteLine($"Document saved to {outputPath}");
+
+            Console.WriteLine($"Document processed and saved to '{outputPath}'.");
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error: {ex.Message}");
-        }
-    }
-
-    static void AddParagraphComments(Aspose.Html.Dom.Node node, Aspose.Html.HTMLDocument doc, ref int index)
-    {
-        var child = node.FirstChild;
-        while (child != null)
-        {
-            var next = child.NextSibling;
-
-            if (child.NodeName == "p")
-            {
-                var comment = doc.CreateComment($" Paragraph {index} ");
-                node.InsertBefore(comment, child);
-                index++;
-            }
-
-            AddParagraphComments(child, doc, ref index);
-            child = next;
+            Console.WriteLine("An error occurred: " + ex.Message);
         }
     }
 }

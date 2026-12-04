@@ -2,9 +2,6 @@
 
 using System;
 using System.IO;
-using Aspose.Html;
-using Aspose.Html.Converters;
-using Aspose.Html.Saving;
 
 class Program
 {
@@ -13,36 +10,38 @@ class Program
         try
         {
             // Prepare sample markdown files
-            string doc1Path = "doc1.md";
-            string doc2Path = "doc2.md";
-            string mergedPath = "merged.md";
+            string mdPath1 = "doc1.md";
+            string mdPath2 = "doc2.md";
+            File.WriteAllText(mdPath1, "# Title One\n\nContent of the first document.\n");
+            File.WriteAllText(mdPath2, "## Title Two\n\nContent of the second document.\n");
 
-            File.WriteAllText(doc1Path, "# Document 1\n\nThis is the first document.\n");
-            File.WriteAllText(doc2Path, "# Document 2\n\nThis is the second document.\n");
+            // Convert markdown files to HTML documents
+            Aspose.Html.HTMLDocument doc1 = Aspose.Html.Converters.Converter.ConvertMarkdown(mdPath1);
+            Aspose.Html.HTMLDocument doc2 = Aspose.Html.Converters.Converter.ConvertMarkdown(mdPath2);
 
-            // Load markdown files into HTML documents
-            HTMLDocument doc1 = Aspose.Html.Converters.Converter.ConvertMarkdown(doc1Path);
-            HTMLDocument doc2 = Aspose.Html.Converters.Converter.ConvertMarkdown(doc2Path);
+            // Extract body inner HTML
+            string bodyHtml1 = ((Aspose.Html.HTMLElement)doc1.Body).InnerHTML;
+            string bodyHtml2 = ((Aspose.Html.HTMLElement)doc2.Body).InnerHTML;
 
-            // Create a new document to hold the merged content
-            HTMLDocument mergedDoc = new HTMLDocument();
+            // Merge HTML with a separator comment
+            string mergedHtmlContent = $"<html><head></head><body>{bodyHtml1}<!-- Separator -->{bodyHtml2}</body></html>";
 
-            // Append content of the first document
-            mergedDoc.Body.AppendChild(mergedDoc.ImportNode(doc1.Body, true));
+            // Create a new HTML document from merged content
+            Aspose.Html.HTMLDocument mergedDoc = new Aspose.Html.HTMLDocument(mergedHtmlContent, "about:blank");
 
-            // Insert a separator comment
-            var separatorComment = mergedDoc.CreateComment(" Separator ");
-            mergedDoc.Body.AppendChild(separatorComment);
+            // Save merged HTML to a temporary file
+            string mergedHtmlPath = "merged.html";
+            mergedDoc.Save(mergedHtmlPath);
 
-            // Append content of the second document
-            mergedDoc.Body.AppendChild(mergedDoc.ImportNode(doc2.Body, true));
+            // Prepare Markdown save options
+            Aspose.Html.Saving.MarkdownSaveOptions mdOptions = new Aspose.Html.Saving.MarkdownSaveOptions();
+            mdOptions.Features = Aspose.Html.Saving.MarkdownFeatures.Link | Aspose.Html.Saving.MarkdownFeatures.AutomaticParagraph;
 
-            // Save the merged document as Markdown
-            MarkdownSaveOptions options = new MarkdownSaveOptions();
-            options.Features = MarkdownFeatures.Link | MarkdownFeatures.AutomaticParagraph;
-            mergedDoc.Save(mergedPath, options);
+            // Convert merged HTML to Markdown
+            string mergedMdPath = "merged.md";
+            Aspose.Html.Converters.Converter.ConvertHTML(mergedHtmlPath, mdOptions, mergedMdPath);
 
-            Console.WriteLine("Merged markdown saved to: " + Path.GetFullPath(mergedPath));
+            Console.WriteLine("Merged markdown file created at: " + Path.GetFullPath(mergedMdPath));
         }
         catch (Exception ex)
         {

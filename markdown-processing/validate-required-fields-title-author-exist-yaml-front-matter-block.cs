@@ -1,7 +1,6 @@
 // Validate that required fields like title and author exist in the YAML front‑matter block.
 
 using System;
-using System.Collections.Generic;
 
 class Program
 {
@@ -9,79 +8,74 @@ class Program
     {
         try
         {
-            // Sample HTML content with YAML front‑matter
-            string htmlContent = @"---
-title: Sample Title
-author: Jane Doe
----
-<html>
-<head><title>Test Document</title></head>
-<body><p>Hello, World!</p></body>
-</html>";
-
-            // Extract YAML front‑matter block
-            string frontMatter = ExtractFrontMatter(htmlContent);
-
-            if (string.IsNullOrEmpty(frontMatter))
+            // Prepare a sample HTML file with YAML front‑matter
+            string inputPath = "sample.html";
+            if (!System.IO.File.Exists(inputPath))
             {
-                Console.WriteLine("No YAML front‑matter block found.");
+                string sampleContent = "---\ntitle: Sample Title\nauthor: John Doe\n---\n<html><body><h1>Hello World</h1></body></html>";
+                System.IO.File.WriteAllText(inputPath, sampleContent);
+            }
+
+            // Load the document using Aspose.Html
+            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(inputPath);
+
+            // Read raw file content to inspect YAML front‑matter
+            string fileContent = System.IO.File.ReadAllText(inputPath);
+            bool hasTitle = false;
+            bool hasAuthor = false;
+
+            if (fileContent.StartsWith("---"))
+            {
+                int endIndex = fileContent.IndexOf("---", 3);
+                if (endIndex != -1)
+                {
+                    string yamlBlock = fileContent.Substring(3, endIndex - 3);
+                    string[] lines = yamlBlock.Split(new[] { '\n', '\r' }, StringSplitOptions.RemoveEmptyEntries);
+                    foreach (string line in lines)
+                    {
+                        string trimmed = line.Trim();
+                        if (trimmed.StartsWith("title:"))
+                            hasTitle = true;
+                        if (trimmed.StartsWith("author:"))
+                            hasAuthor = true;
+                    }
+                }
+            }
+
+            if (hasTitle && hasAuthor)
+            {
+                Console.WriteLine("YAML front‑matter contains required fields (title and author).");
             }
             else
             {
-                // Validate required fields
-                bool hasTitle = false;
-                bool hasAuthor = false;
-
-                string[] lines = frontMatter.Split(new[] { '\n', '\r' }, StringSplitOptions.RemoveEmptyEntries);
-                foreach (string line in lines)
-                {
-                    string trimmed = line.Trim();
-                    if (trimmed.StartsWith("title:", StringComparison.OrdinalIgnoreCase))
-                        hasTitle = true;
-                    else if (trimmed.StartsWith("author:", StringComparison.OrdinalIgnoreCase))
-                        hasAuthor = true;
-                }
-
-                if (hasTitle && hasAuthor)
-                {
-                    Console.WriteLine("Validation succeeded: both title and author are present.");
-                }
-                else
-                {
-                    if (!hasTitle)
-                        Console.WriteLine("Validation error: missing required field 'title'.");
-                    if (!hasAuthor)
-                        Console.WriteLine("Validation error: missing required field 'author'.");
-                }
+                Console.WriteLine("Missing required fields in YAML front‑matter:");
+                if (!hasTitle) Console.WriteLine("- title");
+                if (!hasAuthor) Console.WriteLine("- author");
             }
 
-            // Load the HTML document using Aspose.Html (demonstration purpose)
-            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank"))
+            // Optional: run accessibility validation on the loaded document
+            Aspose.Html.Accessibility.WebAccessibility webAccessibility = new Aspose.Html.Accessibility.WebAccessibility();
+            Aspose.Html.Accessibility.AccessibilityValidator validator = webAccessibility.CreateValidator(Aspose.Html.Accessibility.ValidationBuilder.All);
+            Aspose.Html.Accessibility.Results.ValidationResult validationResult = validator.Validate(document);
+
+            if (!validationResult.Success)
             {
-                // Document loaded successfully; further processing can be done here.
-                Console.WriteLine("HTML document loaded. Title element text: " + document.Title);
+                foreach (Aspose.Html.Accessibility.Results.RuleValidationResult detail in validationResult.Details)
+                {
+                    if (!detail.Success)
+                    {
+                        Console.WriteLine($"{detail.Rule.Code}: {detail.Rule.Description}");
+                        foreach (Aspose.Html.Accessibility.ITechniqueResult tech in detail.Errors)
+                        {
+                            Console.WriteLine($"  Error: {tech.Error.ErrorMessage}");
+                        }
+                    }
+                }
             }
         }
         catch (Exception ex)
         {
-            Console.WriteLine("An error occurred: " + ex.Message);
+            Console.WriteLine($"Error: {ex.Message}");
         }
-    }
-
-    private static string ExtractFrontMatter(string content)
-    {
-        const string delimiter = "---";
-        int start = content.IndexOf(delimiter);
-        if (start != 0)
-            return null;
-
-        int end = content.IndexOf(delimiter, start + delimiter.Length);
-        if (end == -1)
-            return null;
-
-        // Extract between the two delimiters, excluding them
-        int frontStart = start + delimiter.Length;
-        string frontMatter = content.Substring(frontStart, end - frontStart).Trim();
-        return frontMatter;
     }
 }

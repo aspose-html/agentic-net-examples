@@ -8,33 +8,42 @@ class Program
     {
         try
         {
-            string htmlTemplate = "<!DOCTYPE html><html><body><ul><li><input type=\"checkbox\"/> Task 1</li><li><input type=\"checkbox\" checked/> Task 2</li></ul></body></html>";
-            string baseUri = "about:blank";
+            string htmlTemplate = @"<!DOCTYPE html>
+<html>
+<head><title>Task List</title></head>
+<body>
+<ul>
+<li><input type=""checkbox""/> Task 1</li>
+<li><input type=""checkbox"" checked/> Task 2</li>
+<li><input type=""checkbox""/> Task 3</li>
+</ul>
+</body>
+</html>";
+            bool isChecked = true;
+            string outputPath = "output.html";
 
-            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlTemplate, baseUri))
+            // Load the HTML from the string using the two‑argument constructor
+            Aspose.Html.HTMLDocument templateDocument = new Aspose.Html.HTMLDocument(htmlTemplate, "about:blank");
+
+            // Find all <input> elements
+            Aspose.Html.Collections.HTMLCollection inputs = templateDocument.GetElementsByTagName("input");
+
+            for (int i = 0; i < inputs.Length; i++)
             {
-                var inputs = document.GetElementsByTagName("input");
-                for (int i = 0; i < inputs.Length; i++)
+                Aspose.Html.HTMLInputElement input = inputs[i] as Aspose.Html.HTMLInputElement;
+                if (input != null && string.Equals(input.GetAttribute("type"), "checkbox", StringComparison.OrdinalIgnoreCase))
                 {
-                    Aspose.Html.HTMLInputElement input = inputs[i] as Aspose.Html.HTMLInputElement;
-                    if (input != null)
-                    {
-                        string typeAttr = input.GetAttribute("type");
-                        if (!string.IsNullOrEmpty(typeAttr) && typeAttr.Equals("checkbox", StringComparison.OrdinalIgnoreCase))
-                        {
-                            input.Checked = !input.Checked;
-                        }
-                    }
+                    input.Checked = isChecked;
                 }
-
-                string outputPath = "output.html";
-                document.Save(outputPath);
-                Console.WriteLine($"Modified HTML saved to: {outputPath}");
             }
+
+            // Save the modified document
+            templateDocument.Save(outputPath);
+            Console.WriteLine($"Document saved to '{outputPath}'.");
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error: {ex.Message}");
+            Console.WriteLine("An error occurred: " + ex.Message);
         }
     }
 }

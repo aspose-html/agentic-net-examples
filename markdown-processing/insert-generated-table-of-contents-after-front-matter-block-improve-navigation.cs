@@ -8,60 +8,58 @@ class Program
     {
         try
         {
-            // Create a new HTML document
-            Aspose.Html.HTMLDocument doc = new Aspose.Html.HTMLDocument();
-            Aspose.Html.HTMLElement body = doc.Body;
+            string outputPath = "output.html";
 
-            // Front‑matter heading (h1)
-            Aspose.Html.HTMLHeadingElement h1 = (Aspose.Html.HTMLHeadingElement)doc.CreateElement("h1");
-            h1.SetAttribute("id", "intro");
+            var doc = new Aspose.Html.HTMLDocument();
+            var body = doc.Body;
+
+            // Front‑matter heading
+            var h1 = (Aspose.Html.HTMLHeadingElement)doc.CreateElement("h1");
+            h1.SetAttribute("id", "front-matter");
             h1.AppendChild(doc.CreateTextNode("Document Title"));
             body.AppendChild(h1);
 
-            // Sections (h2)
-            Aspose.Html.HTMLHeadingElement h2Section1 = (Aspose.Html.HTMLHeadingElement)doc.CreateElement("h2");
-            h2Section1.SetAttribute("id", "section1");
-            h2Section1.AppendChild(doc.CreateTextNode("Section 1"));
-            body.AppendChild(h2Section1);
+            // Sample sections
+            for (int i = 1; i <= 3; i++)
+            {
+                var h2 = (Aspose.Html.HTMLHeadingElement)doc.CreateElement("h2");
+                string headingId = $"section{i}";
+                h2.SetAttribute("id", headingId);
+                h2.AppendChild(doc.CreateTextNode($"Section {i}"));
+                body.AppendChild(h2);
 
-            Aspose.Html.HTMLHeadingElement h2Section2 = (Aspose.Html.HTMLHeadingElement)doc.CreateElement("h2");
-            h2Section2.SetAttribute("id", "section2");
-            h2Section2.AppendChild(doc.CreateTextNode("Section 2"));
-            body.AppendChild(h2Section2);
+                var p = (Aspose.Html.HTMLParagraphElement)doc.CreateElement("p");
+                p.AppendChild(doc.CreateTextNode($"Content for section {i}."));
+                body.AppendChild(p);
+            }
 
-            // Generate Table of Contents (ul)
-            Aspose.Html.HTMLElement ul = (Aspose.Html.HTMLElement)doc.CreateElement("ul");
+            // Generate Table of Contents
+            var tocUl = (Aspose.Html.HTMLElement)doc.CreateElement("ul");
+            var h2Collection = doc.GetElementsByTagName("h2");
+            for (int i = 0; i < h2Collection.Length; i++)
+            {
+                var heading = (Aspose.Html.HTMLHeadingElement)h2Collection[i];
+                var li = (Aspose.Html.HTMLElement)doc.CreateElement("li");
+                var a = (Aspose.Html.HTMLAnchorElement)doc.CreateElement("a");
+                a.SetAttribute("href", $"#{heading.GetAttribute("id")}");
+                a.AppendChild(doc.CreateTextNode(heading.TextContent));
+                li.AppendChild(a);
+                tocUl.AppendChild(li);
+            }
 
-            // TOC entry for Section 1
-            Aspose.Html.HTMLElement li1 = (Aspose.Html.HTMLElement)doc.CreateElement("li");
-            Aspose.Html.HTMLAnchorElement a1 = (Aspose.Html.HTMLAnchorElement)doc.CreateElement("a");
-            a1.SetAttribute("href", "#section1");
-            a1.AppendChild(doc.CreateTextNode("Section 1"));
-            li1.AppendChild(a1);
-            ul.AppendChild(li1);
-
-            // TOC entry for Section 2
-            Aspose.Html.HTMLElement li2 = (Aspose.Html.HTMLElement)doc.CreateElement("li");
-            Aspose.Html.HTMLAnchorElement a2 = (Aspose.Html.HTMLAnchorElement)doc.CreateElement("a");
-            a2.SetAttribute("href", "#section2");
-            a2.AppendChild(doc.CreateTextNode("Section 2"));
-            li2.AppendChild(a2);
-            ul.AppendChild(li2);
-
-            // Insert TOC after the front‑matter heading
-            Aspose.Html.Dom.Node nextSibling = h1.NextSibling;
-            if (nextSibling != null)
-                body.InsertBefore(ul, nextSibling);
+            // Insert TOC after front‑matter
+            var firstChild = body.FirstChild;
+            if (firstChild != null && firstChild.NextSibling != null)
+                body.InsertBefore(tocUl, firstChild.NextSibling);
             else
-                body.AppendChild(ul);
+                body.AppendChild(tocUl);
 
-            // Save the document
-            string outputPath = "output.html";
             doc.Save(outputPath);
+            Console.WriteLine($"HTML document saved to {outputPath}");
         }
-        catch (System.Exception ex)
+        catch (Exception ex)
         {
-            System.Console.WriteLine(ex.Message);
+            Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

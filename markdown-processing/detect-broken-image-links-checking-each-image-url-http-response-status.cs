@@ -1,10 +1,6 @@
 // Detect broken image links by checking each image URL's HTTP response status.
 
 using System;
-using System.Collections.Generic;
-using Aspose.Html;
-using Aspose.Html.Dom;
-using Aspose.Html.Net;
 
 class Program
 {
@@ -12,46 +8,55 @@ class Program
     {
         try
         {
-            // Sample HTML with image tags
-            string htmlContent = "<html><body>" +
-                                 "<img src='https://example.com/valid-image.jpg' />" +
-                                 "<img src='https://example.com/missing-image.jpg' />" +
-                                 "</body></html>";
+            // Sample HTML with image links
+            string html = "<html><body>" +
+                          "<img src='https://example.com/valid-image.png'/>" +
+                          "<img src='https://example.com/missing-image.png'/>" +
+                          "<img src='https://nonexistent.domain/image.jpg'/>" +
+                          "</body></html>";
 
-            // Load HTML document (inline content)
-            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
+            // Load HTML from string (use two‑argument constructor)
+            var document = new Aspose.Html.HTMLDocument(html, "about:blank");
 
-            List<string> brokenLinks = new List<string>();
+            // Get all image elements
+            var images = document.Images; // HTMLCollection
 
-            // Iterate over all <img> elements
-            foreach (Element imgElement in document.GetElementsByTagName("img"))
+            // List to store broken links
+            System.Collections.Generic.List<string> brokenLinks = new System.Collections.Generic.List<string>();
+
+            using (var httpClient = new System.Net.Http.HttpClient())
             {
-                string src = imgElement.GetAttribute("src");
-                if (string.IsNullOrEmpty(src))
-                    continue;
-
-                // Create request for the image URL
-                RequestMessage request = new RequestMessage(src);
-                ResponseMessage response = document.Context.Network.Send(request);
-
-                if ((int)response.StatusCode >= 400)
+                for (int i = 0; i < images.Length; i++)
                 {
-                    brokenLinks.Add(src);
+                    var img = images[i] as Aspose.Html.HTMLImageElement;
+                    if (img == null) continue;
+
+                    string src = img.Src;
+                    if (string.IsNullOrEmpty(src)) continue;
+
+                    // Process only absolute HTTP/HTTPS URLs
+                    if (!src.StartsWith("http", StringComparison.OrdinalIgnoreCase))
+                        continue;
+
+                    try
+                    {
+                        var response = httpClient.GetAsync(src).Result;
+                        if (!response.IsSuccessStatusCode)
+                        {
+                            brokenLinks.Add(src + " - Status: " + ((int)response.StatusCode));
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        brokenLinks.Add(src + " - Exception: " + ex.Message);
+                    }
                 }
             }
 
-            // Output results
-            if (brokenLinks.Count == 0)
+            Console.WriteLine("Broken image links:");
+            foreach (var link in brokenLinks)
             {
-                Console.WriteLine("No broken image links found.");
-            }
-            else
-            {
-                Console.WriteLine("Broken image links:");
-                foreach (string url in brokenLinks)
-                {
-                    Console.WriteLine(url);
-                }
+                Console.WriteLine(link);
             }
         }
         catch (Exception ex)

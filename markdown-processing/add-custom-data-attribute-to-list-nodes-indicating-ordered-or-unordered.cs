@@ -1,62 +1,78 @@
 // Add a custom data attribute to list nodes indicating whether they are ordered or unordered.
 
+using System;
+
 class Program
 {
     static void Main()
     {
         try
         {
-            var document = new Aspose.Html.HTMLDocument();
-            var body = document.Body;
+            // Create a new HTML document
+            Aspose.Html.HTMLDocument doc = new Aspose.Html.HTMLDocument();
 
-            var h1 = (Aspose.Html.HTMLHeadingElement)document.CreateElement("h1");
+            // Get the body element
+            Aspose.Html.HTMLElement body = doc.Body;
+
+            // Add a heading
+            Aspose.Html.HTMLHeadingElement h1 = (Aspose.Html.HTMLHeadingElement)doc.CreateElement("h1");
             h1.SetAttribute("id", "title");
-            h1.AppendChild(document.CreateTextNode("Sample Document"));
+            h1.AppendChild(doc.CreateTextNode("Sample Document"));
             body.AppendChild(h1);
 
-            var h2 = (Aspose.Html.HTMLHeadingElement)document.CreateElement("h2");
+            // Add a subheading
+            Aspose.Html.HTMLHeadingElement h2 = (Aspose.Html.HTMLHeadingElement)doc.CreateElement("h2");
             h2.SetAttribute("id", "subtitle");
-            h2.AppendChild(document.CreateTextNode("List Example"));
+            h2.AppendChild(doc.CreateTextNode("Lists Example"));
             body.AppendChild(h2);
 
-            var ul = (Aspose.Html.HTMLElement)document.CreateElement("ul");
+            // Create an unordered list
+            Aspose.Html.HTMLElement ul = (Aspose.Html.HTMLElement)doc.CreateElement("ul");
             ul.SetAttribute("data-list-type", "unordered");
 
-            var li1 = (Aspose.Html.HTMLElement)document.CreateElement("li");
-            var a1 = (Aspose.Html.HTMLAnchorElement)document.CreateElement("a");
-            a1.SetAttribute("href", "https://example.com/1");
-            a1.AppendChild(document.CreateTextNode("Item 1"));
+            // First list item
+            Aspose.Html.HTMLElement li1 = (Aspose.Html.HTMLElement)doc.CreateElement("li");
+            Aspose.Html.HTMLAnchorElement a1 = (Aspose.Html.HTMLAnchorElement)doc.CreateElement("a");
+            a1.SetAttribute("href", "https://example.com/item1");
+            a1.AppendChild(doc.CreateTextNode("Item 1"));
             li1.AppendChild(a1);
             ul.AppendChild(li1);
 
-            var li2 = (Aspose.Html.HTMLElement)document.CreateElement("li");
-            var a2 = (Aspose.Html.HTMLAnchorElement)document.CreateElement("a");
-            a2.SetAttribute("href", "https://example.com/2");
-            a2.AppendChild(document.CreateTextNode("Item 2"));
+            // Second list item
+            Aspose.Html.HTMLElement li2 = (Aspose.Html.HTMLElement)doc.CreateElement("li");
+            Aspose.Html.HTMLAnchorElement a2 = (Aspose.Html.HTMLAnchorElement)doc.CreateElement("a");
+            a2.SetAttribute("href", "https://example.com/item2");
+            a2.AppendChild(doc.CreateTextNode("Item 2"));
             li2.AppendChild(a2);
             ul.AppendChild(li2);
 
-            var firstChild = body.FirstChild;
+            // Create an ordered list
+            Aspose.Html.HTMLElement ol = (Aspose.Html.HTMLElement)doc.CreateElement("ol");
+            ol.SetAttribute("data-list-type", "ordered");
+
+            // First ordered list item
+            Aspose.Html.HTMLElement li3 = (Aspose.Html.HTMLElement)doc.CreateElement("li");
+            li3.AppendChild(doc.CreateTextNode("First"));
+            ol.AppendChild(li3);
+
+            // Second ordered list item
+            Aspose.Html.HTMLElement li4 = (Aspose.Html.HTMLElement)doc.CreateElement("li");
+            li4.AppendChild(doc.CreateTextNode("Second"));
+            ol.AppendChild(li4);
+
+            // Insert the unordered list before the first child of body, if any
+            Aspose.Html.Dom.Node firstChild = body.FirstChild;
             if (firstChild != null)
                 body.InsertBefore(ul, firstChild);
             else
                 body.AppendChild(ul);
 
-            var ol = (Aspose.Html.HTMLElement)document.CreateElement("ol");
-            ol.SetAttribute("data-list-type", "ordered");
-
-            var li3 = (Aspose.Html.HTMLElement)document.CreateElement("li");
-            li3.AppendChild(document.CreateTextNode("Ordered Item 1"));
-            ol.AppendChild(li3);
-
-            var li4 = (Aspose.Html.HTMLElement)document.CreateElement("li");
-            li4.AppendChild(document.CreateTextNode("Ordered Item 2"));
-            ol.AppendChild(li4);
-
+            // Append the ordered list after the unordered list
             body.AppendChild(ol);
 
-            var outputPath = "output.html";
-            document.Save(outputPath);
+            // Save the document
+            string outputPath = "output.html";
+            doc.Save(outputPath);
         }
         catch (System.Exception ex)
         {

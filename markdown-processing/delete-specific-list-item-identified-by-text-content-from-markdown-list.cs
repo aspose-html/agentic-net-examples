@@ -2,9 +2,9 @@
 
 using System;
 using System.IO;
-using Aspose.Html;
-using Aspose.Html.Collections;
-using Aspose.Html.Dom;
+using System.Text;
+using Aspose.Html.Converters;
+using Aspose.Html.Saving;
 
 class Program
 {
@@ -12,39 +12,50 @@ class Program
     {
         try
         {
-            string inputPath = "input.md";
-            string outputPath = "output.md";
+            // Sample markdown content
+            string markdown = @"
+# Sample List
 
-            // Create a minimal markdown file if it does not exist
-            if (!File.Exists(inputPath))
+- Apple
+- Banana
+- Cherry
+- Date
+";
+
+            // Convert markdown to HTMLDocument
+            using (var markdownStream = new MemoryStream(Encoding.UTF8.GetBytes(markdown)))
             {
-                string sampleMarkdown = "# Sample List\n\n- Item 1\n- Item 2\n- Item 3\n";
-                File.WriteAllText(inputPath, sampleMarkdown);
-            }
+                var htmlDoc = Aspose.Html.Converters.Converter.ConvertMarkdown(markdownStream, "about:blank");
 
-            // Load the markdown document
-            HTMLDocument document = new HTMLDocument(inputPath);
+                // Target text to remove
+                string targetText = "Cherry";
 
-            // Find all list items (<li>) and remove the one with specific text
-            HTMLCollection listItems = document.GetElementsByTagName("li");
-            for (int i = listItems.Length - 1; i >= 0; i--)
-            {
-                Element li = (Element)listItems[i];
-                if (li.TextContent != null && li.TextContent.Trim() == "Item 2")
+                // Find and remove matching <li> elements
+                var listItems = htmlDoc.GetElementsByTagName("li");
+                for (int i = listItems.Length - 1; i >= 0; i--)
                 {
-                    if (li.ParentNode != null)
+                    var li = listItems[i] as Aspose.Html.Dom.Element;
+                    if (li != null && li.TextContent.Trim().Equals(targetText, StringComparison.OrdinalIgnoreCase))
                     {
-                        li.ParentNode.RemoveChild(li);
+                        var parent = li.ParentNode;
+                        if (parent != null)
+                        {
+                            parent.RemoveChild(li);
+                        }
                     }
                 }
-            }
 
-            // Save the modified document back to markdown
-            document.Save(outputPath);
+                // Save the modified document back to markdown
+                string outputPath = "output.md";
+                var mdOptions = new MarkdownSaveOptions();
+                Aspose.Html.Converters.Converter.ConvertHTML(htmlDoc, mdOptions, outputPath);
+
+                Console.WriteLine($"Modified markdown saved to: {outputPath}");
+            }
         }
-        catch (Exception ex)
+        catch (System.Exception ex)
         {
-            Console.WriteLine(ex.Message);
+            System.Console.WriteLine(ex.Message);
         }
     }
 }

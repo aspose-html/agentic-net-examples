@@ -2,7 +2,7 @@
 
 using System;
 using System.IO;
-using System.Collections.Generic;
+using System.Xml;
 
 class Program
 {
@@ -10,74 +10,64 @@ class Program
     {
         try
         {
-            // Prepare output directory
-            string outputDir = Path.Combine(Directory.GetCurrentDirectory(), "Output");
-            Directory.CreateDirectory(outputDir);
+            // Define file paths
+            string sourcePath = "sample.md";
+            string outputHtml = "output.html";
+            string reportPath = "report.xml";
 
-            // Create original markdown file
-            string originalPath = Path.Combine(outputDir, "original.md");
-            string originalContent = "# Title\n\nThis is a paragraph.\n\n- Item 1\n- Item 2\n";
-            File.WriteAllText(originalPath, originalContent);
+            // Create a sample Markdown file
+            string markdownContent = "# Title\n\nSome introductory text.\n\n## Section 1\n\n- Item 1\n- Item 2\n\n![Sample Image](image.png)\n\n[Example Link](https://example.com)";
+            File.WriteAllText(sourcePath, markdownContent);
 
-            // Create modified markdown file
-            string modifiedPath = Path.Combine(outputDir, "modified.md");
-            string modifiedContent = "# Title\n\nThis is a paragraph.\n\n- Item 1\n- Item 2\n\n## New Section\n\nAdded a [link](https://example.com).\n\n![Alt](image.png)\n";
-            File.WriteAllText(modifiedPath, modifiedContent);
+            // Convert Markdown to HTMLDocument
+            Aspose.Html.HTMLDocument document = Aspose.Html.Converters.Converter.ConvertMarkdown(sourcePath);
 
-            // Convert markdown files to HTML documents
-            Aspose.Html.HTMLDocument originalDoc = Aspose.Html.Converters.Converter.ConvertMarkdown(originalPath);
-            Aspose.Html.HTMLDocument modifiedDoc = Aspose.Html.Converters.Converter.ConvertMarkdown(modifiedPath);
+            // Save the HTML output
+            document.Save(outputHtml);
 
-            // Helper to count elements by tag name
-            int CountElements(Aspose.Html.HTMLDocument doc, string tagName)
+            // Count various elements in the generated HTML
+            int headingCount = 0;
+            for (int i = 1; i <= 6; i++)
             {
-                var collection = doc.GetElementsByTagName(tagName);
-                return collection.Length;
+                string tag = "h" + i;
+                headingCount += document.GetElementsByTagName(tag).Length;
             }
+            int linkCount = document.GetElementsByTagName("a").Length;
+            int imageCount = document.GetElementsByTagName("img").Length;
+            int listCount = document.GetElementsByTagName("ul").Length + document.GetElementsByTagName("ol").Length;
 
-            // Count headings (h1-h6)
-            int CountHeadings(Aspose.Html.HTMLDocument doc)
-            {
-                int total = 0;
-                for (int i = 1; i <= 6; i++)
-                {
-                    total += CountElements(doc, "h" + i);
-                }
-                return total;
-            }
+            // Build XML report
+            XmlDocument xmlDoc = new XmlDocument();
+            XmlElement root = xmlDoc.CreateElement("Report");
+            xmlDoc.AppendChild(root);
 
-            // Gather counts
-            int originalHeadings = CountHeadings(originalDoc);
-            int modifiedHeadings = CountHeadings(modifiedDoc);
+            XmlElement headingsElem = xmlDoc.CreateElement("Headings");
+            headingsElem.SetAttribute("count", headingCount.ToString());
+            root.AppendChild(headingsElem);
 
-            int originalLinks = CountElements(originalDoc, "a");
-            int modifiedLinks = CountElements(modifiedDoc, "a");
+            XmlElement linksElem = xmlDoc.CreateElement("Links");
+            linksElem.SetAttribute("count", linkCount.ToString());
+            root.AppendChild(linksElem);
 
-            int originalImages = CountElements(originalDoc, "img");
-            int modifiedImages = CountElements(modifiedDoc, "img");
+            XmlElement imagesElem = xmlDoc.CreateElement("Images");
+            imagesElem.SetAttribute("count", imageCount.ToString());
+            root.AppendChild(imagesElem);
 
-            // Prepare report data
-            var reportLines = new List<string>();
-            reportLines.Add("ChangeType,OriginalCount,ModifiedCount,Difference");
-            reportLines.Add($"Headings,{originalHeadings},{modifiedHeadings},{modifiedHeadings - originalHeadings}");
-            reportLines.Add($"Links,{originalLinks},{modifiedLinks},{modifiedLinks - originalLinks}");
-            reportLines.Add($"Images,{originalImages},{modifiedImages},{modifiedImages - originalImages}");
+            XmlElement listsElem = xmlDoc.CreateElement("Lists");
+            listsElem.SetAttribute("count", listCount.ToString());
+            root.AppendChild(listsElem);
 
-            // Write CSV report
-            string reportPath = Path.Combine(outputDir, "ModificationReport.csv");
-            using (StreamWriter writer = new StreamWriter(reportPath, false))
-            {
-                foreach (var line in reportLines)
-                {
-                    writer.WriteLine(line);
-                }
-            }
+            // Save the report
+            xmlDoc.Save(reportPath);
 
-            Console.WriteLine($"Report generated at: {reportPath}");
+            Console.WriteLine("Conversion and report generation completed successfully.");
+            Console.WriteLine($"HTML output: {Path.GetFullPath(outputHtml)}");
+            Console.WriteLine($"Report output: {Path.GetFullPath(reportPath)}");
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error: {ex.Message}");
+            Console.WriteLine("An error occurred:");
+            Console.WriteLine(ex.Message);
         }
     }
 }
