@@ -2,6 +2,9 @@
 
 using System;
 using System.Collections.Generic;
+using System.IO;
+using Aspose.Html;
+using Aspose.Html.Dom;
 using Aspose.Html.Dom.Svg;
 
 class Program
@@ -10,32 +13,44 @@ class Program
     {
         try
         {
-            List<string> urls = new List<string>
+            // Sample HTML containing an inline SVG
+            string htmlContent = "<html><body><svg width=\"100\" height=\"100\"><circle cx=\"50\" cy=\"50\" r=\"40\" stroke=\"green\" fill=\"yellow\"/></svg></body></html>";
+
+            // Load HTML document from string
+            var htmlDoc = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
+
+            // Get all SVG elements
+            var svgCollection = htmlDoc.GetElementsByTagName("svg");
+            var svgPaths = new Dictionary<string, string>();
+
+            for (int i = 0; i < svgCollection.Length; i++)
             {
-                "https://example.com/page1",
-                "https://example.com/page2"
-            };
+                // Cast node to Element to access OuterHTML
+                var svgElement = svgCollection[i] as Aspose.Html.Dom.Element;
+                if (svgElement == null)
+                    continue;
 
-            Dictionary<string, string> svgPaths = new Dictionary<string, string>();
-            int index = 1;
+                string svgMarkup = svgElement.OuterHTML;
 
-            foreach (string url in urls)
-            {
-                string svgContent = "<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><circle cx='50' cy='50' r='40' fill='red' /></svg>";
-                string outputPath = $"output_page{index}.svg";
+                // Create SVG document from markup
+                var svgDoc = new Aspose.Html.Dom.Svg.SVGDocument(svgMarkup, "about:blank");
 
-                using (SVGDocument doc = new SVGDocument(svgContent, "about:blank"))
-                {
-                    doc.Save(outputPath);
-                }
+                // Define output file path
+                string outputPath = $"svg_{i}.svg";
 
-                svgPaths[url] = outputPath;
-                index++;
+                // Save SVG to file
+                svgDoc.Save(outputPath);
+
+                // Store mapping (using a dummy page URL as key)
+                string pageUrl = $"page_{i}";
+                svgPaths[pageUrl] = Path.GetFullPath(outputPath);
             }
 
-            foreach (KeyValuePair<string, string> kvp in svgPaths)
+            // Output the stored paths
+            Console.WriteLine("Saved SVG files:");
+            foreach (var kvp in svgPaths)
             {
-                Console.WriteLine($"URL: {kvp.Key} => SVG Path: {kvp.Value}");
+                Console.WriteLine($"{kvp.Key} -> {kvp.Value}");
             }
         }
         catch (Exception ex)

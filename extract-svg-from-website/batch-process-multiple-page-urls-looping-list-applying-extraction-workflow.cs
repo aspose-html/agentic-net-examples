@@ -1,8 +1,8 @@
 // Batch process multiple page URLs by looping through a list and applying the extraction workflow.
 
 using System;
-using System.IO;
 using System.Collections.Generic;
+using System.IO;
 using System.Text.Json;
 
 class OutlineNode
@@ -18,68 +18,56 @@ class Program
     {
         try
         {
-            string inputFolder = "InputHtml";
-            string outputFolder = "OutputJson";
-
-            if (!Directory.Exists(inputFolder))
-                Directory.CreateDirectory(inputFolder);
+            string outputFolder = "Output";
             if (!Directory.Exists(outputFolder))
                 Directory.CreateDirectory(outputFolder);
 
-            // Create a minimal sample HTML file if none exist
-            string[] existingFiles = Directory.GetFiles(inputFolder, "*.html");
-            if (existingFiles.Length == 0)
+            string[] urls = new string[]
             {
-                string samplePath = Path.Combine(inputFolder, "sample.html");
-                File.WriteAllText(samplePath,
-@"<html>
-<head><title>Sample</title></head>
-<body>
-<h1>Title</h1>
-<h2>Section 1</h2>
-<h3>Subsection 1.1</h3>
-<h2>Section 2</h2>
-</body>
-</html>");
-            }
+                "https://example.com",
+                "https://example.org"
+            };
 
-            foreach (string htmlPath in Directory.GetFiles(inputFolder, "*.html"))
+            int index = 1;
+            foreach (string url in urls)
             {
-                var document = new Aspose.Html.HTMLDocument(htmlPath);
-                Aspose.Html.Collections.NodeList headings = document.QuerySelectorAll("h1, h2, h3, h4, h5, h6");
-                var root = new List<OutlineNode>();
-                var stack = new Stack<OutlineNode>();
-
-                for (int i = 0; i < headings.Length; i++)
+                using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(url))
                 {
-                    var element = (Aspose.Html.HTMLElement)headings[i];
-                    string tag = element.TagName.ToLower();
-                    int level = int.Parse(tag.Substring(1));
+                    var headings = document.QuerySelectorAll("h1, h2, h3, h4, h5, h6");
+                    var root = new List<OutlineNode>();
+                    var stack = new Stack<OutlineNode>();
 
-                    var node = new OutlineNode
+                    for (int i = 0; i < headings.Length; i++)
                     {
-                        Text = element.TextContent.Trim(),
-                        Level = level,
-                        Children = new List<OutlineNode>()
-                    };
+                        Aspose.Html.HTMLElement element = (Aspose.Html.HTMLElement)headings[i];
+                        string tag = element.TagName.ToLower();
+                        int level = int.Parse(tag.Substring(1));
 
-                    while (stack.Count > 0 && stack.Peek().Level >= level)
-                        stack.Pop();
+                        var node = new OutlineNode
+                        {
+                            Text = element.TextContent.Trim(),
+                            Level = level,
+                            Children = new List<OutlineNode>()
+                        };
 
-                    if (stack.Count == 0)
-                        root.Add(node);
-                    else
-                        stack.Peek().Children.Add(node);
+                        while (stack.Count > 0 && stack.Peek().Level >= level)
+                            stack.Pop();
 
-                    stack.Push(node);
+                        if (stack.Count == 0)
+                            root.Add(node);
+                        else
+                            stack.Peek().Children.Add(node);
+
+                        stack.Push(node);
+                    }
+
+                    string json = JsonSerializer.Serialize(root, new JsonSerializerOptions { WriteIndented = true });
+                    string jsonPath = Path.Combine(outputFolder, $"outline_{index}.json");
+                    File.WriteAllText(jsonPath, json);
                 }
 
-                string json = JsonSerializer.Serialize(root, new JsonSerializerOptions { WriteIndented = true });
-                string jsonPath = Path.Combine(outputFolder, Path.GetFileNameWithoutExtension(htmlPath) + ".json");
-                File.WriteAllText(jsonPath, json);
+                index++;
             }
-
-            Console.WriteLine("Processing completed successfully.");
         }
         catch (Exception ex)
         {

@@ -1,7 +1,6 @@
 // Implement error handling to skip extraction when the HTML page cannot be loaded.
 
 using System;
-using System.Threading;
 
 class Program
 {
@@ -9,71 +8,23 @@ class Program
     {
         try
         {
-            // URL of the HTML page to load
             string url = "https://example.com";
-
-            // Create request with timeout
             Aspose.Html.Net.RequestMessage request = new Aspose.Html.Net.RequestMessage(url);
             request.Timeout = System.TimeSpan.FromSeconds(10);
-
-            // Attempt to load the document
-            Aspose.Html.HTMLDocument document = null;
-            try
-            {
-                document = new Aspose.Html.HTMLDocument(request);
-            }
-            catch (Exception loadEx)
-            {
-                if (loadEx.Message.Contains("timed out") || loadEx.Message.Contains("cannot be loaded"))
-                {
-                    Console.WriteLine("Unable to load page, skipping extraction.");
-                    return;
-                }
-                else
-                {
-                    throw;
-                }
-            }
-
-            // Perform accessibility validation
-            Aspose.Html.Accessibility.WebAccessibility webAccessibility = new Aspose.Html.Accessibility.WebAccessibility();
-            Aspose.Html.Accessibility.AccessibilityValidator validator = webAccessibility.CreateValidator(Aspose.Html.Accessibility.ValidationBuilder.All);
-            Aspose.Html.Accessibility.Results.ValidationResult validationResult = validator.Validate(document);
-
-            // Output validation result
-            if (validationResult.Success)
-            {
-                Console.WriteLine("Accessibility validation passed.");
-            }
-            else
-            {
-                Console.WriteLine("Accessibility validation failed.");
-                // Simple error reporting
-                foreach (Aspose.Html.Accessibility.Results.RuleValidationResult ruleResult in validationResult.Details)
-                {
-                    if (!ruleResult.Success)
-                    {
-                        foreach (Aspose.Html.Accessibility.ITechniqueResult techResult in ruleResult.Errors)
-                        {
-                            if (techResult.Error.Target.TargetType == Aspose.Html.Accessibility.TargetTypes.HTMLElement)
-                            {
-                                Aspose.Html.HTMLElement element = (Aspose.Html.HTMLElement)techResult.Error.Target.Item;
-                                Console.WriteLine($"Element <{element.TagName}>: {techResult.Error.ErrorMessage}");
-                            }
-                        }
-                    }
-                }
-            }
+            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(request);
+            Aspose.Html.HTMLElement body = document.Body;
+            string content = body.TextContent;
+            System.Console.WriteLine(content);
         }
-        catch (Exception ex)
+        catch (System.Exception ex)
         {
-            if (ex.Message.Contains("specific condition"))
+            if (ex.Message.Contains("cannot be loaded") || ex.Message.Contains("timed out") || ex.Message.Contains("404"))
             {
-                Console.WriteLine("Handled specific error.");
+                System.Console.WriteLine("Failed to load the HTML page. Skipping extraction.");
             }
             else
             {
-                Console.WriteLine(ex.Message);
+                System.Console.WriteLine(ex.Message);
             }
         }
     }

@@ -4,14 +4,14 @@ using System;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
-            System.String url = "https://example.com";
+            string url = "https://example.com";
             using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(url))
             {
-                System.String html = document.DocumentElement != null ? document.DocumentElement.OuterHTML : System.String.Empty;
+                string html = document.DocumentElement != null ? document.DocumentElement.OuterHTML : string.Empty;
                 System.Console.WriteLine(html);
             }
         }
