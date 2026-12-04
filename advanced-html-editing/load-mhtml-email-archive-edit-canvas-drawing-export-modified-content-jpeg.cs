@@ -3,9 +3,10 @@
 using System;
 using System.IO;
 using Aspose.Html;
-using Aspose.Html.Dom;
 using Aspose.Html.Saving;
+using Aspose.Html.Rendering;
 using Aspose.Html.Rendering.Image;
+using Aspose.Html.Dom.Canvas;
 
 class Program
 {
@@ -17,36 +18,41 @@ class Program
             string inputPath = "sample.mhtml";
             string outputPath = "output.jpg";
 
-            // Create a minimal HTML content and save it as .mhtml (for demo purposes)
+            // Create a minimal MHTML (HTML) file with a canvas if it does not exist
             if (!File.Exists(inputPath))
             {
-                string htmlContent = "<!DOCTYPE html><html><head><title>Test</title></head><body></body></html>";
-                File.WriteAllText(inputPath, htmlContent);
+                string minimalHtml = "<!DOCTYPE html><html><body><canvas id='myCanvas' width='200' height='100'></canvas></body></html>";
+                File.WriteAllText(inputPath, minimalHtml);
             }
 
-            // Load the MHTML (HTML) document
-            HTMLDocument document = new HTMLDocument(inputPath);
+            // Open the MHTML file as a stream
+            using (FileStream stream = File.OpenRead(inputPath))
+            {
+                // Load the document from the stream
+                HTMLDocument document = new HTMLDocument(stream, "about:blank");
 
-            // Create a canvas element
-            HTMLCanvasElement canvas = (HTMLCanvasElement)document.CreateElement("canvas");
-            canvas.SetAttribute("width", "400");
-            canvas.SetAttribute("height", "200");
+                // Get the first canvas element
+                HTMLCanvasElement canvas = (HTMLCanvasElement)document.GetElementsByTagName("canvas")[0];
 
-            // Get 2D rendering context and draw a semi-transparent rectangle
-            var ctx = (Aspose.Html.Dom.Canvas.ICanvasRenderingContext2D)canvas.GetContext("2d");
-            ctx.FillStyle = "rgba(255,0,0,0.5)";
-            ctx.FillRect(0, 0, 200, 200);
+                // Obtain 2D rendering context
+                ICanvasRenderingContext2D context = (ICanvasRenderingContext2D)canvas.GetContext("2d");
 
-            // Append the canvas to the document body
-            document.Body.AppendChild(canvas);
+                // Perform drawing operations
+                context.FillStyle = "red";
+                context.FillRect(10, 10, 180, 80);
 
-            // Set up image save options for JPEG
-            ImageSaveOptions options = new ImageSaveOptions(ImageFormat.Jpeg);
+                // Prepare image save options for JPEG
+                ImageSaveOptions options = new ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Jpeg);
 
-            // Convert the modified document to JPEG
-            Aspose.Html.Converters.Converter.ConvertHTML(document, options, outputPath);
+                // Create an image device with the output path
+                ImageDevice device = new ImageDevice(options, outputPath);
 
-            Console.WriteLine("Conversion completed successfully. Output saved to: " + outputPath);
+                // Render the modified document to JPEG
+                HtmlRenderer renderer = new HtmlRenderer();
+                renderer.Render(device, document);
+            }
+
+            Console.WriteLine("Conversion completed successfully.");
         }
         catch (Exception ex)
         {

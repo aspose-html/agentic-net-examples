@@ -2,6 +2,10 @@
 
 using System;
 using System.IO;
+using Aspose.Html;
+using Aspose.Html.Services;
+using Aspose.Html.Saving;
+using Aspose.Html.Converters;
 
 class Program
 {
@@ -9,58 +13,33 @@ class Program
     {
         try
         {
-            // Define input HTML and output PDF paths
             string htmlPath = "sample.html";
             string pdfPath = "output.pdf";
 
-            // Create a minimal HTML file if it does not exist
-            if (!File.Exists(htmlPath))
-            {
-                string htmlContent = @"<!DOCTYPE html>
-<html>
-<head>
-    <title>Sample Document</title>
-</head>
-<body>
-    <h1>Sample Content</h1>
-    <p>This document demonstrates a custom CSS extension for page numbers.</p>
-    <p>Page content repeated to generate multiple pages.</p>
-    <p style='page-break-before:always;'>Second page start.</p>
-    <p>More content on the second page.</p>
-</body>
-</html>";
-                File.WriteAllText(htmlPath, htmlContent);
-            }
+            // Create a minimal HTML file
+            File.WriteAllText(htmlPath, "<!DOCTYPE html><html><head><title>Test</title></head><body><h1>Hello World</h1><p>Page content.</p></body></html>");
 
-            // Create configuration and enable custom CSS extension via user stylesheet
-            Aspose.Html.Configuration config = Aspose.Html.Configuration.Create();
-            Aspose.Html.Services.IUserAgentService userAgent = config.GetService<Aspose.Html.Services.IUserAgentService>();
+            // Initialize configuration and user agent
+            Configuration config = Configuration.Create();
+            IUserAgentService userAgent = config.GetService<IUserAgentService>();
 
-            // Custom CSS that adds a footer with page number using Aspose extension
-            string customCss = @"
-@page {
-    @bottom-center {
-        content: '-aspose-page-number';
-        font-size: 12pt;
-        color: gray;
-    }
-}";
-            userAgent.UserStyleSheet = customCss;
+            // Set custom CSS extension to add page number footer
+            userAgent.UserStyleSheet = "@page { @bottom-center { content: \"-aspose-page-number\"; } }";
 
             // Load the HTML document with the configuration
-            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlPath, config);
+            HTMLDocument document = new HTMLDocument(htmlPath, config);
 
-            // Set PDF save options (default options are sufficient)
-            Aspose.Html.Saving.PdfSaveOptions options = new Aspose.Html.Saving.PdfSaveOptions();
+            // Prepare PDF save options
+            PdfSaveOptions options = new PdfSaveOptions();
 
             // Convert HTML to PDF
             Aspose.Html.Converters.Converter.ConvertHTML(document, options, pdfPath);
 
-            Console.WriteLine("PDF conversion completed successfully. Output file: " + pdfPath);
+            Console.WriteLine("PDF generated at: " + pdfPath);
         }
         catch (Exception ex)
         {
-            Console.WriteLine("An error occurred: " + ex.Message);
+            Console.WriteLine("Error: " + ex.Message);
         }
     }
 }

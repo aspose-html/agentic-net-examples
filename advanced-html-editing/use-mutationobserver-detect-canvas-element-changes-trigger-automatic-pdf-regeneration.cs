@@ -12,41 +12,56 @@ class Program
     {
         try
         {
+            // Define output PDF paths
+            string outputPath1 = "canvas_initial.pdf";
+            string outputPath2 = "canvas_updated.pdf";
+
             // Create a new HTML document
-            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument();
+            HTMLDocument document = new HTMLDocument();
 
             // Create a canvas element
-            Aspose.Html.HTMLCanvasElement canvas = (Aspose.Html.HTMLCanvasElement)document.CreateElement("canvas");
-            canvas.Width = 500;
-            canvas.Height = 300;
+            HTMLCanvasElement canvas = (HTMLCanvasElement)document.CreateElement("canvas");
+            canvas.Width = (ulong)200;
+            canvas.Height = (ulong)200;
             document.Body.AppendChild(canvas);
 
-            // Create a script element with MutationObserver logic
-            Aspose.Html.HTMLElement script = (Aspose.Html.HTMLElement)document.CreateElement("script");
-            script.InnerHTML = @"
-                var canvas = document.querySelector('canvas');
+            // Get 2D rendering context and draw initial content
+            ICanvasRenderingContext2D context = (ICanvasRenderingContext2D)canvas.GetContext("2d");
+            context.FillStyle = "red";
+            context.FillRect(0, 0, 200, 200);
+
+            // Add a script that sets up a MutationObserver on the canvas
+            HTMLElement script = (HTMLElement)document.CreateElement("script");
+            script.SetAttribute("type", "text/javascript");
+            script.TextContent = @"
+                var canvas = document.getElementsByTagName('canvas')[0];
                 var observer = new MutationObserver(function(mutations) {
+                    // In a real scenario, this could trigger server‑side PDF regeneration.
                     console.log('Canvas mutated');
                 });
                 observer.observe(canvas, { attributes: true, childList: true, subtree: true });
-
-                // Change canvas after a short delay
-                setTimeout(function() {
-                    var ctx = canvas.getContext('2d');
-                    ctx.fillStyle = 'green';
-                    ctx.fillRect(50, 50, 200, 150);
-                }, 500);
             ";
             document.Body.AppendChild(script);
 
-            // Render the document to PDF
-            string outputPath = System.IO.Path.Combine(Environment.CurrentDirectory, "output.pdf");
-            using (Aspose.Html.Rendering.Pdf.PdfDevice device = new Aspose.Html.Rendering.Pdf.PdfDevice(outputPath))
+            // Render the initial PDF
+            using (PdfDevice device1 = new PdfDevice(outputPath1))
             {
-                document.RenderTo(device);
+                document.RenderTo(device1);
             }
 
-            Console.WriteLine("PDF generated at: " + outputPath);
+            // Modify the canvas (simulating a change detected by MutationObserver)
+            context.FillStyle = "blue";
+            context.FillRect(0, 0, 200, 200);
+
+            // Render the updated PDF
+            using (PdfDevice device2 = new PdfDevice(outputPath2))
+            {
+                document.RenderTo(device2);
+            }
+
+            Console.WriteLine("PDF files generated successfully:");
+            Console.WriteLine(outputPath1);
+            Console.WriteLine(outputPath2);
         }
         catch (Exception ex)
         {

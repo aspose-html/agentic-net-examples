@@ -23,25 +23,23 @@ class Program
                 using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(inputs[i], "about:blank"))
                 {
                     // Create canvas element
-                    Aspose.Html.HTMLCanvasElement canvas = (Aspose.Html.HTMLCanvasElement)document.CreateElement("canvas");
-                    canvas.SetAttribute("width", "800");
-                    canvas.SetAttribute("height", "600");
-                    document.Body.AppendChild(canvas);
+                    var canvas = (Aspose.Html.HTMLCanvasElement)document.CreateElement("canvas");
+                    canvas.Width = (ulong)400;
+                    canvas.Height = (ulong)200;
 
                     // Get 2D rendering context
-                    Aspose.Html.Dom.Canvas.ICanvasRenderingContext2D ctx = (Aspose.Html.Dom.Canvas.ICanvasRenderingContext2D)canvas.GetContext("2d");
+                    var ctx = (Aspose.Html.Dom.Canvas.ICanvasRenderingContext2D)canvas.GetContext("2d");
 
-                    // Fill background
-                    ctx.FillStyle = "rgba(255,255,255,1)";
-                    ctx.FillRect(0, 0, 800, 600);
-
-                    // Draw watermark text
-                    ctx.Font = "48px Arial";
+                    // Draw watermark
                     ctx.FillStyle = "rgba(255,0,0,0.5)";
-                    ctx.FillText("Watermark", 200, 300);
+                    ctx.Font = "30px Arial";
+                    ctx.FillText("Watermark", 20, 100);
+
+                    // Append canvas to body
+                    document.Body.AppendChild(canvas);
 
                     // Convert to JPEG
-                    Aspose.Html.Saving.ImageSaveOptions options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Jpeg);
+                    var options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Jpeg);
                     string outputPath = Path.Combine(outputDir, $"output_{i}.jpg");
                     Aspose.Html.Converters.Converter.ConvertHTML(document, options, outputPath);
                 }
