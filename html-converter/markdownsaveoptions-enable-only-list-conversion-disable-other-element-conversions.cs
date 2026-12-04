@@ -11,20 +11,37 @@ class Program
     {
         try
         {
+            // Prepare sample HTML file
             string htmlPath = "sample.html";
-            string savePath = "output.md";
+            string htmlContent = @"<!DOCTYPE html>
+<html>
+<head><title>Sample</title></head>
+<body>
+<h1>Title</h1>
+<p>This is a paragraph.</p>
+<ul>
+    <li>Item 1</li>
+    <li>Item 2</li>
+</ul>
+<ol>
+    <li>First</li>
+    <li>Second</li>
+</ol>
+<a href='https://example.com'>Link</a>
+<img src='image.png' alt='Sample Image' />
+</body>
+</html>";
+            File.WriteAllText(htmlPath, htmlContent);
 
-            // Create a minimal HTML file with a list
-            File.WriteAllText(htmlPath, "<html><body><ul><li>Item 1</li><li>Item 2</li></ul></body></html>");
-
-            // Configure Markdown save options to enable only list conversion
+            // Set Markdown conversion options: enable only list conversion
             MarkdownSaveOptions options = new MarkdownSaveOptions();
             options.Features = MarkdownFeatures.List;
 
-            // Perform the conversion
+            // Convert HTML to Markdown
+            string savePath = "output.md";
             Aspose.Html.Converters.Converter.ConvertHTML(htmlPath, options, savePath);
 
-            Console.WriteLine("Conversion completed. Markdown saved to " + savePath);
+            Console.WriteLine("Conversion completed. Markdown saved to: " + Path.GetFullPath(savePath));
         }
         catch (Exception ex)
         {

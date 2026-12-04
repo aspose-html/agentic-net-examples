@@ -3,13 +3,12 @@
 using System;
 using System.IO;
 using System.Collections.Generic;
-using Aspose.Html;
 using Aspose.Html.IO;
 using Aspose.Html.Saving;
-using Aspose.Html.Converters;
 using Aspose.Html.Rendering.Image;
+using Aspose.Html.Converters;
 
-sealed class MemoryStreamProvider : Aspose.Html.IO.ICreateStreamProvider, IDisposable
+sealed class MemoryStreamProvider : ICreateStreamProvider, IDisposable
 {
     public List<MemoryStream> Streams { get; } = new List<MemoryStream>();
 
@@ -43,42 +42,38 @@ sealed class MemoryStreamProvider : Aspose.Html.IO.ICreateStreamProvider, IDispo
 
 class Program
 {
-    static void Main()
+    static void Main(string[] args)
     {
         try
         {
-            // Sample HTML content
-            string htmlContent = "<html><body><h1>Hello World</h1></body></html>";
+            // Input EPUB file (replace with a valid path)
+            using Stream inputStream = File.OpenRead("sample.epub");
 
-            // Create HTML document from content
-            var document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
+            // Configure PNG image save options
+            ImageSaveOptions options = new ImageSaveOptions(ImageFormat.Png);
 
-            // Configure image save options for PNG format
-            var options = new Aspose.Html.Saving.ImageSaveOptions();
-            options.Format = Aspose.Html.Rendering.Image.ImageFormat.Png;
+            // Create custom stream provider
+            using var provider = new MemoryStreamProvider();
 
-            // Use custom stream provider to capture output streams
-            var provider = new MemoryStreamProvider();
+            // Convert EPUB to PNG images using the provider
+            Aspose.Html.Converters.Converter.ConvertEPUB(inputStream, options, provider);
 
-            // Convert HTML to PNG images using the provider
-            Aspose.Html.Converters.Converter.ConvertHTML(document, options, provider);
-
-            // Save each generated PNG stream to a file
+            // Write each generated image stream to a separate PNG file
             int index = 0;
             foreach (var ms in provider.Streams)
             {
                 ms.Position = 0;
-                string outputPath = $"output_{index}.png";
-                using (FileStream fileStream = File.Create(outputPath))
-                {
-                    ms.CopyTo(fileStream);
-                }
+                string outputPath = $"output_page_{index}.png";
+                using FileStream fileStream = File.Create(outputPath);
+                ms.CopyTo(fileStream);
                 index++;
             }
+
+            Console.WriteLine("Conversion completed successfully.");
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

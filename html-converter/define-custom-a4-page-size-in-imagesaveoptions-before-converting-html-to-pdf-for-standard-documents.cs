@@ -8,7 +8,7 @@ class Program
     {
         try
         {
-            string htmlContent = "<html><body><h1>Hello, PDF!</h1></body></html>";
+            string htmlContent = "<!DOCTYPE html><html><head><title>Test</title></head><body><h1>Hello, PDF!</h1></body></html>";
             Aspose.Html.Url baseUri = new Aspose.Html.Url("about:blank");
             Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, baseUri);
 
@@ -24,6 +24,8 @@ class Program
 
             string outputPath = "output.pdf";
             Aspose.Html.Converters.Converter.ConvertHTML(document, options, outputPath);
+
+            System.Console.WriteLine("PDF saved to " + outputPath);
         }
         catch (System.Exception ex)
         {

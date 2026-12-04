@@ -9,48 +9,53 @@ class Program
     {
         try
         {
-            // Define input HTML and output GIF paths
+            // Input HTML file path
             string htmlPath = "sample.html";
+            // Output GIF file path
             string outputPath = "output.gif";
 
-            // Create a minimal multi-page HTML file
-            string htmlContent = @"
+            // Create a minimal sample HTML file if it does not exist
+            if (!File.Exists(htmlPath))
+            {
+                string sampleHtml = @"
 <!DOCTYPE html>
 <html>
 <head>
     <style>
-        .page { width: 800px; height: 600px; border: 1px solid #000; margin-bottom: 20px; page-break-after: always; }
+        .page { width: 800px; height: 600px; page-break-after: always; display: flex; align-items: center; justify-content: center; font-size: 48px; }
+        .page1 { background-color: lightcoral; }
+        .page2 { background-color: lightseagreen; }
     </style>
 </head>
 <body>
-    <div class=""page""><h1>Page 1</h1><p>This is the first frame.</p></div>
-    <div class=""page""><h1>Page 2</h1><p>This is the second frame.</p></div>
-    <div class=""page""><h1>Page 3</h1><p>This is the third frame.</p></div>
+    <div class='page page1'>Page 1</div>
+    <div class='page page2'>Page 2</div>
 </body>
 </html>";
-            File.WriteAllText(htmlPath, htmlContent);
+                File.WriteAllText(htmlPath, sampleHtml);
+            }
 
             // Load the HTML document
             Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlPath);
 
-            // Configure image rendering options for GIF animation
-            Aspose.Html.Rendering.Image.ImageRenderingOptions options = new Aspose.Html.Rendering.Image.ImageRenderingOptions(Aspose.Html.Rendering.Image.ImageFormat.Gif);
+            // Configure image save options for GIF animation
+            Aspose.Html.Saving.ImageSaveOptions options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Gif);
             options.UseAntialiasing = false;
+            options.HorizontalResolution = 96;
+            options.VerticalResolution = 96;
             options.PageSetup.AnyPage = new Aspose.Html.Drawing.Page(
                 new Aspose.Html.Drawing.Size(800, 600),
-                new Aspose.Html.Drawing.Margin(0, 0, 0, 0));
+                new Aspose.Html.Drawing.Margin(0));
 
-            // Create the image device with the specified options and output path
-            Aspose.Html.Rendering.Image.ImageDevice device = new Aspose.Html.Rendering.Image.ImageDevice(options, outputPath);
+            // Convert HTML to animated GIF
+            Aspose.Html.Converters.Converter.ConvertHTML(document, options, outputPath);
 
-            // Render the document to the GIF animation
-            document.RenderTo(device);
-
-            Console.WriteLine($"HTML has been converted to GIF animation at: {Path.GetFullPath(outputPath)}");
+            Console.WriteLine($"Conversion completed. GIF saved to: {Path.GetFullPath(outputPath)}");
         }
         catch (Exception ex)
         {
-            Console.WriteLine("An error occurred: " + ex.Message);
+            Console.WriteLine("An error occurred:");
+            Console.WriteLine(ex.Message);
         }
     }
 }

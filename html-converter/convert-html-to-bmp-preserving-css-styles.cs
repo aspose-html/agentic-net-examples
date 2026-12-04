@@ -2,36 +2,39 @@
 
 using System;
 using System.IO;
-using System.Drawing;
-using Aspose.Html;
-using Aspose.Html.Saving;
-using Aspose.Html.Rendering.Image;
-using Aspose.Html.Converters;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
+            // Define input and output paths
             string inputPath = "sample.html";
             string outputPath = "output.bmp";
 
+            // Create a minimal HTML file if it does not exist
             if (!File.Exists(inputPath))
             {
-                string htmlContent = "<!DOCTYPE html><html><head><style>body {font-family:Arial; color:#333;}</style></head><body><h1>Hello, Aspose.HTML!</h1><p>This is a sample HTML to BMP conversion.</p></body></html>";
-                File.WriteAllText(inputPath, htmlContent);
+                string sampleHtml = "<!DOCTYPE html><html><head><style>body{font-family:Arial;}</style></head><body><h1>Hello, BMP!</h1></body></html>";
+                File.WriteAllText(inputPath, sampleHtml);
             }
 
-            HTMLDocument document = new HTMLDocument(inputPath);
-            ImageSaveOptions options = new ImageSaveOptions(ImageFormat.Bmp);
-            options.UseAntialiasing = false;
-            options.HorizontalResolution = 96;
-            options.VerticalResolution = 96;
-            options.BackgroundColor = Color.Beige;
+            // Load the HTML document
+            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(inputPath))
+            {
+                // Configure image save options for BMP
+                Aspose.Html.Saving.ImageSaveOptions options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Bmp);
+                options.UseAntialiasing = false;
+                options.HorizontalResolution = 96;
+                options.VerticalResolution = 96;
+                options.BackgroundColor = System.Drawing.Color.Beige;
 
-            Aspose.Html.Converters.Converter.ConvertHTML(document, options, outputPath);
-            Console.WriteLine("Conversion completed. Output saved to " + outputPath);
+                // Convert HTML to BMP preserving CSS styles
+                Aspose.Html.Converters.Converter.ConvertHTML(document, options, outputPath);
+            }
+
+            Console.WriteLine("Conversion completed successfully. BMP saved to: " + Path.GetFullPath(outputPath));
         }
         catch (Exception ex)
         {

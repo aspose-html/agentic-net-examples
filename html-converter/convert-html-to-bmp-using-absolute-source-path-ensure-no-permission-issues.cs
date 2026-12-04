@@ -8,20 +8,21 @@ class Program
     {
         try
         {
-            string inputPath = System.IO.Path.GetFullPath("sample.html");
-            string outputPath = System.IO.Path.GetFullPath("output.bmp");
-
+            string inputPath = @"C:\Temp\sample.html";
             if (!System.IO.File.Exists(inputPath))
             {
-                string htmlContent = "<!DOCTYPE html><html><body><h1>Hello, Aspose.HTML!</h1></body></html>";
-                System.IO.File.WriteAllText(inputPath, htmlContent);
+                System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(inputPath));
+                System.IO.File.WriteAllText(inputPath, "<html><body><h1>Hello, World!</h1></body></html>");
             }
 
-            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(inputPath);
-            Aspose.Html.Saving.ImageSaveOptions options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Bmp);
-            Aspose.Html.Converters.Converter.ConvertHTML(document, options, outputPath);
-
-            Console.WriteLine("HTML converted to BMP successfully. Output: " + outputPath);
+            using (System.IO.Stream stream = System.IO.File.OpenRead(inputPath))
+            {
+                var document = new Aspose.Html.HTMLDocument(stream, "about:blank");
+                var options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Bmp);
+                string outputPath = @"C:\Temp\output.bmp";
+                Aspose.Html.Converters.Converter.ConvertHTML(document, options, outputPath);
+                Console.WriteLine("Conversion completed. Output saved to: " + outputPath);
+            }
         }
         catch (Exception ex)
         {

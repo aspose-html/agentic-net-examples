@@ -1,31 +1,40 @@
 // Load SVG markup from a string and convert it to PDF with high precision using PdfDevice.
 
-namespace Example
+using System;
+
+class Program
 {
-    class Program
+    static void Main()
     {
-        static void Main(string[] args)
+        try
         {
-            try
-            {
-                string svgCode = "<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><circle cx='100' cy='100' r='80' fill='green' /></svg>";
-                string savePath = "output.pdf";
+            // SVG markup to be converted
+            string svgCode = @"<svg width='200' height='200' xmlns='http://www.w3.org/2000/svg'><rect width='200' height='200' fill='orange'/></svg>";
 
-                Aspose.Html.Rendering.Pdf.PdfRenderingOptions pdfOptions = new Aspose.Html.Rendering.Pdf.PdfRenderingOptions();
-                pdfOptions.PageSetup.AnyPage = new Aspose.Html.Drawing.Page(new Aspose.Html.Drawing.Size(595, 842));
+            // Load SVG document from the string
+            Aspose.Html.Dom.Svg.SVGDocument document = new Aspose.Html.Dom.Svg.SVGDocument(svgCode);
 
-                Aspose.Html.Rendering.Pdf.PdfDevice pdfDevice = new Aspose.Html.Rendering.Pdf.PdfDevice(pdfOptions, savePath);
+            // Configure PDF rendering options for high precision
+            Aspose.Html.Rendering.Pdf.PdfRenderingOptions renderingOptions = new Aspose.Html.Rendering.Pdf.PdfRenderingOptions();
+            renderingOptions.HorizontalResolution = 300;
+            renderingOptions.VerticalResolution = 300;
+            renderingOptions.PageSetup.AnyPage = new Aspose.Html.Drawing.Page(new Aspose.Html.Drawing.Size(800, 600));
 
-                Aspose.Html.Rendering.SvgRenderer renderer = new Aspose.Html.Rendering.SvgRenderer();
+            // Output PDF file path
+            string savePath = "output.pdf";
 
-                Aspose.Html.Dom.Svg.SVGDocument document = new Aspose.Html.Dom.Svg.SVGDocument(svgCode);
+            // Create PDF device with the rendering options
+            Aspose.Html.Rendering.Pdf.PdfDevice device = new Aspose.Html.Rendering.Pdf.PdfDevice(renderingOptions, savePath);
 
-                renderer.Render(pdfDevice, document);
-            }
-            catch (System.Exception ex)
-            {
-                System.Console.WriteLine("Error: " + ex.Message);
-            }
+            // Render the SVG document to PDF
+            Aspose.Html.Rendering.SvgRenderer renderer = new Aspose.Html.Rendering.SvgRenderer();
+            renderer.Render(device, document);
+
+            Console.WriteLine($"PDF successfully saved to '{savePath}'.");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

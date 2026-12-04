@@ -1,8 +1,6 @@
 // Convert a Markdown string to MHTML file by providing base URI and default conversion options.
 
 using System;
-using Aspose.Html.Saving;
-using Aspose.Html.Converters;
 
 class Program
 {
@@ -10,19 +8,32 @@ class Program
     {
         try
         {
-            string markdown = "# Sample Title\n\nThis is a **markdown** text.";
-            string baseUri = "about:blank";
+            // Markdown content to be converted
+            string markdownContent = "# Sample Title\n\nThis is a **markdown** text.";
+            // Base URI for resolving relative resources
+            string baseUri = "https://example.com/";
+            // Output MHTML file path
             string outputPath = "output.mhtml";
 
-            MHTMLSaveOptions options = new MHTMLSaveOptions();
+            // Convert markdown string to a stream
+            byte[] markdownBytes = System.Text.Encoding.UTF8.GetBytes(markdownContent);
+            using (System.IO.MemoryStream markdownStream = new System.IO.MemoryStream(markdownBytes))
+            {
+                // Convert Markdown to HTMLDocument
+                Aspose.Html.HTMLDocument htmlDoc = Aspose.Html.Converters.Converter.ConvertMarkdown(markdownStream, baseUri);
 
-            Aspose.Html.Converters.Converter.ConvertHTML(markdown, baseUri, options, outputPath);
+                // Prepare MHTML save options (default)
+                Aspose.Html.Saving.MHTMLSaveOptions options = new Aspose.Html.Saving.MHTMLSaveOptions();
 
-            System.Console.WriteLine("Conversion completed successfully. Output saved to: " + outputPath);
+                // Convert HTMLDocument to MHTML file
+                Aspose.Html.Converters.Converter.ConvertHTML(htmlDoc, options, outputPath);
+            }
+
+            Console.WriteLine("Markdown successfully converted to MHTML at: " + outputPath);
         }
         catch (Exception ex)
         {
-            System.Console.WriteLine("Error during conversion: " + ex.Message);
+            Console.WriteLine("Error during conversion: " + ex.Message);
         }
     }
 }

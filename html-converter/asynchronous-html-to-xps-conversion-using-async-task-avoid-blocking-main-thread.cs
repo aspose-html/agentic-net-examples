@@ -3,41 +3,39 @@
 using System;
 using System.IO;
 using System.Threading.Tasks;
-using Aspose.Html;
-using Aspose.Html.Saving;
-using Aspose.Html.Converters;
 
 class Program
 {
-    static async Task Main(string[] args)
+    static async Task Main()
     {
         try
         {
-            string documentPath = "sample.html";
-            string savePath = "output.xps";
-
-            if (!File.Exists(documentPath))
-            {
-                string sampleHtml = "<!DOCTYPE html><html><head><title>Sample</title></head><body><h1>Hello, Aspose.HTML!</h1></body></html>";
-                File.WriteAllText(documentPath, sampleHtml);
-            }
-
-            await ConvertHtmlToXpsAsync(documentPath, savePath);
-            Console.WriteLine("Conversion completed successfully. XPS saved to: " + Path.GetFullPath(savePath));
+            await ConvertHtmlToXpsAsync();
+            Console.WriteLine("HTML to XPS conversion completed successfully.");
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine($"Error: {ex.Message}");
         }
     }
 
-    private static async Task ConvertHtmlToXpsAsync(string documentPath, string savePath)
+    private static async Task ConvertHtmlToXpsAsync()
     {
+        string documentPath = "sample.html";
+        string outputPath = "output.xps";
+
+        // Create a minimal HTML file if it does not exist
+        if (!File.Exists(documentPath))
+        {
+            File.WriteAllText(documentPath, "<!DOCTYPE html><html><body><h1>Hello, Aspose.HTML!</h1></body></html>");
+        }
+
+        var document = new Aspose.Html.HTMLDocument(documentPath);
+        var options = new Aspose.Html.Saving.XpsSaveOptions();
+
         await Task.Run(() =>
         {
-            HTMLDocument document = new HTMLDocument(documentPath);
-            XpsSaveOptions options = new XpsSaveOptions();
-            Aspose.Html.Converters.Converter.ConvertHTML(document, options, savePath);
+            Aspose.Html.Converters.Converter.ConvertHTML(document, options, outputPath);
         });
     }
 }

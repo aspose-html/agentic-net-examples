@@ -31,7 +31,7 @@ class MemoryStreamProvider : ICreateStreamProvider, IDisposable
 
     public void ReleaseStream(Stream stream)
     {
-        // No action needed for in-memory streams
+        // No action needed; streams are kept for later reading.
     }
 
     public void Dispose()
@@ -50,48 +50,48 @@ class Program
     {
         try
         {
-            string inputPath = "sample.epub";
-            if (!File.Exists(inputPath))
+            // Create a minimal HTML file as input.
+            string htmlPath = "sample.html";
+            using (var writer = new StreamWriter(htmlPath))
             {
-                // Create a minimal placeholder EPUB file
-                File.WriteAllBytes(inputPath, new byte[0]);
+                writer.Write("<html><body><h1>Hello, Aspose.HTML!</h1></body></html>");
             }
 
-            using (Stream inputStream = File.OpenRead(inputPath))
+            // Prepare the custom stream provider.
+            var provider = new MemoryStreamProvider();
+
+            // Set image save options to BMP format.
+            var options = new ImageSaveOptions(ImageFormat.Bmp);
+
+            // Convert HTML to BMP images using the provider.
+            Aspose.Html.Converters.Converter.ConvertHTML(htmlPath, options, provider);
+
+            // Ensure at least one image was generated.
+            if (provider.Streams.Count == 0)
             {
-                var options = new ImageSaveOptions(ImageFormat.Bmp);
-                using (var provider = new MemoryStreamProvider())
-                {
-                    Aspose.Html.Converters.Converter.ConvertEPUB(inputStream, options, provider);
-
-                    if (provider.Streams.Count > 0)
-                    {
-                        MemoryStream firstStream = provider.Streams[0];
-                        firstStream.Position = 0;
-
-                        string outputPath = "output.bmp";
-                        using (FileStream fileStream = File.Create(outputPath))
-                        {
-                            firstStream.CopyTo(fileStream);
-                        }
-
-                        // Verify file integrity
-                        firstStream.Position = 0;
-                        byte[] originalBytes = firstStream.ToArray();
-                        byte[] fileBytes = File.ReadAllBytes(outputPath);
-                        bool isEqual = originalBytes.SequenceEqual(fileBytes);
-                        Console.WriteLine(isEqual ? "File integrity verified." : "File integrity check failed.");
-                    }
-                    else
-                    {
-                        Console.WriteLine("No image streams were generated.");
-                    }
-                }
+                Console.WriteLine("No image streams were generated.");
+                return;
             }
+
+            // Write the first generated BMP stream to a file.
+            var firstStream = provider.Streams[0];
+            firstStream.Position = 0;
+            string outputPath = "output.bmp";
+            using (var fileStream = File.OpenWrite(outputPath))
+            {
+                firstStream.CopyTo(fileStream);
+            }
+
+            // Verify file integrity by comparing byte arrays.
+            firstStream.Position = 0;
+            byte[] originalBytes = firstStream.ToArray();
+            byte[] fileBytes = File.ReadAllBytes(outputPath);
+            bool isIdentical = Enumerable.SequenceEqual(originalBytes, fileBytes);
+            Console.WriteLine("File integrity check: " + (isIdentical ? "Passed" : "Failed"));
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error: {ex.Message}");
+            Console.WriteLine("Error: " + ex.Message);
         }
     }
 }

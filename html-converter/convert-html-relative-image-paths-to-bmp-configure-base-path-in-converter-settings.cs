@@ -2,7 +2,6 @@
 
 using System;
 using System.IO;
-using System.Drawing;
 
 class Program
 {
@@ -10,45 +9,38 @@ class Program
     {
         try
         {
-            // Prepare sample HTML with a relative image path
-            string htmlContent = "<html><body><img src=\"images/pic.png\" /></body></html>";
+            // Define input and output paths
+            string inputPath = "input.html";
+            string outputPath = "output.bmp";
 
-            // Define base directory for HTML and images
-            string baseDir = Path.Combine(Directory.GetCurrentDirectory(), "html");
-            string imagesDir = Path.Combine(baseDir, "images");
-            Directory.CreateDirectory(imagesDir);
-
-            // Create a sample image file (PNG) in the images folder
-            string imagePath = Path.Combine(imagesDir, "pic.png");
-            using (Bitmap bmp = new Bitmap(100, 100))
+            // Create a minimal HTML file with a relative image path if it doesn't exist
+            if (!File.Exists(inputPath))
             {
-                using (Graphics g = Graphics.FromImage(bmp))
-                {
-                    g.Clear(Color.Red);
-                }
-                bmp.Save(imagePath, System.Drawing.Imaging.ImageFormat.Png);
+                string sampleHtml = "<html><body><img src=\"images/sample.png\" /></body></html>";
+                File.WriteAllText(inputPath, sampleHtml);
             }
 
-            // Construct a base URI for the HTML document (file scheme)
-            string baseUri = new Uri(baseDir + Path.DirectorySeparatorChar).AbsoluteUri;
+            // Read HTML content
+            string htmlContent = File.ReadAllText(inputPath);
+
+            // Determine base URI (directory of the input file)
+            string baseDirectory = Path.GetDirectoryName(Path.GetFullPath(inputPath));
+            string baseUri = new Uri(baseDirectory + Path.DirectorySeparatorChar).AbsoluteUri;
 
             // Load HTML document with base URI to resolve relative image paths
             Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, baseUri);
 
-            // Set image save options to BMP format
+            // Configure image save options for BMP format
             Aspose.Html.Saving.ImageSaveOptions options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Bmp);
 
-            // Define output BMP file path
-            string outputPath = Path.Combine(Directory.GetCurrentDirectory(), "output.bmp");
-
-            // Perform conversion
+            // Convert HTML to BMP image
             Aspose.Html.Converters.Converter.ConvertHTML(document, options, outputPath);
 
             Console.WriteLine("Conversion completed successfully. Output saved to: " + outputPath);
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine("An error occurred: " + ex.Message);
         }
     }
 }

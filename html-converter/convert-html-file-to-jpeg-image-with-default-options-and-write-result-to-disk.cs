@@ -1,11 +1,10 @@
 // Convert an HTML file to a JPEG image with default options and write the result to disk.
 
 using System;
-using System.IO;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
@@ -14,9 +13,9 @@ class Program
             string outputPath = "output.jpg";
 
             // Create a minimal HTML file if it does not exist
-            if (!File.Exists(htmlPath))
+            if (!System.IO.File.Exists(htmlPath))
             {
-                File.WriteAllText(htmlPath, "<!DOCTYPE html><html><head><title>Sample</title></head><body><h1>Hello, Aspose.HTML!</h1></body></html>");
+                System.IO.File.WriteAllText(htmlPath, "<html><body><h1>Hello World</h1></body></html>");
             }
 
             // Configure image save options for JPEG
@@ -27,14 +26,14 @@ class Program
             // Load the HTML document
             var document = new Aspose.Html.HTMLDocument(htmlPath);
 
-            // Convert HTML to JPEG and save to disk
+            // Convert HTML to JPEG image
             Aspose.Html.Converters.Converter.ConvertHTML(document, options, outputPath);
 
-            Console.WriteLine("Conversion completed successfully. Output saved to: " + outputPath);
+            Console.WriteLine("Conversion completed: " + outputPath);
         }
-        catch (System.Exception ex)
+        catch (Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine(ex.Message);
         }
     }
 }

@@ -2,7 +2,6 @@
 
 using System;
 using System.IO;
-using System.Net;
 using System.Net.Mail;
 
 class Program
@@ -11,37 +10,40 @@ class Program
     {
         try
         {
-            // Sample HTML content
-            string htmlContent = "<html><body><h1>Hello, Aspose.HTML!</h1><p>This PDF was generated from HTML.</p></body></html>";
+            // Prepare HTML content
+            string html = "<html><body><h1>Hello, PDF!</h1><p>This PDF was generated from HTML.</p></body></html>";
             string baseUri = "about:blank";
 
-            // Output PDF path
-            string outputPdfPath = Path.Combine(Directory.GetCurrentDirectory(), "output.pdf");
+            // Define output PDF path
+            string outputPdfPath = Path.Combine(Path.GetTempPath(), "sample.pdf");
 
-            // Create HTML document from string
-            var document = new Aspose.Html.HTMLDocument(htmlContent, baseUri);
+            // Create HTML document from inline content
+            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(html, baseUri);
 
-            // PDF save options
-            var options = new Aspose.Html.Saving.PdfSaveOptions();
+            // Set PDF save options
+            Aspose.Html.Saving.PdfSaveOptions pdfOptions = new Aspose.Html.Saving.PdfSaveOptions();
 
-            // Convert HTML to PDF
-            Aspose.Html.Converters.Converter.ConvertHTML(document, options, outputPdfPath);
+            // Convert HTML to PDF and save to file
+            Aspose.Html.Converters.Converter.ConvertHTML(document, pdfOptions, outputPdfPath);
 
             // Prepare email
-            var message = new MailMessage();
+            MailMessage message = new MailMessage();
             message.From = new MailAddress("sender@example.com");
-            message.To.Add("recipient@example.com");
-            message.Subject = "HTML to PDF conversion result";
+            message.To.Add(new MailAddress("recipient@example.com"));
+            message.Subject = "HTML to PDF Conversion Result";
             message.Body = "Please find the attached PDF generated from HTML.";
-            message.Attachments.Add(new Attachment(outputPdfPath));
 
-            // Configure SMTP client (replace with real credentials)
-            using (var smtp = new SmtpClient("smtp.example.com", 587))
-            {
-                smtp.EnableSsl = true;
-                smtp.Credentials = new NetworkCredential("username", "password");
-                smtp.Send(message);
-            }
+            // Attach the generated PDF
+            Attachment pdfAttachment = new Attachment(outputPdfPath);
+            message.Attachments.Add(pdfAttachment);
+
+            // Configure SMTP client (adjust host/port as needed)
+            SmtpClient smtpClient = new SmtpClient("localhost", 25);
+            // Uncomment and set credentials if required
+            // smtpClient.Credentials = new System.Net.NetworkCredential("username", "password");
+
+            // Send email
+            smtpClient.Send(message);
 
             Console.WriteLine("PDF generated and email sent successfully.");
         }

@@ -4,42 +4,42 @@ using System;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
-            // Define input SVG and output BMP paths
-            string svgPath = "sample.svg";
-            string outputPath = "output.bmp";
+            // Prepare sample HTML content
+            string htmlContent = "<html><body><h1>Hello BMP</h1></body></html>";
+            string htmlPath = "sample.html";
+            System.IO.File.WriteAllText(htmlPath, htmlContent);
 
-            // Create a minimal SVG file
-            string svgContent = "<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><rect width='100' height='100' fill='red'/></svg>";
-            System.IO.File.WriteAllText(svgPath, svgContent);
+            // Define output BMP path
+            string bmpPath = "output.bmp";
 
-            // Set up BMP save options
-            Aspose.Html.Saving.ImageSaveOptions options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Bmp);
-            options.UseAntialiasing = true;
-            options.HorizontalResolution = 300;
-            options.VerticalResolution = 300;
-            options.BackgroundColor = System.Drawing.Color.AliceBlue;
+            // Set up image save options for BMP
+            var bmpOptions = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Bmp);
+            bmpOptions.UseAntialiasing = true;
 
-            // Convert SVG to BMP
-            Aspose.Html.Converters.Converter.ConvertSVG(svgPath, options, outputPath);
+            // Load HTML from string (inline content)
+            var document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
 
-            // Validate output file size
-            long fileSize = new System.IO.FileInfo(outputPath).Length;
+            // Convert HTML to BMP
+            Aspose.Html.Converters.Converter.ConvertHTML(document, bmpOptions, bmpPath);
+
+            // Validate that the BMP file size is greater than zero
+            long fileSize = new System.IO.FileInfo(bmpPath).Length;
             if (fileSize > 0)
             {
-                System.Console.WriteLine("BMP conversion succeeded. File size: " + fileSize + " bytes.");
+                Console.WriteLine($"BMP conversion succeeded, file size: {fileSize} bytes");
             }
             else
             {
-                System.Console.WriteLine("BMP conversion failed. Output file size is zero.");
+                Console.WriteLine("BMP conversion failed, file size is zero.");
             }
         }
         catch (Exception ex)
         {
-            System.Console.WriteLine("An error occurred: " + ex.Message);
+            Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

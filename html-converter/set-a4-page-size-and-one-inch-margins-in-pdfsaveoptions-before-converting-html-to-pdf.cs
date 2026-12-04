@@ -1,43 +1,52 @@
 // Set A4 page size and one‑inch margins in PdfSaveOptions before converting HTML to PDF.
 
 using System;
+using System.IO;
+using Aspose.Html;
+using Aspose.Html.Converters;
+using Aspose.Html.Saving;
+using Aspose.Html.Drawing;
 
-namespace HTMLToPdfExample
+class Program
 {
-    class Program
+    static void Main()
     {
-        static void Main()
+        try
         {
-            try
-            {
-                string html = "<html><body><h1>Hello, PDF!</h1></body></html>";
-                Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(html, "about:blank");
+            // Prepare sample HTML file
+            string htmlPath = "sample.html";
+            File.WriteAllText(htmlPath, "<!DOCTYPE html><html><head><title>Sample</title></head><body><h1>Hello, Aspose.HTML!</h1></body></html>");
 
-                Aspose.Html.Saving.PdfSaveOptions options = new Aspose.Html.Saving.PdfSaveOptions();
+            // Load HTML document
+            HTMLDocument document = new HTMLDocument(htmlPath);
 
-                Aspose.Html.Drawing.Size size = new Aspose.Html.Drawing.Size(
-                    Aspose.Html.Drawing.Length.FromInches(8.27),
-                    Aspose.Html.Drawing.Length.FromInches(11.69));
+            // Configure PDF save options with A4 size and 1-inch margins
+            PdfSaveOptions options = new PdfSaveOptions();
 
-                Aspose.Html.Drawing.Margin margin = new Aspose.Html.Drawing.Margin(
-                    Aspose.Html.Drawing.Length.FromInches(1),
-                    Aspose.Html.Drawing.Length.FromInches(1),
-                    Aspose.Html.Drawing.Length.FromInches(1),
-                    Aspose.Html.Drawing.Length.FromInches(1));
+            Size pageSize = new Size(
+                Length.FromInches(8.27),   // Width of A4 in inches
+                Length.FromInches(11.69)   // Height of A4 in inches
+            );
 
-                Aspose.Html.Drawing.Page page = new Aspose.Html.Drawing.Page(size, margin);
-                options.PageSetup.AnyPage = page;
+            Margin pageMargin = new Margin(
+                Length.FromInches(1.0), // Left
+                Length.FromInches(1.0), // Top
+                Length.FromInches(1.0), // Right
+                Length.FromInches(1.0)  // Bottom
+            );
 
-                string pdfPath = "output.pdf";
+            Page page = new Page(pageSize, pageMargin);
+            options.PageSetup.AnyPage = page;
 
-                Aspose.Html.Converters.Converter.ConvertHTML(document, options, pdfPath);
+            // Convert HTML to PDF
+            string pdfPath = "output.pdf";
+            Aspose.Html.Converters.Converter.ConvertHTML(document, options, pdfPath);
 
-                Console.WriteLine("PDF conversion completed successfully. Saved to " + pdfPath);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine("Error during PDF conversion: " + ex.Message);
-            }
+            Console.WriteLine("PDF conversion completed successfully. Output: " + pdfPath);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("Error: " + ex.Message);
         }
     }
 }

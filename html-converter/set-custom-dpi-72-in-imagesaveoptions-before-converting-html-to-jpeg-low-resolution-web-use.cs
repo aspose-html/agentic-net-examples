@@ -1,6 +1,7 @@
 // Set custom DPI of 72 in ImageSaveOptions before converting HTML to JPEG for low‑resolution web use.
 
 using System;
+using System.IO;
 
 class Program
 {
@@ -8,26 +9,32 @@ class Program
     {
         try
         {
+            // Define input and output paths
             string htmlPath = "sample.html";
             string outputPath = "output.jpg";
 
-            if (!System.IO.File.Exists(htmlPath))
+            // Create a minimal HTML file if it does not exist
+            if (!File.Exists(htmlPath))
             {
-                System.IO.File.WriteAllText(htmlPath, "<html><body><h1>Hello, Aspose.HTML!</h1></body></html>");
+                File.WriteAllText(htmlPath, "<!DOCTYPE html><html><head><title>Sample</title></head><body><h1>Hello, Aspose.HTML!</h1></body></html>");
             }
 
-            Aspose.Html.Saving.ImageSaveOptions options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Jpeg);
+            // Load the HTML document from file
+            var document = new Aspose.Html.HTMLDocument(htmlPath);
+
+            // Configure image save options with custom DPI (72)
+            var options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Jpeg);
             options.HorizontalResolution = 72;
             options.VerticalResolution = 72;
 
-            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlPath);
+            // Convert HTML to JPEG
             Aspose.Html.Converters.Converter.ConvertHTML(document, options, outputPath);
 
-            Console.WriteLine("Conversion completed: " + outputPath);
+            Console.WriteLine($"Conversion completed. JPEG saved to '{outputPath}'.");
         }
         catch (Exception ex)
         {
-            Console.WriteLine(ex.Message);
+            Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

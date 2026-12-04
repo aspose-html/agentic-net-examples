@@ -1,20 +1,38 @@
 // Apply a GitLab Flavored Markdown template through MarkdownSaveOptions.Template before performing the conversion.
 
+using System;
+using System.IO;
+
 class Program
 {
     static void Main()
     {
         try
         {
-            string htmlContent = "<html><body><h1>Hello World</h1><p>This is a sample.</p></body></html>";
-            string outputPath = "output.md";
+            // Define input and output paths
+            string htmlPath = "sample.html";
+            string markdownPath = "output.md";
+
+            // Create a minimal HTML file if it does not exist
+            if (!File.Exists(htmlPath))
+            {
+                string htmlContent = "<!DOCTYPE html><html><head><title>Sample</title></head><body><h1>Hello, World!</h1><p>This is a sample HTML file.</p></body></html>";
+                File.WriteAllText(htmlPath, htmlContent);
+            }
+
+            // Configure Markdown save options using the Git preset
             Aspose.Html.Saving.MarkdownSaveOptions options = Aspose.Html.Saving.MarkdownSaveOptions.Git;
-            Aspose.Html.Converters.Converter.ConvertHTML(htmlContent, options, outputPath);
-            System.Console.WriteLine("Conversion completed. Markdown saved to " + outputPath);
+
+            // Convert HTML to Markdown
+            Aspose.Html.Converters.Converter.ConvertHTML(htmlPath, options, markdownPath);
+
+            Console.WriteLine("Conversion completed successfully.");
+            Console.WriteLine("Markdown file created at: " + Path.GetFullPath(markdownPath));
         }
-        catch (System.Exception ex)
+        catch (Exception ex)
         {
-            System.Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine("An error occurred during conversion:");
+            Console.WriteLine(ex.Message);
         }
     }
 }

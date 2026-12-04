@@ -2,6 +2,7 @@
 
 using System;
 using System.IO;
+using System.Text;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.Runtime.Serialization;
@@ -12,42 +13,49 @@ class Program
     {
         try
         {
-            // Define HTML content and output path
-            string htmlContent = "<html><body><h1>Hello, Aspose.HTML!</h1></body></html>";
-            string outputPath = Path.Combine(Directory.GetCurrentDirectory(), "output.jpg");
+            // Define input HTML and output JPEG paths
+            string htmlPath = "sample.html";
+            string jpegPath = "output.jpg";
 
-            // Load HTML document from string with base URI
-            var document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
+            // Create a minimal HTML file if it does not exist
+            if (!File.Exists(htmlPath))
+            {
+                File.WriteAllText(htmlPath, "<html><body><h1>Hello World</h1></body></html>");
+            }
+
+            // Load the HTML document
+            var document = new Aspose.Html.HTMLDocument(htmlPath);
 
             // Configure image save options for JPEG
             var options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Jpeg);
-            options.HorizontalResolution = 96;
-            options.VerticalResolution = 96;
+            options.HorizontalResolution = 300;
+            options.VerticalResolution = 300;
 
-            // Convert HTML to JPEG file
-            Aspose.Html.Converters.Converter.ConvertHTML(document, options, outputPath);
+            // Convert HTML to JPEG
+            Aspose.Html.Converters.Converter.ConvertHTML(document, options, jpegPath);
 
-            // Embed digital signature into JPEG metadata
-            using (var image = Image.FromFile(outputPath))
+            // Embed a digital signature into JPEG metadata
+            string signature = "SignedBy=MyApp";
+
+            using (var image = Image.FromFile(jpegPath))
             {
                 // Create a PropertyItem for UserComment (0x9286)
-                var propItem = (PropertyItem)FormatterServices.GetUninitializedObject(typeof(PropertyItem));
-                propItem.Id = 0x9286; // PropertyTagUserComment
-                string signature = "DigitalSignature:1234567890ABCDEF";
-                byte[] signatureBytes = System.Text.Encoding.ASCII.GetBytes(signature);
-                propItem.Type = 2; // ASCII
-                propItem.Value = signatureBytes;
-                propItem.Len = signatureBytes.Length;
+                var prop = (PropertyItem)FormatterServices.GetUninitializedObject(typeof(PropertyItem));
+                prop.Id = 0x9286; // UserComment tag
+                prop.Type = 2; // ASCII
+                byte[] valueBytes = Encoding.ASCII.GetBytes(signature + '\0');
+                prop.Value = valueBytes;
+                prop.Len = valueBytes.Length;
 
-                image.SetPropertyItem(propItem);
-                image.Save(outputPath, ImageFormat.Jpeg);
+                image.SetPropertyItem(prop);
+                image.Save(jpegPath, ImageFormat.Jpeg);
             }
 
-            Console.WriteLine("HTML successfully converted to JPEG and signature embedded.");
+            Console.WriteLine("HTML converted to JPEG and signed successfully.");
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine(ex.Message);
         }
     }
 }
