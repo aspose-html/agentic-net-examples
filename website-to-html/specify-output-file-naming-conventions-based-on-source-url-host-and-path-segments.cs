@@ -2,6 +2,10 @@
 
 using System;
 using System.IO;
+using Aspose.Html;
+using Aspose.Html.Saving;
+using Aspose.Html.Rendering.Image;
+using Aspose.Html.Converters;
 
 class Program
 {
@@ -9,22 +13,24 @@ class Program
     {
         try
         {
-            // Source URL
-            string sourceUrl = "https://example.com/path/to/page.html";
+            // Input URL
+            string sourceUrl = "https://example.com/articles/2023/summary.html";
 
-            // Derive file name from host and path segments
-            Uri uri = new Uri(sourceUrl);
-            string host = uri.Host;
-            string path = uri.AbsolutePath.Trim('/');
-            string safePath = string.IsNullOrEmpty(path) ? "" : path.Replace('/', '_');
-            string fileName = string.IsNullOrEmpty(safePath) ? host : host + "_" + safePath;
+            // Parse URL components
+            Aspose.Html.Url url = new Aspose.Html.Url(sourceUrl);
+            string host = url.Host;
+            string path = url.Pathname; // includes leading '/'
+
+            // Build output file name based on host and path segments
+            string sanitizedPath = path.Replace("/", "_");
+            if (sanitizedPath.StartsWith("_"))
+                sanitizedPath = sanitizedPath.Substring(1);
+            string outputFileName = host + "_" + sanitizedPath + ".jpg";
 
             // Prepare output directory
-            string outputDir = Path.Combine(Directory.GetCurrentDirectory(), "output");
-            Directory.CreateDirectory(outputDir);
-
-            // Full output path with .jpeg extension
-            string outputPath = Path.Combine(outputDir, fileName + ".jpeg");
+            string outputDir = System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "output");
+            System.IO.Directory.CreateDirectory(outputDir);
+            string outputPath = System.IO.Path.Combine(outputDir, outputFileName);
 
             // Load HTML document from URL
             using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(sourceUrl))
@@ -34,15 +40,15 @@ class Program
                 options.HorizontalResolution = 300;
                 options.VerticalResolution = 300;
 
-                // Convert HTML to JPEG
+                // Convert HTML to JPEG image
                 Aspose.Html.Converters.Converter.ConvertHTML(document, options, outputPath);
             }
 
             Console.WriteLine("Conversion completed. Output saved to: " + outputPath);
         }
-        catch (Exception ex)
+        catch (System.Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
+            System.Console.WriteLine("Error: " + ex.Message);
         }
     }
 }
