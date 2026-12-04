@@ -1,9 +1,6 @@
 // Access the document's Links collection to iterate over all <link rel="icon"> elements.
 
 using System;
-using System.Collections.Generic;
-using Aspose.Html;
-using Aspose.Html.Dom;
 
 class Program
 {
@@ -11,32 +8,33 @@ class Program
     {
         try
         {
-            string htmlContent = "<!DOCTYPE html><html><head><link rel=\"icon\" href=\"favicon.ico\"><link rel=\"stylesheet\" href=\"style.css\"><link rel=\"icon\" href=\"/images/icon.png\"></head><body></body></html>";
-            HTMLDocument document = new HTMLDocument(htmlContent, "about:blank");
-            List<string> iconLinks = new List<string>();
-
-            foreach (Element linkElement in document.Links)
+            string html = "<!DOCTYPE html><html><head><link rel=\"icon\" href=\"icon.png\"><link rel=\"stylesheet\" href=\"style.css\"></head><body></body></html>";
+            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(html, "about:blank"))
             {
-                string rel = linkElement.GetAttribute("rel");
-                if (string.IsNullOrEmpty(rel) || !rel.Equals("icon", StringComparison.OrdinalIgnoreCase))
-                    continue;
-
-                string href = linkElement.GetAttribute("href");
-                if (!string.IsNullOrEmpty(href))
+                System.Collections.Generic.List<string> iconLinks = new System.Collections.Generic.List<string>();
+                foreach (Aspose.Html.Dom.Element linkElement in document.Links)
                 {
-                    iconLinks.Add(href);
+                    string rel = linkElement.GetAttribute("rel");
+                    if (!string.IsNullOrEmpty(rel) && string.Equals(rel, "icon", System.StringComparison.OrdinalIgnoreCase))
+                    {
+                        string href = linkElement.GetAttribute("href");
+                        if (!string.IsNullOrEmpty(href))
+                        {
+                            iconLinks.Add(href);
+                        }
+                    }
                 }
-            }
 
-            Console.WriteLine("Icon links found:");
-            foreach (string href in iconLinks)
-            {
-                Console.WriteLine(href);
+                Console.WriteLine("Found <link rel=\"icon\"> elements:");
+                foreach (string href in iconLinks)
+                {
+                    Console.WriteLine(href);
+                }
             }
         }
         catch (Exception ex)
         {
-            Console.Error.WriteLine("Error: " + ex.Message);
+            Console.WriteLine("Error: " + ex.Message);
         }
     }
 }

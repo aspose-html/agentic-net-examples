@@ -3,30 +3,31 @@
 using System;
 using System.IO;
 using System.Net;
+using Aspose.Html;
+using Aspose.Html.Net;
+using Aspose.Html.Services;
 
-public sealed class FileErrorLogHandler : Aspose.Html.Net.MessageHandler
+public sealed class LogMessageHandler : Aspose.Html.Net.MessageHandler
 {
     private readonly string _logFilePath;
-    public FileErrorLogHandler(string logFilePath)
+    public LogMessageHandler(string logFilePath)
     {
         _logFilePath = logFilePath;
     }
-
     public override void Invoke(Aspose.Html.Net.INetworkOperationContext context)
     {
-        // Proceed with the request
-        Next(context);
-
-        // Log only if the response indicates an error
-        if (context.Response.StatusCode != HttpStatusCode.OK)
+        using (StreamWriter writer = new StreamWriter(_logFilePath, true))
         {
-            using (StreamWriter writer = new StreamWriter(_logFilePath, true))
+            writer.WriteLine("Request URI: " + context.Request.RequestUri);
+            writer.WriteLine("Request Headers: " + Convert.ToString(context.Request.Headers));
+            Next(context);
+            writer.WriteLine("Response Status: " + context.Response.StatusCode);
+            writer.WriteLine("Response Headers: " + Convert.ToString(context.Response.Headers));
+            if (context.Response.StatusCode != HttpStatusCode.OK)
             {
-                writer.WriteLine("Error downloading resource:");
-                writer.WriteLine("Request URI: " + context.Request.RequestUri);
-                writer.WriteLine("Response Status: " + context.Response.StatusCode);
-                writer.WriteLine(new string('-', 40));
+                writer.WriteLine("ERROR: Non-OK response for " + context.Request.RequestUri);
             }
+            writer.WriteLine(new string('-', 40));
         }
     }
 }
@@ -37,39 +38,33 @@ public class Program
     {
         try
         {
-            // Prepare sample HTML with an invalid external resource
-            string htmlPath = Path.Combine(Path.GetTempPath(), "sample.html");
-            string htmlContent = @"<!DOCTYPE html>
-<html>
-<head><title>Test</title></head>
-<body>
-<h1>Sample Document</h1>
-<img src=""http://nonexistent.example.com/image.jpg"" alt=""Missing Image"" />
-</body>
-</html>";
-            File.WriteAllText(htmlPath, htmlContent);
+            string logPath = "resource_download_errors.log";
+            string outputPath = "output.pdf";
+            string url = "https://example.com";
 
-            // Define log file path
-            string logPath = Path.Combine(Path.GetTempPath(), "error.log");
-
-            // Configure Aspose.HTML with custom network handler
-            Aspose.Html.Configuration configuration = new Aspose.Html.Configuration();
-            Aspose.Html.Services.INetworkService networkService = configuration.GetService<Aspose.Html.Services.INetworkService>();
-            networkService.MessageHandlers.Insert(0, new FileErrorLogHandler(logPath));
-
-            // Load the HTML document
-            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlPath, configuration))
+            // Ensure log file directory exists
+            string logDir = Path.GetDirectoryName(Path.GetFullPath(logPath));
+            if (!string.IsNullOrEmpty(logDir))
             {
-                // Render to PDF to trigger resource download
-                string outputPdf = Path.Combine(Path.GetTempPath(), "output.pdf");
-                using (Aspose.Html.Rendering.Pdf.PdfDevice device = new Aspose.Html.Rendering.Pdf.PdfDevice(outputPdf))
+                Directory.CreateDirectory(logDir);
+            }
+
+            // Create configuration and attach logging handler
+            Aspose.Html.Configuration configuration = new Aspose.Html.Configuration();
+            Aspose.Html.Services.INetworkService network = configuration.GetService<Aspose.Html.Services.INetworkService>();
+            network.MessageHandlers.Insert(0, new LogMessageHandler(logPath));
+
+            // Load HTML document with the configuration (this will trigger resource downloads)
+            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(url, configuration))
+            {
+                // Render to PDF to ensure resources are processed
+                using (Aspose.Html.Rendering.Pdf.PdfDevice device = new Aspose.Html.Rendering.Pdf.PdfDevice(outputPath))
                 {
                     document.RenderTo(device);
                 }
             }
 
-            Console.WriteLine("Processing completed. Check the log file for any download errors:");
-            Console.WriteLine(logPath);
+            Console.WriteLine("Conversion completed. Check the log file for any download errors.");
         }
         catch (Exception ex)
         {

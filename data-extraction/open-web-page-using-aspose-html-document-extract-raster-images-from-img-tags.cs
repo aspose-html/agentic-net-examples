@@ -10,62 +10,30 @@ class Program
     {
         try
         {
-            // Define the web page URL and output directory
             string pageUrl = "https://example.com";
-            string outputDir = "ExtractedImages";
-
-            // Ensure output directory exists
-            if (!System.IO.Directory.Exists(outputDir))
-            {
-                System.IO.Directory.CreateDirectory(outputDir);
-            }
-
-            // Load the HTML document from the URL
             using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(pageUrl))
             {
-                // Get all <img> elements
                 Aspose.Html.Collections.HTMLCollection images = document.GetElementsByTagName("img");
-
-                // HttpClient for downloading images
                 using (HttpClient httpClient = new HttpClient())
                 {
-                    int index = 0;
                     foreach (Aspose.Html.Dom.Element img in images)
                     {
                         string src = img.GetAttribute("src");
                         if (string.IsNullOrEmpty(src))
-                        {
                             continue;
-                        }
 
-                        // Resolve absolute URL based on document's BaseURI
                         Aspose.Html.Url absoluteUrl = new Aspose.Html.Url(src, document.BaseURI);
-                        string imageUrl = absoluteUrl.ToString();
+                        byte[] data = httpClient.GetByteArrayAsync(absoluteUrl.Href).Result;
 
-                        // Determine file name
-                        string fileName;
-                        try
-                        {
-                            Uri uri = new Uri(imageUrl);
-                            fileName = System.IO.Path.GetFileName(uri.LocalPath);
-                            if (string.IsNullOrEmpty(fileName))
-                            {
-                                fileName = $"image_{index}.jpg";
-                            }
-                        }
-                        catch
-                        {
-                            fileName = $"image_{index}.jpg";
-                        }
+                        string fileName = Path.GetFileName(new Uri(absoluteUrl.Href).LocalPath);
+                        if (string.IsNullOrEmpty(fileName))
+                            fileName = Guid.NewGuid().ToString() + ".img";
 
-                        string outputPath = System.IO.Path.Combine(outputDir, fileName);
-
-                        // Download and save the image
-                        byte[] imageData = httpClient.GetByteArrayAsync(imageUrl).Result;
-                        System.IO.File.WriteAllBytes(outputPath, imageData);
-
-                        Console.WriteLine($"Saved image: {outputPath}");
-                        index++;
+                        string outputDir = "Images";
+                        Directory.CreateDirectory(outputDir);
+                        string outputPath = Path.Combine(outputDir, fileName);
+                        File.WriteAllBytes(outputPath, data);
+                        Console.WriteLine($"Image saved: {outputPath}");
                     }
                 }
             }

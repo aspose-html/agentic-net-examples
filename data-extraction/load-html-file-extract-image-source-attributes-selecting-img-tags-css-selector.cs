@@ -5,40 +5,47 @@ using System.IO;
 using Aspose.Html;
 using Aspose.Html.Collections;
 using Aspose.Html.Dom;
+using Aspose.Html.Dom;
 
 class Program
 {
-    static void Main()
+    static void Main(string[] args)
     {
         try
         {
-            // Create a minimal HTML file with img tags
-            string inputPath = "sample.html";
-            if (!File.Exists(inputPath))
+            // Define a sample HTML file path
+            string htmlFilePath = "sample.html";
+
+            // Create a minimal HTML file if it does not exist
+            if (!File.Exists(htmlFilePath))
             {
-                string htmlContent = @"<!DOCTYPE html>
+                string sampleHtml = @"<!DOCTYPE html>
 <html>
 <head><title>Sample</title></head>
 <body>
     <img src=""image1.png"" alt=""Image 1"" />
     <p>Some text here.</p>
-    <img src=""https://example.com/image2.jpg"" alt=""Image 2"" />
+    <img src=""https://example.com/image2.jpg"" />
 </body>
 </html>";
-                File.WriteAllText(inputPath, htmlContent);
+                File.WriteAllText(htmlFilePath, sampleHtml);
             }
 
             // Load the HTML document from the file
-            using (HTMLDocument document = new HTMLDocument(inputPath))
+            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlFilePath))
             {
-                // Get all <img> elements
-                HTMLCollection images = document.GetElementsByTagName("img");
+                // Select all <img> elements using a CSS selector
+                Aspose.Html.Collections.NodeList imgNodes = document.QuerySelectorAll("img");
 
-                // Iterate and print the src attribute of each image
-                foreach (Element img in images)
+                // Iterate over the selected nodes and extract the src attribute
+                foreach (Node node in imgNodes)
                 {
-                    string src = img.GetAttribute("src");
-                    Console.WriteLine(src);
+                    Aspose.Html.HTMLImageElement imgElement = node as Aspose.Html.HTMLImageElement;
+                    if (imgElement != null)
+                    {
+                        string src = imgElement.Src;
+                        Console.WriteLine(src);
+                    }
                 }
             }
         }

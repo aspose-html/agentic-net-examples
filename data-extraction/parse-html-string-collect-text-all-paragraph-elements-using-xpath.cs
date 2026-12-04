@@ -1,32 +1,36 @@
 // Parse an HTML string and collect the text of all paragraph elements using XPath.
 
 using System;
-using Aspose.Html;
-using Aspose.Html.Dom;
-using Aspose.Html.Dom.XPath;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
-            string htmlContent = "<html><body><p>First paragraph.</p><p>Second paragraph.</p></body></html>";
-            // Load HTML from a string using a placeholder base URI.
-            HTMLDocument document = new HTMLDocument(htmlContent, "about:blank");
+            // Sample HTML content
+            string htmlContent = "<html><body><p>First paragraph.</p><div><p>Second paragraph.</p></div></body></html>";
 
-            // Evaluate XPath to select all <p> elements.
-            IXPathResult result = document.Evaluate("//p", document, null, XPathResultType.Any, null);
+            // Load HTML from string using two-argument constructor
+            var document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
 
-            // Iterate over the resulting nodes and output their inner HTML (text content).
-            Node node;
-            while ((node = result.IterateNext()) != null)
+            // Evaluate XPath to select all <p> elements
+            Aspose.Html.Dom.XPath.IXPathResult result = document.Evaluate(
+                "//p",
+                document,
+                null,
+                Aspose.Html.Dom.XPath.XPathResultType.UnorderedNodeIterator,
+                null);
+
+            // Iterate over the selected nodes and print their inner HTML
+            Aspose.Html.Dom.Node node = result.IterateNext();
+            while (node != null)
             {
-                HTMLElement element = node as HTMLElement;
-                if (element != null)
+                if (node is Aspose.Html.HTMLElement element)
                 {
                     Console.WriteLine(element.InnerHTML);
                 }
+                node = result.IterateNext();
             }
         }
         catch (Exception ex)

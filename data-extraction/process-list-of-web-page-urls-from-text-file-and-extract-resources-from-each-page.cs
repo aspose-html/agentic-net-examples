@@ -2,10 +2,6 @@
 
 using System;
 using System.IO;
-using System.Collections.Generic;
-using Aspose.Html;
-using Aspose.Html.Collections;
-using Aspose.Html.Dom;
 
 class Program
 {
@@ -13,72 +9,53 @@ class Program
     {
         try
         {
-            string urlsFilePath = "urls.txt";
-
-            // Create a sample URLs file if it does not exist
-            if (!File.Exists(urlsFilePath))
+            // Ensure the input file exists with sample URLs
+            const string inputFile = "urls.txt";
+            if (!File.Exists(inputFile))
             {
-                File.WriteAllLines(urlsFilePath, new string[] { "https://example.com" });
+                File.WriteAllText(inputFile, "https://example.com\nhttps://www.w3.org/");
             }
 
-            // Read URLs from the file
-            string[] urlLines = File.ReadAllLines(urlsFilePath);
-            List<string> urls = new List<string>();
+            string[] urlLines = File.ReadAllLines(inputFile);
             foreach (string line in urlLines)
             {
-                string trimmed = line.Trim();
-                if (!string.IsNullOrEmpty(trimmed))
-                {
-                    urls.Add(trimmed);
-                }
-            }
+                string url = line.Trim();
+                if (string.IsNullOrEmpty(url))
+                    continue;
 
-            int pageIndex = 1;
-            foreach (string url in urls)
-            {
-                Console.WriteLine($"Processing URL #{pageIndex}: {url}");
-                using (HTMLDocument document = new HTMLDocument(url))
+                using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(url))
                 {
-                    // Extract image sources
-                    HTMLCollection images = document.GetElementsByTagName("img");
-                    foreach (Element image in images)
+                    Console.WriteLine($"Processing: {url}");
+
+                    // Extract image resources
+                    Aspose.Html.Collections.HTMLCollection images = document.GetElementsByTagName("img");
+                    foreach (Aspose.Html.Dom.Element img in images)
                     {
-                        string src = image.GetAttribute("src");
+                        string src = img.GetAttribute("src");
                         if (!string.IsNullOrEmpty(src))
                         {
-                            Console.WriteLine($"  Image: {src}");
+                            Aspose.Html.Url resolved = new Aspose.Html.Url(src, document.BaseURI);
+                            Console.WriteLine($"Image: {resolved.Href}");
                         }
                     }
 
-                    // Extract script sources
-                    HTMLCollection scripts = document.GetElementsByTagName("script");
-                    foreach (Element script in scripts)
+                    // Extract script resources
+                    Aspose.Html.Collections.HTMLCollection scripts = document.GetElementsByTagName("script");
+                    foreach (Aspose.Html.Dom.Element script in scripts)
                     {
                         string src = script.GetAttribute("src");
                         if (!string.IsNullOrEmpty(src))
                         {
-                            Console.WriteLine($"  Script: {src}");
-                        }
-                    }
-
-                    // Extract hyperlink references
-                    HTMLCollection links = document.GetElementsByTagName("a");
-                    foreach (Element link in links)
-                    {
-                        string href = link.GetAttribute("href");
-                        if (!string.IsNullOrEmpty(href))
-                        {
-                            string text = link.TextContent != null ? link.TextContent.Trim() : string.Empty;
-                            Console.WriteLine($"  Link: href=\"{href}\", text=\"{text}\"");
+                            Aspose.Html.Url resolved = new Aspose.Html.Url(src, document.BaseURI);
+                            Console.WriteLine($"Script: {resolved.Href}");
                         }
                     }
                 }
-                pageIndex++;
             }
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

@@ -2,8 +2,6 @@
 
 using System;
 using System.IO;
-using Aspose.Html;
-using Aspose.Html.Saving;
 
 class Program
 {
@@ -11,35 +9,31 @@ class Program
     {
         try
         {
-            // Prepare sample input files
-            string currentDir = Directory.GetCurrentDirectory();
-            string inputDir = Path.Combine(currentDir, "input");
-            Directory.CreateDirectory(inputDir);
-            string imagesDir = Path.Combine(inputDir, "images");
-            Directory.CreateDirectory(imagesDir);
+            // Input URL of the website to extract
+            string inputUrl = "https://example.com";
 
-            string imagePath = Path.Combine(imagesDir, "pic.png");
-            File.WriteAllBytes(imagePath, new byte[0]); // dummy image
+            // Output folder where HTML and resources will be saved
+            string outputFolder = "output";
 
-            string htmlContent = "<html><body><img src=\"images/pic.png\" /></body></html>";
-            string htmlPath = Path.Combine(inputDir, "index.html");
-            File.WriteAllText(htmlPath, htmlContent);
+            // Ensure the output directory exists
+            Directory.CreateDirectory(outputFolder);
 
-            // Load the HTML document
-            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlPath);
+            // Load the HTML document from the URL
+            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(inputUrl);
 
-            // Configure save options to preserve directory hierarchy
+            // Configure save options to preserve resource hierarchy
             Aspose.Html.Saving.HTMLSaveOptions options = new Aspose.Html.Saving.HTMLSaveOptions();
             options.ResourceHandlingOptions.MaxHandlingDepth = 10;
             options.ResourceHandlingOptions.PageUrlRestriction = Aspose.Html.Saving.UrlRestriction.SameHost;
 
-            // Save the document with extracted resources
-            string outputDir = Path.Combine(currentDir, "output");
-            Directory.CreateDirectory(outputDir);
-            string outputPath = Path.Combine(outputDir, "saved.html");
-            document.Save(outputPath, options);
+            // Use FileSystemResourceHandler to save resources preserving original hierarchy
+            Aspose.Html.Saving.ResourceHandlers.FileSystemResourceHandler handler =
+                new Aspose.Html.Saving.ResourceHandlers.FileSystemResourceHandler(outputFolder);
 
-            Console.WriteLine("Document saved successfully to: " + outputPath);
+            // Save the document and its resources
+            document.Save(handler, options);
+
+            Console.WriteLine("Website saved successfully to: " + Path.GetFullPath(outputFolder));
         }
         catch (Exception ex)
         {

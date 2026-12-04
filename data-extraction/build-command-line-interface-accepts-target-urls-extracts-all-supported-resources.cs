@@ -14,46 +14,91 @@ class Program
     {
         try
         {
-            string[] targetUrls = args.Length > 0 ? args : new string[] { "https://example.com" };
-            string outputDir = "output";
-            Directory.CreateDirectory(outputDir);
+            string[] targetUrls;
+            if (args != null && args.Length > 0)
+            {
+                targetUrls = args;
+            }
+            else
+            {
+                targetUrls = new string[] { "https://example.com" };
+            }
+
+            string outputRoot = Path.Combine(Directory.GetCurrentDirectory(), "ExtractedResources");
+            Directory.CreateDirectory(outputRoot);
 
             using (HttpClient httpClient = new HttpClient())
             {
-                foreach (string url in targetUrls)
+                foreach (string targetUrl in targetUrls)
                 {
-                    HTMLDocument document = new HTMLDocument(url);
-                    HTMLCollection images = document.GetElementsByTagName("img");
+                    // Load the HTML document from the URL
+                    HTMLDocument document = new HTMLDocument(targetUrl);
 
-                    for (int i = 0; i < images.Length; i++)
+                    // Create a subfolder for this URL's resources
+                    string hostPart = new Uri(targetUrl).Host;
+                    string urlOutputDir = Path.Combine(outputRoot, hostPart);
+                    Directory.CreateDirectory(urlOutputDir);
+
+                    // Extract images
+                    ExtractResources(document, "img", "src", new string[] { ".png", ".jpg", ".jpeg", ".gif", ".bmp", ".svg" }, urlOutputDir, httpClient);
+
+                    // Extract stylesheets
+                    ExtractResources(document, "link", "href", new string[] { ".css" }, urlOutputDir, httpClient, (element) =>
                     {
-                        Element imgElement = (Element)images[i];
-                        string src = imgElement.GetAttribute("src");
-                        if (string.IsNullOrEmpty(src))
-                            continue;
+                        string rel = element.GetAttribute("rel");
+                        return !string.IsNullOrEmpty(rel) && rel.Equals("stylesheet", StringComparison.OrdinalIgnoreCase);
+                    });
 
-                        Url imageUrl = new Url(src, document.BaseURI);
-                        string urlString = imageUrl.ToString();
-                        string extension = Path.GetExtension(urlString);
-
-                        if (!extension.Equals(".png", StringComparison.OrdinalIgnoreCase) &&
-                            !extension.Equals(".jpg", StringComparison.OrdinalIgnoreCase) &&
-                            !extension.Equals(".jpeg", StringComparison.OrdinalIgnoreCase))
-                            continue;
-
-                        byte[] imageBytes = httpClient.GetByteArrayAsync(urlString).GetAwaiter().GetResult();
-                        string fileName = Path.GetFileName(urlString);
-                        string savePath = Path.Combine(outputDir, fileName);
-                        File.WriteAllBytes(savePath, imageBytes);
-                    }
+                    // Extract scripts
+                    ExtractResources(document, "script", "src", new string[] { ".js" }, urlOutputDir, httpClient);
                 }
             }
 
-            Console.WriteLine("Resources extraction completed.");
+            Console.WriteLine("Resource extraction completed.");
         }
         catch (Exception ex)
         {
-            Console.Error.WriteLine($"Error: {ex.Message}");
+            Console.WriteLine($"Error: {ex.Message}");
+        }
+    }
+
+    private static void ExtractResources(HTMLDocument document, string tagName, string attributeName, string[] allowedExtensions, string outputDir, HttpClient httpClient, Func<Element, bool> additionalFilter = null)
+    {
+        HTMLCollection elements = document.GetElementsByTagName(tagName);
+        for (int i = 0; i < elements.Length; i++)
+        {
+            Element element = (Element)elements[i];
+            if (additionalFilter != null && !additionalFilter(element))
+                continue;
+
+            string attrValue = element.GetAttribute(attributeName);
+            if (string.IsNullOrEmpty(attrValue))
+                continue;
+
+            Url resourceUrl = new Url(attrValue, document.BaseURI);
+            string urlString = resourceUrl.Href;
+            string extension = Path.GetExtension(urlString);
+            bool isAllowed = false;
+            foreach (string ext in allowedExtensions)
+            {
+                if (extension.Equals(ext, StringComparison.OrdinalIgnoreCase))
+                {
+                    isAllowed = true;
+                    break;
+                }
+            }
+            if (!isAllowed)
+                continue;
+
+            byte[] data = httpClient.GetByteArrayAsync(urlString).GetAwaiter().GetResult();
+            string fileName = Path.GetFileName(urlString);
+            if (string.IsNullOrEmpty(fileName))
+            {
+                // Fallback to a generated name if URL does not contain a file name
+                fileName = Guid.NewGuid().ToString() + extension;
+            }
+            string savePath = Path.Combine(outputDir, fileName);
+            File.WriteAllBytes(savePath, data);
         }
     }
 }
