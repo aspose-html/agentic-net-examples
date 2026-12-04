@@ -1,37 +1,42 @@
 // Configure ImageSaveOptions to enable lossless compression for PNG output when preserving image fidelity is critical.
 
-namespace Example
+using System;
+using System.IO;
+using Aspose.Html.Saving;
+using Aspose.Html.Rendering.Image;
+using Aspose.Html.Converters;
+
+class Program
 {
-    class Program
+    static void Main()
     {
-        static void Main(string[] args)
+        try
         {
-            try
+            string inputPath = "sample.mhtml";
+            string outputPath = "output.png";
+
+            // Create a minimal MHTML file if it does not exist.
+            if (!File.Exists(inputPath))
             {
-                string inputPath = "sample.mhtml";
-                string outputPath = "output.png";
-
-                if (!System.IO.File.Exists(inputPath))
-                {
-                    System.IO.File.WriteAllText(inputPath, "From: <test@example.com>\nSubject: Test\n\n<html><body><h1>Sample</h1></body></html>");
-                }
-
-                using (System.IO.Stream stream = System.IO.File.OpenRead(inputPath))
-                {
-                    var options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Png);
-                    options.UseAntialiasing = true;
-                    options.HorizontalResolution = 300;
-                    options.VerticalResolution = 300;
-
-                    Aspose.Html.Converters.Converter.ConvertMHTML(stream, options, outputPath);
-                }
-
-                System.Console.WriteLine("Conversion completed successfully. Output saved to " + outputPath);
+                File.WriteAllText(inputPath, "<html><body><h1>Sample Content</h1></body></html>");
             }
-            catch (System.Exception ex)
+
+            using (Stream stream = File.OpenRead(inputPath))
             {
-                System.Console.WriteLine("Error: " + ex.Message);
+                ImageSaveOptions options = new ImageSaveOptions(ImageFormat.Png);
+                // PNG output is lossless by nature; no additional property is required.
+                options.UseAntialiasing = true;
+                options.HorizontalResolution = 300;
+                options.VerticalResolution = 300;
+
+                Aspose.Html.Converters.Converter.ConvertMHTML(stream, options, outputPath);
             }
+
+            Console.WriteLine($"Image saved to: {outputPath}");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

@@ -11,13 +11,16 @@ class Program
         try
         {
             string folderPath = Path.Combine(Directory.GetCurrentDirectory(), "MhtmlSamples");
-            // Ensure the folder exists (create with a sample file if needed)
+            // Ensure the folder exists; create a sample file if none are present
             if (!Directory.Exists(folderPath))
-            {
                 Directory.CreateDirectory(folderPath);
-                // Create a minimal sample MHTML file for demonstration
+
+            // Create a minimal sample MHTML file if the folder is empty
+            string[] existingFiles = Directory.GetFiles(folderPath, "*.mhtml");
+            if (existingFiles.Length == 0)
+            {
                 string samplePath = Path.Combine(folderPath, "sample.mhtml");
-                File.WriteAllText(samplePath, "<!-- Sample MHTML content -->");
+                File.WriteAllText(samplePath, "<html><body><p>Sample MHTML content</p></body></html>");
             }
 
             ConvertMhtmlFilesInFolder(folderPath);
@@ -30,21 +33,28 @@ class Program
 
     static void ConvertMhtmlFilesInFolder(string folderPath)
     {
-        string[] files = Directory.GetFiles(folderPath, "*.mhtml");
-        foreach (string mhtmlPath in files)
+        string[] mhtmlFiles = Directory.GetFiles(folderPath, "*.mhtml");
+        foreach (string mhtmlPath in mhtmlFiles)
         {
-            string outputPath = Path.ChangeExtension(mhtmlPath, ".pdf");
-            var options = new Aspose.Html.Saving.PdfSaveOptions();
-
-            var stopwatch = Stopwatch.StartNew();
-            using (FileStream inputStream = File.OpenRead(mhtmlPath))
+            try
             {
-                Aspose.Html.Converters.Converter.ConvertMHTML(inputStream, options, outputPath);
-            }
-            stopwatch.Stop();
+                string outputPath = Path.ChangeExtension(mhtmlPath, ".pdf");
+                var options = new Aspose.Html.Saving.PdfSaveOptions();
 
-            // Structured log as JSON
-            Console.WriteLine($"{{\"outputPath\":\"{outputPath}\",\"durationMs\":{stopwatch.ElapsedMilliseconds}}}");
+                var stopwatch = Stopwatch.StartNew();
+                using (FileStream stream = File.OpenRead(mhtmlPath))
+                {
+                    Aspose.Html.Converters.Converter.ConvertMHTML(stream, options, outputPath);
+                }
+                stopwatch.Stop();
+
+                // Structured log (JSON-like)
+                Console.WriteLine($"{{\"outputPath\":\"{outputPath}\",\"durationMs\":{stopwatch.ElapsedMilliseconds}}}");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Failed to convert '{mhtmlPath}': {ex.Message}");
+            }
         }
     }
 }

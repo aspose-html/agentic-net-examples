@@ -1,5 +1,8 @@
 // Configure DocSaveOptions to enforce OpenXML strict compliance when generating DOCX from MHTML for enterprise standards.
 
+using System;
+using System.IO;
+
 class Program
 {
     static void Main()
@@ -12,18 +15,24 @@ class Program
             // Create a minimal MHTML file if it does not exist
             if (!System.IO.File.Exists(inputPath))
             {
-                System.IO.File.WriteAllText(inputPath, "<html><body><p>Sample content</p></body></html>");
+                string minimalMhtml = "From: test@example.com\r\nSubject: Sample\r\n\r\n<html><body><p>Hello, Aspose.HTML!</p></body></html>";
+                System.IO.File.WriteAllText(inputPath, minimalMhtml);
             }
 
             System.IO.Stream stream = System.IO.File.OpenRead(inputPath);
             Aspose.Html.Saving.DocSaveOptions saveOptions = new Aspose.Html.Saving.DocSaveOptions();
-            // Note: OpenXML strict compliance is not configurable via DocSaveOptions in the current API.
+
+            // Explicitly set the output format to DOCX
+            saveOptions.DocumentFormat = Aspose.Html.Rendering.Doc.DocumentFormat.DOCX;
+
+            // Note: OpenXML strict compliance is not configurable via DocSaveOptions in Aspose.HTML.
 
             Aspose.Html.Converters.Converter.ConvertMHTML(stream, saveOptions, outputPath);
+            System.Console.WriteLine("MHTML successfully converted to DOCX.");
         }
-        catch (System.Exception ex)
+        catch (Exception ex)
         {
-            System.Console.WriteLine("Error: " + ex.Message);
+            System.Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

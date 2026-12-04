@@ -1,35 +1,36 @@
 // Implement error handling that catches conversion exceptions and logs source file path for failed MHTML.
 
 using System;
+using System.IO;
+using System.Text;
 
 class Program
 {
     static void Main()
     {
-        string sourcePath = "sample.mhtml";
-        string outputPath = "output.doc";
+        string sourcePath = "sample.mht";
+        string outputPath = "output.docx";
 
         try
         {
             // Create a minimal MHTML file if it does not exist
-            if (!System.IO.File.Exists(sourcePath))
+            if (!File.Exists(sourcePath))
             {
-                string minimalMhtml = "From: <Saved by WebKit>\r\nSubject: Test\r\nMIME-Version: 1.0\r\nContent-Type: multipart/related; boundary=\"----=_NextPart_000_0000\"\r\n\r\n------=_NextPart_000_0000\r\nContent-Type: text/html; charset=\"utf-8\"\r\n\r\n<html><body><p>Hello World</p></body></html>\r\n------=_NextPart_000_0000--";
-                System.IO.File.WriteAllText(sourcePath, minimalMhtml);
+                string htmlContent = "<html><body><p>Sample MHTML content</p></body></html>";
+                File.WriteAllText(sourcePath, htmlContent, Encoding.UTF8);
             }
 
-            using (System.IO.FileStream stream = System.IO.File.OpenRead(sourcePath))
+            using (Stream stream = new FileStream(sourcePath, FileMode.Open, FileAccess.Read))
             {
-                Aspose.Html.Saving.DocSaveOptions saveOptions = new Aspose.Html.Saving.DocSaveOptions();
-                Aspose.Html.Converters.Converter.ConvertMHTML(stream, saveOptions, outputPath);
+                var options = new Aspose.Html.Saving.DocSaveOptions();
+                Aspose.Html.Converters.Converter.ConvertMHTML(stream, options, outputPath);
+                Console.WriteLine($"Conversion succeeded. Output saved to '{outputPath}'.");
             }
-
-            System.Console.WriteLine("Conversion succeeded. Output saved to: " + outputPath);
         }
-        catch (System.Exception ex)
+        catch (Exception ex)
         {
-            System.Console.WriteLine("Error converting MHTML file: " + sourcePath);
-            System.Console.WriteLine("Exception: " + ex.Message);
+            // Log source file path for failed MHTML conversion
+            Console.WriteLine($"Failed to convert MHTML file '{sourcePath}': {ex.Message}");
         }
     }
 }

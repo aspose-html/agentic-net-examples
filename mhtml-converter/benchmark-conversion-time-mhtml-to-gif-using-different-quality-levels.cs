@@ -1,53 +1,65 @@
 // Benchmark conversion time for MHTML to GIF using different ImageSaveOptions quality levels.
 
-namespace Example
+using System;
+using System.IO;
+using System.Diagnostics;
+using Aspose.Html.Saving;
+using Aspose.Html.Rendering.Image;
+using Aspose.Html.Converters;
+
+class Program
 {
-    class Program
+    static void Main()
     {
-        static void Main(string[] args)
+        try
         {
-            try
+            // Prepare sample MHTML file
+            string inputPath = "sample.mht";
+            if (!File.Exists(inputPath))
             {
-                string inputPath = "sample.mhtml";
-                string outputPathLow = "output_low.gif";
-                string outputPathHigh = "output_high.gif";
+                string mhtmlContent = 
+@"From: <Saved by Aspose>
+Subject: Sample MHTML
+Date: Thu, 1 Jan 1970 00:00:00 +0000
+MIME-Version: 1.0
+Content-Type: multipart/related; boundary=""----=_NextPart_000_0000""
 
-                if (!System.IO.File.Exists(inputPath))
-                {
-                    string simpleHtml = "<html><body><h1>Hello World</h1></body></html>";
-                    System.IO.File.WriteAllText(inputPath, simpleHtml);
-                }
+------=_NextPart_000_0000
+Content-Type: text/html; charset=""utf-8""
+Content-Transfer-Encoding: quoted-printable
 
-                var optionsLow = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Gif);
-
-                var stopwatch = new System.Diagnostics.Stopwatch();
-                stopwatch.Start();
-                using (var stream = System.IO.File.OpenRead(inputPath))
-                {
-                    Aspose.Html.Converters.Converter.ConvertMHTML(stream, optionsLow, outputPathLow);
-                }
-                stopwatch.Stop();
-                long elapsedLow = stopwatch.ElapsedMilliseconds;
-
-                var optionsHigh = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Gif);
-                optionsHigh.HorizontalResolution = 300;
-                optionsHigh.VerticalResolution = 300;
-
-                stopwatch.Restart();
-                using (var stream = System.IO.File.OpenRead(inputPath))
-                {
-                    Aspose.Html.Converters.Converter.ConvertMHTML(stream, optionsHigh, outputPathHigh);
-                }
-                stopwatch.Stop();
-                long elapsedHigh = stopwatch.ElapsedMilliseconds;
-
-                System.Console.WriteLine($"Conversion with default resolution took {elapsedLow} ms, output: {outputPathLow}");
-                System.Console.WriteLine($"Conversion with 300 DPI resolution took {elapsedHigh} ms, output: {outputPathHigh}");
+<html><body><h1>Hello, Aspose!</h1></body></html>
+------=_NextPart_000_0000--";
+                File.WriteAllText(inputPath, mhtmlContent);
             }
-            catch (System.Exception ex)
+
+            // Benchmark with default options
+            string outputPathDefault = "output_default.gif";
+            using (FileStream stream = File.OpenRead(inputPath))
             {
-                System.Console.WriteLine($"Error: {ex.Message}");
+                ImageSaveOptions optionsDefault = new ImageSaveOptions(ImageFormat.Gif);
+                Stopwatch sw = Stopwatch.StartNew();
+                Aspose.Html.Converters.Converter.ConvertMHTML(stream, optionsDefault, outputPathDefault);
+                sw.Stop();
+                Console.WriteLine($"Default options conversion time: {sw.ElapsedMilliseconds} ms");
             }
+
+            // Benchmark with higher resolution (as a proxy for quality)
+            string outputPathHighRes = "output_highres.gif";
+            using (FileStream stream = File.OpenRead(inputPath))
+            {
+                ImageSaveOptions optionsHighRes = new ImageSaveOptions(ImageFormat.Gif);
+                optionsHighRes.HorizontalResolution = 300;
+                optionsHighRes.VerticalResolution = 300;
+                Stopwatch sw = Stopwatch.StartNew();
+                Aspose.Html.Converters.Converter.ConvertMHTML(stream, optionsHighRes, outputPathHighRes);
+                sw.Stop();
+                Console.WriteLine($"High resolution options conversion time: {sw.ElapsedMilliseconds} ms");
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

@@ -2,60 +2,37 @@
 
 using System;
 using System.IO;
-using Aspose.Html.Saving;
-using Aspose.Html.Rendering.Image;
-using Aspose.Html.Converters;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
-        System.IO.Stream stream = null;
         try
         {
             string inputPath = "sample.mhtml";
             string outputPath = "output.png";
 
             // Create a minimal MHTML file if it does not exist
-            if (!System.IO.File.Exists(inputPath))
+            if (!File.Exists(inputPath))
             {
-                string minimalMhtml = @"From: <Saved by WebKit>
-Subject: 
-Date: 
-MIME-Version: 1.0
-Content-Type: multipart/related; boundary=""----=_NextPart_000_0000_01D4C0A0.12345678""; type=""text/html""
-
-------=_NextPart_000_0000_01D4C0A0.12345678
-Content-Type: text/html; charset=""utf-8""
-Content-Transfer-Encoding: quoted-printable
-
-<html><body><h1>Hello, MHTML!</h1></body></html>
-
-------=_NextPart_000_0000_01D4C0A0.12345678--";
-                System.IO.File.WriteAllText(inputPath, minimalMhtml);
+                File.WriteAllText(inputPath, "<html><body><h1>Sample MHTML Content</h1></body></html>");
             }
 
-            stream = System.IO.File.OpenRead(inputPath);
+            using (Stream stream = File.OpenRead(inputPath))
+            {
+                var options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Png);
+                options.HorizontalResolution = 300;
+                options.VerticalResolution = 300;
+                options.UseAntialiasing = true;
 
-            ImageSaveOptions options = new ImageSaveOptions(ImageFormat.Png);
-            options.HorizontalResolution = 300; // DPI
-            options.VerticalResolution = 300;   // DPI
-            options.UseAntialiasing = true;
+                Aspose.Html.Converters.Converter.ConvertMHTML(stream, options, outputPath);
+            }
 
-            Aspose.Html.Converters.Converter.ConvertMHTML(stream, options, outputPath);
-
-            Console.WriteLine("MHTML has been converted to high‑resolution PNG: " + outputPath);
+            Console.WriteLine("Conversion completed successfully. Image saved to: " + outputPath);
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
-        }
-        finally
-        {
-            if (stream != null)
-            {
-                stream.Dispose();
-            }
+            Console.WriteLine("Error during conversion: " + ex.Message);
         }
     }
 }

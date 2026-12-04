@@ -5,7 +5,6 @@ using System.IO;
 using System.Threading;
 using Aspose.Html.Saving;
 using Aspose.Html.Rendering.Image;
-using Aspose.Html.Converters;
 
 class Program
 {
@@ -16,11 +15,10 @@ class Program
             string inputPath = "sample.mhtml";
             string outputPath = "output.png";
 
-            // Ensure a minimal MHTML file exists
+            // Ensure a minimal input file exists
             if (!File.Exists(inputPath))
             {
-                string minimalContent = "<html><body><h1>Sample</h1></body></html>";
-                File.WriteAllText(inputPath, minimalContent);
+                File.WriteAllText(inputPath, "<html><body><h1>Sample MHTML</h1></body></html>");
             }
 
             ConvertMhtmlToPngWithRetry(inputPath, outputPath, 5);
@@ -44,7 +42,7 @@ class Program
                     ImageSaveOptions options = new ImageSaveOptions(ImageFormat.Png);
                     Aspose.Html.Converters.Converter.ConvertMHTML(stream, options, outputPath);
                 }
-                // Success, exit method
+                // Success, exit the method
                 return;
             }
             catch (IOException ioEx)
@@ -55,14 +53,9 @@ class Program
             {
                 lastException = uaEx;
             }
-            catch (Exception ex)
-            {
-                lastException = ex;
-            }
 
             // Incremental delay before next attempt
-            int delayMilliseconds = attempt * 1000; // 1s, 2s, 3s, ...
-            Thread.Sleep(delayMilliseconds);
+            Thread.Sleep(attempt * 1000);
         }
 
         // All attempts failed
