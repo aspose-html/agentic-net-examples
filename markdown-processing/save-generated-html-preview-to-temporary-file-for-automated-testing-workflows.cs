@@ -1,25 +1,38 @@
 // Save the generated HTML preview to a temporary file for automated testing workflows.
 
 using System;
+using System.IO;
 
-class Program
+public class Program
 {
-    static void Main()
+    public static void Main()
     {
         try
         {
-            string htmlContent = "<!DOCTYPE html><html><head><title>Sample</title></head><body><h1>Hello, Aspose.HTML!</h1></body></html>";
-            string baseUri = "about:blank";
-            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, baseUri);
-            Aspose.Html.Saving.HTMLSaveOptions options = new Aspose.Html.Saving.HTMLSaveOptions();
-            options.ResourceHandlingOptions.JavaScript = Aspose.Html.Saving.ResourceHandling.Embed;
-            string tempPath = System.IO.Path.Combine(System.IO.Path.GetTempPath(), System.IO.Path.GetRandomFileName() + ".html");
-            document.Save(tempPath, options);
-            Console.WriteLine($"HTML preview saved to: {tempPath}");
+            // Create a temporary file path for the preview image
+            string tempPath = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString() + ".png");
+
+            // Sample HTML content to render
+            string htmlContent = "<html><body><h1>Hello, Aspose.HTML!</h1><p>This is a preview.</p></body></html>";
+
+            // Configure Aspose.HTML to allow script execution (if any)
+            var config = new Aspose.Html.Configuration();
+            config.Security |= Aspose.Html.Sandbox.Scripts;
+
+            // Load the HTML content into a document (inline HTML requires a base URI)
+            var document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank", config);
+
+            // Set up image save options (PNG format)
+            var imageOptions = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Png);
+
+            // Convert the HTML document to an image and save to the temporary file
+            Aspose.Html.Converters.Converter.ConvertHTML(document, imageOptions, tempPath);
+
+            Console.WriteLine("HTML preview saved to temporary file: " + tempPath);
         }
         catch (Exception ex)
         {
-            Console.Error.WriteLine($"Error: {ex.Message}");
+            Console.Error.WriteLine("An error occurred: " + ex.Message);
         }
     }
 }

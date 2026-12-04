@@ -12,53 +12,101 @@ class Program
         try
         {
             string inputFolder = "InputHtml";
-            string outputFolder = "OutputYaml";
+            string outputFolder = "OutputHtml";
 
             if (!Directory.Exists(outputFolder))
                 Directory.CreateDirectory(outputFolder);
 
             foreach (string htmlPath in Directory.GetFiles(inputFolder, "*.html"))
             {
+                // Load HTML document
                 Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlPath);
                 var headings = document.QuerySelectorAll("h1, h2, h3, h4, h5, h6");
 
+                // Collect keywords from headings
                 HashSet<string> tags = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-
                 for (int i = 0; i < headings.Length; i++)
                 {
                     Aspose.Html.HTMLElement element = (Aspose.Html.HTMLElement)headings[i];
-                    string text = element.TextContent.Trim();
-
-                    string[] words = text.Split(new char[] { ' ', ',', ';', ':', '-', '_', '.' }, StringSplitOptions.RemoveEmptyEntries);
-                    foreach (string word in words)
+                    string text = element.TextContent ?? string.Empty;
+                    string[] words = text.Split(new char[] { ' ', '\t', '\r', '\n', ',', '.', ';', ':', '-', '_' }, StringSplitOptions.RemoveEmptyEntries);
+                    foreach (string w in words)
                     {
-                        string lower = word.ToLowerInvariant();
-                        if (lower.Length > 2)
-                            tags.Add(lower);
+                        string word = w.Trim().ToLowerInvariant();
+                        if (word.Length > 2)
+                            tags.Add(word);
                     }
                 }
 
-                StringBuilder yaml = new StringBuilder();
-                yaml.AppendLine("---");
-                yaml.AppendLine($"title: {Path.GetFileNameWithoutExtension(htmlPath)}");
-                yaml.Append("tags: [");
-                bool first = true;
-                foreach (string tag in tags)
-                {
-                    if (!first) yaml.Append(", ");
-                    yaml.Append($"\"{tag}\"");
-                    first = false;
-                }
-                yaml.AppendLine("]");
-                yaml.AppendLine("---");
+                // Read original file content
+                string content = File.ReadAllText(htmlPath);
+                string newContent;
 
-                string outputPath = Path.Combine(outputFolder, Path.GetFileNameWithoutExtension(htmlPath) + ".md");
-                File.WriteAllText(outputPath, yaml.ToString());
+                // Locate YAML front‑matter (--- ... ---)
+                int startIdx = content.IndexOf("---");
+                if (startIdx == 0)
+                {
+                    int endIdx = content.IndexOf("---", startIdx + 3);
+                    if (endIdx != -1)
+                    {
+                        // Extract existing front‑matter block
+                        string frontMatterBlock = content.Substring(startIdx, endIdx - startIdx + 3);
+                        string[] lines = frontMatterBlock.Split(new[] { "\r\n", "\n" }, StringSplitOptions.None);
+
+                        StringBuilder sb = new StringBuilder();
+                        sb.AppendLine("---");
+                        // Preserve existing lines except the closing marker
+                        for (int i = 1; i < lines.Length - 1; i++)
+                        {
+                            sb.AppendLine(lines[i]);
+                        }
+                        // Append tags list
+                        sb.AppendLine("tags:");
+                        foreach (string tag in tags)
+                        {
+                            sb.AppendLine($"  - {tag}");
+                        }
+                        sb.AppendLine("---");
+
+                        // Append the rest of the file after the original closing marker
+                        string remainder = content.Substring(endIdx + 3);
+                        sb.Append(remainder);
+                        newContent = sb.ToString();
+                    }
+                    else
+                    {
+                        // No closing marker; treat whole file as body
+                        newContent = BuildContentWithFrontMatter(content, tags);
+                    }
+                }
+                else
+                {
+                    // No front‑matter; prepend one
+                    newContent = BuildContentWithFrontMatter(content, tags);
+                }
+
+                // Write modified file to output folder
+                string outputPath = Path.Combine(outputFolder, Path.GetFileName(htmlPath));
+                File.WriteAllText(outputPath, newContent);
             }
         }
         catch (Exception ex)
         {
             Console.WriteLine(ex.Message);
         }
+    }
+
+    private static string BuildContentWithFrontMatter(string body, HashSet<string> tags)
+    {
+        StringBuilder sb = new StringBuilder();
+        sb.AppendLine("---");
+        sb.AppendLine("tags:");
+        foreach (string tag in tags)
+        {
+            sb.AppendLine($"  - {tag}");
+        }
+        sb.AppendLine("---");
+        sb.Append(body);
+        return sb.ToString();
     }
 }

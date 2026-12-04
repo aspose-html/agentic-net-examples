@@ -3,56 +3,70 @@
 using System;
 using System.Collections.Generic;
 using Aspose.Html;
-using Aspose.Html;
 using Aspose.Html.Dom;
-using Aspose.Html.Net;
-using Aspose.Html.IO;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
-            string url = "https://www.example.com";
-            Aspose.Html.Configuration configuration = new Aspose.Html.Configuration();
+            // Sample HTML content with a mix of HTTP and HTTPS links
+            string htmlContent = @"
+                <html>
+                    <head><title>Link Test</title></head>
+                    <body>
+                        <a href=""https://secure.example.com"">Secure Link</a>
+                        <a href=""http://insecure.example.com"">Insecure Link</a>
+                        <a href=""/relative/path"">Relative Link</a>
+                        <a href=""https://another-secure.com/page"">Another Secure</a>
+                    </body>
+                </html>";
 
-            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(url, configuration))
+            // Load the HTML document from the inline content
+            HTMLDocument document = new HTMLDocument(htmlContent, "about:blank");
+
+            // List to collect non‑HTTPS links
+            System.Collections.Generic.List<string> brokenLinks = new System.Collections.Generic.List<string>();
+
+            // Iterate over all link elements in the document
+            foreach (Element linkElement in document.Links)
             {
-                System.Collections.Generic.List<string> nonHttpsLinks = new System.Collections.Generic.List<string>();
+                string href = linkElement.GetAttribute("href");
+                if (string.IsNullOrEmpty(href))
+                    continue;
 
-                foreach (Aspose.Html.Dom.Element linkElement in document.Links)
+                // Resolve relative URLs against the document's base URI
+                if (!href.StartsWith("http://", StringComparison.OrdinalIgnoreCase) &&
+                    !href.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
                 {
-                    string href = linkElement.GetAttribute("href");
-                    if (string.IsNullOrEmpty(href))
-                        continue;
-
-                    Aspose.Html.Url resolvedUrl = new Aspose.Html.Url(href, document.BaseURI);
-                    System.Uri uri = new System.Uri(resolvedUrl.ToString());
-
-                    if (!uri.Scheme.Equals(System.Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase))
-                    {
-                        nonHttpsLinks.Add(uri.ToString());
-                    }
+                    // Treat relative URLs as non‑HTTPS for this validation
+                    brokenLinks.Add(href + " (relative)");
                 }
-
-                if (nonHttpsLinks.Count == 0)
+                else if (!href.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
                 {
-                    System.Console.WriteLine("All links use HTTPS.");
+                    // HTTP scheme detected
+                    brokenLinks.Add(href);
                 }
-                else
+            }
+
+            // Output the validation result
+            if (brokenLinks.Count == 0)
+            {
+                Console.WriteLine("All links use HTTPS.");
+            }
+            else
+            {
+                Console.WriteLine("Found links that do not use HTTPS:");
+                foreach (string link in brokenLinks)
                 {
-                    System.Console.WriteLine("Links not using HTTPS:");
-                    foreach (string link in nonHttpsLinks)
-                    {
-                        System.Console.WriteLine(link);
-                    }
+                    Console.WriteLine(" - " + link);
                 }
             }
         }
         catch (Exception ex)
         {
-            System.Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine("Error: " + ex.Message);
         }
     }
 }

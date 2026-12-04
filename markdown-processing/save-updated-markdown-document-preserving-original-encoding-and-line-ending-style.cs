@@ -10,36 +10,39 @@ class Program
     {
         try
         {
+            // Define input HTML file and output Markdown file paths
             string inputPath = "sample.html";
-            string outputPath = "sample.md";
+            string outputPath = "output.md";
 
-            // Create a minimal HTML file if it does not exist
-            if (!File.Exists(inputPath))
+            // Read the original file bytes to detect encoding and line endings
+            byte[] inputBytes = File.ReadAllBytes(inputPath);
+            Encoding originalEncoding;
+            using (var tempStream = new MemoryStream(inputBytes))
+            using (var reader = new StreamReader(tempStream, true))
             {
-                string sampleHtml = "<!DOCTYPE html><html><head><title>Sample</title></head><body><h1>Hello World</h1></body></html>";
-                File.WriteAllText(inputPath, sampleHtml, Encoding.UTF8);
+                // Detect encoding from BOM or default to UTF8
+                originalEncoding = reader.CurrentEncoding;
+                // Read the whole content to analyze line endings
+                string content = reader.ReadToEnd();
+                // Determine line ending style
+                string lineEnding = content.Contains("\r\n") ? "\r\n" : "\n";
+
+                // Convert HTML to Markdown using Aspose.HTML
+                Aspose.Html.Saving.MarkdownSaveOptions options = Aspose.Html.Saving.MarkdownSaveOptions.Git;
+                Aspose.Html.Converters.Converter.ConvertHTML(inputPath, options, outputPath);
+
+                // Read the generated Markdown, normalize line endings, and rewrite with original encoding
+                string markdown = File.ReadAllText(outputPath, Encoding.UTF8);
+                // Normalize to LF then apply original line ending
+                markdown = markdown.Replace("\r\n", "\n").Replace("\n", lineEnding);
+                File.WriteAllText(outputPath, markdown, originalEncoding);
             }
 
-            // Detect original encoding (assumed UTF-8) and line ending style
-            byte[] inputBytes = File.ReadAllBytes(inputPath);
-            Encoding originalEncoding = Encoding.UTF8;
-            string inputContent = originalEncoding.GetString(inputBytes);
-            string lineEnding = inputContent.Contains("\r\n") ? "\r\n" : "\n";
-
-            // Convert HTML to Markdown using Git preset
-            Aspose.Html.Saving.MarkdownSaveOptions options = Aspose.Html.Saving.MarkdownSaveOptions.Git;
-            Aspose.Html.Converters.Converter.ConvertHTML(inputPath, options, outputPath);
-
-            // Read the generated Markdown, adjust line endings, and write back preserving encoding
-            string markdown = File.ReadAllText(outputPath, originalEncoding);
-            string normalized = markdown.Replace("\r\n", "\n").Replace("\n", lineEnding);
-            File.WriteAllText(outputPath, normalized, originalEncoding);
-
-            Console.WriteLine($"Conversion completed. Output saved to '{outputPath}'.");
+            Console.WriteLine("Conversion completed successfully. Output saved to: " + outputPath);
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error: {ex.Message}");
+            Console.WriteLine("An error occurred: " + ex.Message);
         }
     }
 }

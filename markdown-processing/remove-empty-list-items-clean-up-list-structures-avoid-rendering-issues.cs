@@ -1,8 +1,12 @@
 // Remove all empty list items to clean up list structures and avoid rendering issues.
 
 using System;
-using System.IO;
-using System.Linq;
+using System.Collections.Generic;
+using Aspose.Html;
+using Aspose.Html.Collections;
+using Aspose.Html.Dom;
+using Aspose.Html.Dom;
+using Aspose.Html;
 
 class Program
 {
@@ -10,47 +14,49 @@ class Program
     {
         try
         {
-            string inputPath = "input.html";
-            string outputPath = "output.html";
+            // Sample HTML with empty <li> elements
+            string htmlContent = "<!DOCTYPE html><html><body><ul><li>Item 1</li><li>   </li><li></li><li>Item 2</li></ul></body></html>";
 
-            if (!File.Exists(inputPath))
+            // Load HTML from string (base URI is not needed for this example)
+            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
+
+            // Get all <li> elements
+            Aspose.Html.Collections.HTMLCollection listItems = document.GetElementsByTagName("li");
+
+            // Collect empty list items
+            List<Aspose.Html.Dom.Node> nodesToRemove = new List<Aspose.Html.Dom.Node>();
+            foreach (Aspose.Html.Dom.Node node in listItems)
             {
-                string sampleHtml = @"<!DOCTYPE html>
-<html>
-<head><title>Sample List</title></head>
-<body>
-<ul>
-<li>Item 1</li>
-<li></li>
-<li>   </li>
-<li>Item 2</li>
-</ul>
-</body>
-</html>";
-                File.WriteAllText(inputPath, sampleHtml);
-            }
-
-            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(inputPath))
-            {
-                Aspose.Html.Collections.HTMLCollection listItems = document.GetElementsByTagName("li");
-
-                foreach (Aspose.Html.Dom.Element li in listItems.ToList())
+                Aspose.Html.HTMLElement element = node as Aspose.Html.HTMLElement;
+                if (element != null)
                 {
-                    Aspose.Html.HTMLElement htmlElement = li as Aspose.Html.HTMLElement;
-                    if (htmlElement != null && string.IsNullOrWhiteSpace(htmlElement.InnerHTML))
+                    // Consider an <li> empty if its text content is null, empty or whitespace only
+                    if (string.IsNullOrWhiteSpace(element.TextContent))
                     {
-                        li.ParentNode.RemoveChild(li);
+                        nodesToRemove.Add(element);
                     }
                 }
-
-                document.Save(outputPath);
             }
 
-            Console.WriteLine($"Processing completed. Cleaned HTML saved to '{outputPath}'.");
+            // Remove the collected empty <li> elements
+            foreach (Aspose.Html.Dom.Node node in nodesToRemove)
+            {
+                Aspose.Html.Dom.Node parent = node.ParentNode;
+                if (parent != null)
+                {
+                    parent.RemoveChild(node);
+                }
+            }
+
+            // Save the cleaned HTML to a file
+            string outputPath = "cleaned.html";
+            document.Save(outputPath);
+
+            System.Console.WriteLine($"Cleaned HTML saved to '{outputPath}'.");
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error: {ex.Message}");
+            System.Console.WriteLine("An error occurred: " + ex.Message);
         }
     }
 }
