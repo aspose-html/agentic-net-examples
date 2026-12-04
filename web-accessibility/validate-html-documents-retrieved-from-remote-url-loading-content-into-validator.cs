@@ -1,26 +1,22 @@
 // Validate HTML documents retrieved from a remote URL by loading the URL content into the validator.
 
 using System;
-using System.Collections.Generic;
 using System.IO;
+using System.Collections.Generic;
 using Aspose.Html.Accessibility;
 using Aspose.Html.Accessibility.Results;
 using Aspose.Html;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
-            // List of URLs to validate
-            List<string> urls = new List<string> { "https://example.com", "https://www.w3.org/TR/WCAG20/" };
-
-            // Create output directory
+            List<string> urls = new List<string> { "https://example.com" };
             string outputDir = "ValidationResults";
             Directory.CreateDirectory(outputDir);
 
-            // Initialize accessibility validator with all rules
             WebAccessibility webAccessibility = new WebAccessibility();
             AccessibilityValidator validator = webAccessibility.CreateValidator(ValidationBuilder.All);
 
@@ -30,24 +26,25 @@ class Program
                 using (HTMLDocument document = new HTMLDocument(url))
                 {
                     ValidationResult validationResult = validator.Validate(document);
-
-                    // Save validation result to XML file
                     string outputPath = Path.Combine(outputDir, $"validation_result_{index}.xml");
-                    File.WriteAllText(outputPath, validationResult.ToString());
+                    string resultString = validationResult.SaveToString();
+                    File.WriteAllText(outputPath, resultString);
 
-                    // Print errors to console if validation failed
                     if (!validationResult.Success)
                     {
-                        Console.WriteLine($"Validation failed for URL: {url}");
+                        Console.WriteLine($"Validation failed for {url}. See {outputPath}");
                         foreach (RuleValidationResult detail in validationResult.Details)
                         {
-                            Console.WriteLine($"Rule: {detail.Rule.Code} - {detail.Rule.Description}");
-                            Console.WriteLine($"Success: {detail.Success}");
+                            Console.WriteLine($"Rule: {detail.Rule.Code} - {detail.Rule.Description}, Success: {detail.Success}");
+                            foreach (ITechniqueResult technique in detail.Errors)
+                            {
+                                Console.WriteLine($"Error: {technique.Error.ErrorMessage}");
+                            }
                         }
                     }
                     else
                     {
-                        Console.WriteLine($"Validation succeeded for URL: {url}");
+                        Console.WriteLine($"Validation succeeded for {url}. Report saved to {outputPath}");
                     }
                 }
                 index++;

@@ -15,44 +15,65 @@ class Program
             string inputPath = "sample.html";
             string logPath = "missing_captions.log";
 
-            // Create a minimal HTML file with a <track> element referencing a non‑existent caption file
-            string sampleHtml = "<!DOCTYPE html><html><head><title>Test</title></head><body>" +
-                                "<video controls>" +
-                                "<source src=\"video.mp4\" type=\"video/mp4\">" +
-                                "<track src=\"missing.vtt\" kind=\"subtitles\" srclang=\"en\" label=\"English\">" +
-                                "</video>" +
-                                "</body></html>";
-            File.WriteAllText(inputPath, sampleHtml);
-
-            // Ensure the log file is empty before starting
-            if (File.Exists(logPath))
-                File.Delete(logPath);
+            // Create a minimal sample HTML file if it does not exist
+            if (!File.Exists(inputPath))
+            {
+                string sampleHtml = @"<!DOCTYPE html>
+<html>
+<head><title>Sample</title></head>
+<body>
+<video controls>
+    <source src=""video.mp4"" type=""video/mp4"">
+    <track src=""captions_missing.vtt"" kind=""captions"" srclang=""en"" label=""English"">
+</video>
+</body>
+</html>";
+                File.WriteAllText(inputPath, sampleHtml);
+            }
 
             // Load the HTML document
             HTMLDocument document = new HTMLDocument(inputPath);
 
-            // Find all <track> elements
-            IXPathResult result = document.Evaluate("//track", document, document.CreateNSResolver(document), XPathResultType.Any, null);
+            // Evaluate XPath to select all <track> elements
+            string xpath = "//track";
+            IXPathResult result = document.Evaluate(
+                xpath,
+                document,
+                document.CreateNSResolver(document),
+                XPathResultType.Any,
+                null);
 
-            Node node;
-            while ((node = result.IterateNext()) != null)
+            // Prepare log file
+            using (StreamWriter writer = new StreamWriter(logPath, false))
             {
-                Element element = node as Element;
-                if (element != null)
+                Node node;
+                while ((node = result.IterateNext()) != null)
                 {
+                    Element element = node as Element;
+                    if (element == null)
+                        continue;
+
                     string src = element.GetAttribute("src");
-                    if (!string.IsNullOrEmpty(src) && !File.Exists(src))
+                    if (string.IsNullOrEmpty(src))
+                        continue;
+
+                    // Resolve relative paths against the HTML file location
+                    string baseDir = Path.GetDirectoryName(Path.GetFullPath(inputPath));
+                    string fullPath = Path.Combine(baseDir, src);
+
+                    if (!File.Exists(fullPath))
                     {
-                        File.AppendAllText(logPath, src + Environment.NewLine);
+                        writer.WriteLine(fullPath);
+                        Console.WriteLine($"Missing caption file: {fullPath}");
                     }
                 }
             }
 
-            Console.WriteLine("Processing completed. Missing caption files (if any) are logged to: " + Path.GetFullPath(logPath));
+            Console.WriteLine("Processing completed.");
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

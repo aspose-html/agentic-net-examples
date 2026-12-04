@@ -2,45 +2,64 @@
 
 using System;
 
-class Program
+namespace AccessibilityCheckExample
 {
-    static void Main()
+    class Program
     {
-        try
+        static void Main(string[] args)
         {
-            string htmlContent = "<!DOCTYPE html><html><head><title>Sample</title></head><body><h1>Header</h1></body></html>";
-            var webAccessibility = new Aspose.Html.Accessibility.WebAccessibility();
-            var validator = webAccessibility.CreateValidator(Aspose.Html.Accessibility.ValidationBuilder.All);
-            using (var document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank"))
+            try
             {
-                Aspose.Html.Accessibility.Results.ValidationResult validationResult = validator.Validate(document);
-                if (!validationResult.Success)
+                // Sample HTML content; replace with actual content as needed.
+                string htmlContent = "<!DOCTYPE html><html><head><title>Sample</title></head><body><h1>Header</h1></body></html>";
+                // Load HTML from string using a dummy base URI.
+                using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank"))
                 {
-                    foreach (Aspose.Html.Accessibility.Results.RuleValidationResult ruleResult in validationResult.Details)
+                    // Create accessibility validator with all rules.
+                    Aspose.Html.Accessibility.WebAccessibility webAccessibility = new Aspose.Html.Accessibility.WebAccessibility();
+                    Aspose.Html.Accessibility.AccessibilityValidator validator = webAccessibility.CreateValidator(Aspose.Html.Accessibility.ValidationBuilder.All);
+
+                    // Perform validation.
+                    Aspose.Html.Accessibility.Results.ValidationResult validationResult = validator.Validate(document);
+
+                    if (!validationResult.Success)
                     {
-                        if (!ruleResult.Success)
+                        bool hasError = false;
+
+                        foreach (Aspose.Html.Accessibility.Results.RuleValidationResult ruleResult in validationResult.Details)
                         {
-                            foreach (Aspose.Html.Accessibility.ITechniqueResult techResult in ruleResult.Errors)
+                            if (!ruleResult.Success)
                             {
-                                if (techResult.Error.Target.TargetType == Aspose.Html.Accessibility.TargetTypes.HTMLElement)
+                                foreach (Aspose.Html.Accessibility.ITechniqueResult techResult in ruleResult.Errors)
                                 {
-                                    Console.WriteLine(techResult.Error.ErrorMessage);
+                                    // Print each error message.
+                                    System.Console.WriteLine(techResult.Error.ErrorMessage);
+                                    hasError = true;
                                 }
                             }
                         }
+
+                        // Fail the build if any error‑level findings were detected.
+                        if (hasError)
+                        {
+                            Environment.Exit(1);
+                        }
+                        else
+                        {
+                            System.Console.WriteLine("Validation completed with warnings only.");
+                        }
                     }
-                    Environment.Exit(1);
-                }
-                else
-                {
-                    Console.WriteLine("Accessibility validation passed.");
+                    else
+                    {
+                        System.Console.WriteLine("Accessibility validation passed with no errors.");
+                    }
                 }
             }
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine("Error: " + ex.Message);
-            Environment.Exit(1);
+            catch (System.Exception ex)
+            {
+                System.Console.Error.WriteLine($"Unexpected error: {ex.Message}");
+                Environment.Exit(1);
+            }
         }
     }
 }

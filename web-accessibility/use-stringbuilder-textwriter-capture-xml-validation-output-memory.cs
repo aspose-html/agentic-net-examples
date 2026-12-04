@@ -3,10 +3,6 @@
 using System;
 using System.Text;
 using System.IO;
-using Aspose.Html;
-using Aspose.Html.Accessibility;
-using Aspose.Html.Accessibility.Results;
-using Aspose.Html.Accessibility.Saving;
 
 class Program
 {
@@ -14,19 +10,27 @@ class Program
     {
         try
         {
+            // Sample HTML content
             string htmlContent = "<!DOCTYPE html><html><head><title>Test</title></head><body><h1>Hello</h1></body></html>";
+
+            // Load HTML document from inline content
             using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank"))
             {
-                Aspose.Html.Accessibility.WebAccessibility webAccessibility = new Aspose.Html.Accessibility.WebAccessibility();
-                Aspose.Html.Accessibility.AccessibilityValidator validator = webAccessibility.CreateValidator();
-                ValidationResult validationResult = validator.Validate(document);
+                // Create accessibility validator
+                Aspose.Html.Accessibility.AccessibilityValidator validator = new Aspose.Html.Accessibility.WebAccessibility().CreateValidator();
 
-                StringBuilder sb = new System.Text.StringBuilder();
-                using (StringWriter sw = new System.IO.StringWriter(sb))
+                // Perform validation
+                Aspose.Html.Accessibility.Results.ValidationResult validationResult = validator.Validate(document);
+
+                // Capture XML validation output in memory
+                StringBuilder sb = new StringBuilder();
+                using (StringWriter sw = new StringWriter(sb))
                 {
                     validationResult.SaveTo(sw, Aspose.Html.Accessibility.Saving.ValidationResultSaveFormat.XML);
                 }
 
+                // Output the XML report
+                Console.WriteLine("Accessibility Validation XML Report:");
                 Console.WriteLine(sb.ToString());
             }
         }

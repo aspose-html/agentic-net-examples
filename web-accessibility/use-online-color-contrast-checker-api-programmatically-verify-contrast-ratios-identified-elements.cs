@@ -2,53 +2,91 @@
 
 using System;
 using System.Net.Http;
+using System.Threading;
 using Aspose.Html;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
-            // Sample HTML with inline styles
-            string htmlContent = "<html><body><p style='color:#ffffff;background-color:#000000;'>Sample text</p></body></html>";
+            // Sample HTML content with inline styles
+            string htmlContent = @"
+                <html>
+                    <head><title>Contrast Test</title></head>
+                    <body>
+                        <div style='color:#ffffff; background-color:#000000;'>White on Black</div>
+                        <p style='color:#777777; background-color:#ffffff;'>Gray on White</p>
+                        <span style='color:#ff0000;'>Red text without background</span>
+                    </body>
+                </html>";
 
-            // Load HTML from string using two‑argument constructor (content, baseUri)
-            HTMLDocument document = new HTMLDocument(htmlContent, "about:blank");
+            // Load HTML from string (use two‑argument constructor)
+            var document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
 
-            // Get the first <p> element
-            Aspose.Html.Collections.HTMLCollection paragraphs = document.GetElementsByTagName("p");
-            if (paragraphs.Length > 0)
-            {
-                HTMLElement paragraph = (HTMLElement)paragraphs[0];
+            // Get all <div>, <p>, and <span> elements (example set)
+            var divs = document.GetElementsByTagName("div");
+            var paragraphs = document.GetElementsByTagName("p");
+            var spans = document.GetElementsByTagName("span");
 
-                // Extract color values from style
-                string textColor = paragraph.Style.Color;               // e.g., "#ffffff"
-                string backgroundColor = paragraph.Style.BackgroundColor; // e.g., "#000000"
-
-                // Prepare request to the online Color Contrast Checker API (WebAIM)
-                // API expects colors without the leading '#'
-                string textColorParam = string.IsNullOrEmpty(textColor) ? "000000" : textColor.TrimStart('#');
-                string bgColorParam = string.IsNullOrEmpty(backgroundColor) ? "ffffff" : backgroundColor.TrimStart('#');
-                string requestUri = "https://webaim.org/resources/contrastchecker/?fcolor=" + textColorParam + "&bcolor=" + bgColorParam + "&api";
-
-                // Call the API
-                HttpClient client = new HttpClient();
-                HttpResponseMessage response = client.GetAsync(requestUri).Result;
-                string apiResult = response.Content.ReadAsStringAsync().Result;
-
-                // Output the API response
-                Console.WriteLine("Contrast check result:");
-                Console.WriteLine(apiResult);
-            }
-            else
-            {
-                Console.WriteLine("No <p> elements found in the document.");
-            }
+            // Process collections
+            ProcessElements(divs);
+            ProcessElements(paragraphs);
+            ProcessElements(spans);
         }
         catch (Exception ex)
         {
             Console.WriteLine("Error: " + ex.Message);
+        }
+    }
+
+    static void ProcessElements(Aspose.Html.Collections.HTMLCollection collection)
+    {
+        for (int i = 0; i < collection.Length; i++)
+        {
+            var element = collection[i] as Aspose.Html.HTMLElement;
+            if (element == null) continue;
+
+            string style = element.GetAttribute("style");
+            if (string.IsNullOrEmpty(style)) continue;
+
+            string foreground = null;
+            string background = null;
+
+            // Simple style parsing
+            var declarations = style.Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries);
+            foreach (var decl in declarations)
+            {
+                var parts = decl.Split(new[] { ':' }, 2);
+                if (parts.Length != 2) continue;
+                var name = parts[0].Trim().ToLowerInvariant();
+                var value = parts[1].Trim();
+
+                if (name == "color")
+                    foreground = value;
+                else if (name == "background-color")
+                    background = value;
+            }
+
+            if (string.IsNullOrEmpty(foreground) || string.IsNullOrEmpty(background))
+                continue; // Need both colors for contrast check
+
+            // Call the online Color Contrast Checker API (WebAIM example)
+            string apiUrl = $"https://webaim.org/resources/contrastchecker/?fcolor={foreground.TrimStart('#')}&bcolor={background.TrimStart('#')}&api=1";
+
+            using (var httpClient = new System.Net.Http.HttpClient())
+            {
+                // Synchronous call for simplicity
+                var responseTask = httpClient.GetStringAsync(apiUrl);
+                responseTask.Wait();
+
+                string apiResult = responseTask.Result;
+                Console.WriteLine($"Element <{element.TagName}>:");
+                Console.WriteLine($"  Foreground: {foreground}, Background: {background}");
+                Console.WriteLine($"  API Result: {apiResult}");
+                Console.WriteLine();
+            }
         }
     }
 }

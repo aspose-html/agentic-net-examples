@@ -1,37 +1,49 @@
 // Integrate the validation step into a GitHub Actions workflow to automatically test pull requests.
 
 using System;
+using System.IO;
 
 class Program
 {
-    static void Main()
+    static void Main(string[] args)
     {
         try
         {
-            // Sample HTML content
-            string htmlContent = "<!DOCTYPE html><html><head><title>Test</title></head><body><h1>Hello</h1></body></html>";
+            // Input HTML file (created if missing)
+            string inputPath = "sample.html";
+            if (!File.Exists(inputPath))
+            {
+                string sampleHtml = "<!DOCTYPE html><html><head><title>Sample</title></head><body><h1>Hello, world!</h1></body></html>";
+                File.WriteAllText(inputPath, sampleHtml);
+            }
 
-            // Initialize WebAccessibility and create a validator for all rules
-            Aspose.Html.Accessibility.WebAccessibility webAccessibility = new Aspose.Html.Accessibility.WebAccessibility();
-            Aspose.Html.Accessibility.AccessibilityValidator validator = webAccessibility.CreateValidator(Aspose.Html.Accessibility.ValidationBuilder.All);
+            // Create accessibility validator
+            var webAccessibility = new Aspose.Html.Accessibility.WebAccessibility();
+            var validator = webAccessibility.CreateValidator(Aspose.Html.Accessibility.ValidationBuilder.All);
 
-            // Load HTML content into a document (use two-argument constructor with a dummy base URI)
-            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
+            // Load document
+            var document = new Aspose.Html.HTMLDocument(inputPath);
 
             // Perform validation
-            Aspose.Html.Accessibility.Results.ValidationResult validationResult = validator.Validate(document);
+            var validationResult = validator.Validate(document);
 
-            // Output results
-            if (validationResult.Success)
+            Console.WriteLine($"Validation Success: {validationResult.Success}");
+
+            if (!validationResult.Success)
             {
-                Console.WriteLine("Accessibility validation succeeded.");
-            }
-            else
-            {
-                Console.WriteLine("Accessibility validation failed. Details:");
-                foreach (Aspose.Html.Accessibility.Results.RuleValidationResult detail in validationResult.Details)
+                foreach (var detail in validationResult.Details)
                 {
-                    Console.WriteLine($"Rule: {detail.Rule.Code} - {detail.Rule.Description} - Success: {detail.Success}");
+                    Console.WriteLine($"Rule Code: {detail.Rule.Code}");
+                    Console.WriteLine($"Description: {detail.Rule.Description}");
+                    Console.WriteLine($"Rule Passed: {detail.Success}");
+
+                    // Output any errors for the rule
+                    foreach (var technique in detail.Errors)
+                    {
+                        Console.WriteLine($"  Error: {technique.Error.ErrorMessage}");
+                    }
+
+                    Console.WriteLine();
                 }
             }
         }

@@ -1,6 +1,10 @@
 // Configure the validator to use a static rule repository for consistent rule application across runs.
 
 using System;
+using System.IO;
+using Aspose.Html.Accessibility;
+using Aspose.Html.Accessibility.Results;
+using Aspose.Html;
 
 class Program
 {
@@ -8,42 +12,51 @@ class Program
     {
         try
         {
-            // Initialize WebAccessibility
+            // Create a minimal HTML file
+            string inputPath = "sample.html";
+            string htmlContent = "<!DOCTYPE html><html><head><title>Test</title></head><body><h1>Hello</h1></body></html>";
+            File.WriteAllText(inputPath, htmlContent);
+
+            // Initialize WebAccessibility and use a static rule repository
             Aspose.Html.Accessibility.WebAccessibility webAccessibility = new Aspose.Html.Accessibility.WebAccessibility();
 
-            // Retrieve a specific guideline from the static rule repository
-            var principle = webAccessibility.Rules.GetPrinciple("Perceivable");
-            var guideline = principle.GetGuideline("TextAlternatives");
+            // Example: use WCAG 2.0 AA principle and a specific guideline
+            Aspose.Html.Accessibility.Guideline guideline = webAccessibility.Rules.GetPrinciple("WCAG2AA").GetGuideline("1.1.1");
 
-            // Create a validator using the selected guideline and all validation options
+            // Create a validator with the static guideline and all validation levels
             Aspose.Html.Accessibility.AccessibilityValidator validator = webAccessibility.CreateValidator(guideline, Aspose.Html.Accessibility.ValidationBuilder.All);
 
-            // Sample HTML content (inline)
-            string htmlContent = "<!DOCTYPE html><html><head><title>Sample</title></head><body><img src='image.png'></body></html>";
-            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
+            // Load the HTML document from the file
+            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(inputPath);
 
             // Perform validation
-            Aspose.Html.Accessibility.Results.ValidationResult validationResult = validator.Validate(document);
+            ValidationResult validationResult = validator.Validate(document);
 
-            // Process validation results
-            if (!validationResult.Success)
+            // Output validation results
+            if (validationResult.Success)
             {
-                foreach (Aspose.Html.Accessibility.Results.RuleValidationResult detail in validationResult.Details)
-                {
-                    Console.WriteLine($"Rule Code: {detail.Rule.Code}");
-                    Console.WriteLine($"Description: {detail.Rule.Description}");
-                    Console.WriteLine($"Success: {detail.Success}");
-                    Console.WriteLine();
-                }
+                Console.WriteLine("Validation succeeded. No accessibility issues found.");
             }
             else
             {
-                Console.WriteLine("Validation succeeded with no issues.");
+                Console.WriteLine("Validation failed. Details:");
+                foreach (RuleValidationResult detail in validationResult.Details)
+                {
+                    Console.WriteLine($"Rule: {detail.Rule.Code} - {detail.Rule.Description}");
+                    foreach (ITechniqueResult technique in detail.Errors)
+                    {
+                        Console.WriteLine($"  Error: {technique.Error.ErrorMessage}");
+                    }
+                    foreach (ITechniqueResult technique in detail.Warnings)
+                    {
+                        Console.WriteLine($"  Warning: {technique.Error.ErrorMessage}");
+                    }
+                }
             }
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error: {ex.Message}");
+            Console.WriteLine($"An error occurred: {ex.Message}");
         }
     }
 }

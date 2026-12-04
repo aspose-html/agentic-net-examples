@@ -8,19 +8,20 @@ class Program
     {
         try
         {
-            string htmlContent = "<!DOCTYPE html><html><head><title>Test</title></head><body><h1>Hello</h1></body></html>";
-            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank"))
-            {
-                Aspose.Html.Accessibility.WebAccessibility webAccessibility = new Aspose.Html.Accessibility.WebAccessibility();
-                Aspose.Html.Accessibility.AccessibilityValidator validator = webAccessibility.CreateValidator(Aspose.Html.Accessibility.ValidationBuilder.All);
-                Aspose.Html.Accessibility.Results.ValidationResult validationResult = validator.Validate(document);
-                string formattedResult = validationResult.SaveToString();
-                Console.WriteLine(formattedResult);
-            }
+            string htmlContent = "<!DOCTYPE html><html><head><title>Sample</title></head><body><h1>Accessibility Test</h1></body></html>";
+            var document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
+
+            var webAccessibility = new Aspose.Html.Accessibility.WebAccessibility();
+            var validator = webAccessibility.CreateValidator(Aspose.Html.Accessibility.ValidationBuilder.All);
+            var validationResult = validator.Validate(document);
+
+            string report = validationResult.SaveToString();
+            Console.WriteLine("Accessibility Validation Report:");
+            Console.WriteLine(report);
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine("An error occurred: " + ex.Message);
         }
     }
 }

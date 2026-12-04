@@ -9,53 +9,57 @@ using Aspose.Html.Accessibility.Results;
 
 class Program
 {
-    static void Main()
+    static void Main(string[] args)
     {
         try
         {
-            // Define input folder and ensure it exists
-            string inputFolder = "input";
-            if (!Directory.Exists(inputFolder))
-                Directory.CreateDirectory(inputFolder);
-
-            // Create a minimal sample HTML file if none exist
-            string[] htmlFiles = Directory.GetFiles(inputFolder, "*.html");
-            if (htmlFiles.Length == 0)
+            // Prepare sample HTML file
+            string inputPath = "sample.html";
+            if (!File.Exists(inputPath))
             {
-                string samplePath = Path.Combine(inputFolder, "sample.html");
-                File.WriteAllText(samplePath, "<!DOCTYPE html><html><head><title>Sample</title></head><body><p>Hello World</p></body></html>");
-                htmlFiles = new string[] { samplePath };
+                File.WriteAllText(inputPath, "<!DOCTYPE html><html><head><title>Test</title></head><body><p>Hello</p></body></html>");
             }
 
-            // Cancellation token that triggers after 30 seconds
-            using (CancellationTokenSource cts = new CancellationTokenSource(TimeSpan.FromSeconds(30)))
+            // Create configuration
+            Configuration configuration = new Configuration();
+
+            // Cancellation token source (e.g., cancel after 10 seconds)
+            CancellationTokenSource cts = new CancellationTokenSource();
+            cts.CancelAfter(TimeSpan.FromSeconds(10));
+            CancellationToken token = cts.Token;
+
+            // Load HTML document
+            using (HTMLDocument document = new HTMLDocument(inputPath, configuration))
             {
-                CancellationToken token = cts.Token;
-
-                // Create validator (default rule set)
-                ValidationResult result;
-                var validator = new WebAccessibility().CreateValidator();
-
-                foreach (string filePath in htmlFiles)
+                // Check cancellation before validation
+                if (token.IsCancellationRequested)
                 {
-                    if (token.IsCancellationRequested)
-                    {
-                        Console.WriteLine("Validation cancelled.");
-                        break;
-                    }
+                    Console.WriteLine("Operation cancelled before validation.");
+                    return;
+                }
 
-                    using (HTMLDocument document = new HTMLDocument(filePath))
+                // Create validator
+                WebAccessibility webAcc = new WebAccessibility();
+                var validator = webAcc.CreateValidator(ValidationBuilder.All);
+
+                // Perform validation
+                ValidationResult validationResult = validator.Validate(document);
+
+                // Output results
+                Console.WriteLine($"Validation success: {validationResult.Success}");
+                foreach (var ruleResult in validationResult.Details)
+                {
+                    Console.WriteLine($"Rule {ruleResult.Rule.Code}: {(ruleResult.Success ? "Pass" : "Fail")}");
+                    foreach (var technique in ruleResult.Errors)
                     {
-                        result = validator.Validate(document);
-                        Console.WriteLine($"File: {Path.GetFileName(filePath)} - Success: {result.Success}");
-                        // Optionally, iterate details
-                        foreach (var ruleResult in result.Details)
-                        {
-                            Console.WriteLine($"  Rule: {ruleResult.Rule.Code} - Passed: {ruleResult.Success}");
-                        }
+                        Console.WriteLine($"  Error: {technique.Error.ErrorMessage}");
                     }
                 }
             }
+        }
+        catch (OperationCanceledException)
+        {
+            Console.WriteLine("Validation was cancelled.");
         }
         catch (Exception ex)
         {

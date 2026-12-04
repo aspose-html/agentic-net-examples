@@ -1,7 +1,6 @@
 // Modify video elements to include keyboard‑focusable controls by adding tabindex attributes where needed.
 
 using System;
-using Aspose.Html;
 
 class Program
 {
@@ -9,26 +8,25 @@ class Program
     {
         try
         {
-            string htmlContent = "<!DOCTYPE html><html><body><video src='sample.mp4'></video></body></html>";
-            string baseUri = "about:blank";
-            string outputPath = "output.html";
+            string htmlContent = "<!DOCTYPE html><html><body><video src='movie.mp4'></video><video src='movie2.mp4' tabindex='-1'></video></body></html>";
+            var document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
 
-            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, baseUri))
+            var videoElements = document.GetElementsByTagName("video");
+            for (int i = 0; i < videoElements.Length; i++)
             {
-                Aspose.Html.Collections.NodeList videos = document.QuerySelectorAll("video");
-                for (int i = 0; i < videos.Length; i++)
+                var node = videoElements[i];
+                if (node is Aspose.Html.HTMLElement videoElement)
                 {
-                    Aspose.Html.Dom.Element element = (Aspose.Html.Dom.Element)videos[i];
-                    string tabindex = element.GetAttribute("tabindex");
-                    if (string.IsNullOrEmpty(tabindex))
+                    if (!videoElement.HasAttribute("tabindex"))
                     {
-                        element.SetAttribute("tabindex", "0");
+                        videoElement.SetAttribute("tabindex", "0");
                     }
                 }
-
-                document.Save(outputPath);
-                System.Console.WriteLine($"Modified HTML saved to: {outputPath}");
             }
+
+            string outputPath = "output.html";
+            document.Save(outputPath);
+            System.Console.WriteLine($"Modified HTML saved to {outputPath}");
         }
         catch (Exception ex)
         {

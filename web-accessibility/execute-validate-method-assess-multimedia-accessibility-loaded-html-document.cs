@@ -2,23 +2,17 @@
 
 using System;
 
-public class Program
+class Program
 {
-    public static void Main()
+    static void Main()
     {
         try
         {
-            // Sample HTML containing an image without alt attribute
-            string htmlContent = "<!DOCTYPE html><html><head><title>Test</title></head><body><img src='image.png'></body></html>";
-
-            // Load the HTML document from the string (base URI is required)
+            string htmlContent = "<html><body><img src=\"image.png\" alt=\"\" /></body></html>";
             using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank"))
             {
-                // Create a WebAccessibility instance and a validator for all rules
                 Aspose.Html.Accessibility.WebAccessibility webAccessibility = new Aspose.Html.Accessibility.WebAccessibility();
                 Aspose.Html.Accessibility.AccessibilityValidator validator = webAccessibility.CreateValidator(Aspose.Html.Accessibility.ValidationBuilder.All);
-
-                // Perform validation
                 Aspose.Html.Accessibility.Results.ValidationResult validationResult = validator.Validate(document);
 
                 if (!validationResult.Success)
@@ -27,14 +21,14 @@ public class Program
                     {
                         if (!ruleResult.Success)
                         {
-                            foreach (Aspose.Html.Accessibility.ITechniqueResult techResult in ruleResult.Errors)
+                            foreach (Aspose.Html.Accessibility.ITechniqueResult techniqueResult in ruleResult.Errors)
                             {
-                                if (techResult.Error.Target.TargetType == Aspose.Html.Accessibility.TargetTypes.HTMLElement)
+                                if (techniqueResult.Error.Target.TargetType == Aspose.Html.Accessibility.TargetTypes.HTMLElement)
                                 {
-                                    Aspose.Html.HTMLElement element = (Aspose.Html.HTMLElement)techResult.Error.Target.Item;
+                                    Aspose.Html.HTMLElement element = (Aspose.Html.HTMLElement)techniqueResult.Error.Target.Item;
                                     string tagName = element.TagName;
-                                    string altValue = element.GetAttribute("alt");
-                                    Console.WriteLine($"Tag: {tagName}, Alt attribute: {altValue}, Message: {techResult.Error.ErrorMessage}");
+                                    string attributeValue = element.GetAttribute("src");
+                                    Console.WriteLine($"Tag: {tagName}, Attribute: {attributeValue}, Message: {techniqueResult.Error.ErrorMessage}");
                                 }
                             }
                         }
@@ -42,7 +36,7 @@ public class Program
                 }
                 else
                 {
-                    Console.WriteLine("Accessibility validation succeeded. No issues found.");
+                    Console.WriteLine("Document passed accessibility validation.");
                 }
             }
         }

@@ -8,28 +8,27 @@ class Program
     {
         try
         {
-            string htmlContent = "<!DOCTYPE html><html><head><title>Sample</title></head><body><h1>Sample Content</h1></body></html>";
+            string htmlContent = "<!DOCTYPE html><html><head><title>Test</title></head><body><h1>Header</h1></body></html>";
+            var document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
 
-            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank"))
+            var webAccessibility = new Aspose.Html.Accessibility.WebAccessibility();
+            var validator = webAccessibility.CreateValidator(Aspose.Html.Accessibility.ValidationBuilder.All);
+
+            var validationResult = validator.Validate(document);
+
+            if (validationResult.Success)
             {
-                Aspose.Html.Accessibility.WebAccessibility webAccessibility = new Aspose.Html.Accessibility.WebAccessibility();
-                var validator = webAccessibility.CreateValidator(Aspose.Html.Accessibility.ValidationBuilder.All);
-                Aspose.Html.Accessibility.Results.ValidationResult validationResult = validator.Validate(document);
-
-                if (validationResult.Success)
+                Console.WriteLine("Accessibility validation succeeded.");
+            }
+            else
+            {
+                foreach (Aspose.Html.Accessibility.Results.RuleValidationResult ruleResult in validationResult.Details)
                 {
-                    Console.WriteLine("Accessibility validation passed.");
-                }
-                else
-                {
-                    foreach (Aspose.Html.Accessibility.Results.RuleValidationResult ruleResult in validationResult.Details)
+                    if (!ruleResult.Success)
                     {
-                        if (!ruleResult.Success)
+                        foreach (Aspose.Html.Accessibility.ITechniqueResult techniqueResult in ruleResult.Errors)
                         {
-                            foreach (Aspose.Html.Accessibility.ITechniqueResult techResult in ruleResult.Errors)
-                            {
-                                Console.WriteLine(techResult.Error.ErrorMessage);
-                            }
+                            Console.WriteLine(techniqueResult.Error.ErrorMessage);
                         }
                     }
                 }

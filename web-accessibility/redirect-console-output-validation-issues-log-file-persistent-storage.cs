@@ -1,38 +1,61 @@
 // Redirect console output of validation issues to a log file for persistent storage.
 
-namespace Example
-{
-    class Program
-    {
-        static void Main(string[] args)
-        {
-            try
-            {
-                string logPath = "validation_log.txt";
-                using (System.IO.StreamWriter logWriter = new System.IO.StreamWriter(logPath, false))
-                {
-                    System.IO.TextWriter originalOut = System.Console.Out;
-                    System.Console.SetOut(logWriter);
+using System;
+using System.IO;
 
-                    string htmlContent = "<!DOCTYPE html><html><head><title>Test</title></head><body><img src='missing.jpg'></body></html>";
-                    using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank"))
+class Program
+{
+    static void Main()
+    {
+        try
+        {
+            // Sample HTML content
+            string htmlContent = "<!DOCTYPE html><html><head><title>Test</title></head><body><h1>Sample</h1></body></html>";
+
+            // Create HTML document from inline content
+            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
+
+            // Create accessibility validator
+            Aspose.Html.Accessibility.WebAccessibility webAccessibility = new Aspose.Html.Accessibility.WebAccessibility();
+            Aspose.Html.Accessibility.AccessibilityValidator validator = webAccessibility.CreateValidator();
+
+            // Perform validation
+            Aspose.Html.Accessibility.Results.ValidationResult validationResult = validator.Validate(document);
+
+            // Prepare log file
+            string logPath = "validation_log.txt";
+            using (StreamWriter logWriter = new StreamWriter(logPath, false))
+            {
+                logWriter.AutoFlush = true;
+                // Redirect console output to the log file
+                Console.SetOut(logWriter);
+
+                Console.WriteLine("Validation Success: " + validationResult.Success);
+                Console.WriteLine("=== Validation Details ===");
+
+                foreach (Aspose.Html.Accessibility.Results.RuleValidationResult ruleResult in validationResult.Details)
+                {
+                    Console.WriteLine($"Rule Code: {ruleResult.Rule.Code}");
+                    Console.WriteLine($"Rule Description: {ruleResult.Rule.Description}");
+
+                    foreach (Aspose.Html.Accessibility.ITechniqueResult errorResult in ruleResult.Errors)
                     {
-                        Aspose.Html.Accessibility.WebAccessibility webAccessibility = new Aspose.Html.Accessibility.WebAccessibility();
-                        Aspose.Html.Accessibility.AccessibilityValidator validator = webAccessibility.CreateValidator();
-                        Aspose.Html.Accessibility.Results.ValidationResult validationResult = validator.Validate(document);
-                        string resultXml = validationResult.SaveToString();
-                        System.Console.WriteLine(resultXml);
+                        Console.WriteLine($"  Error: {errorResult.Error.ErrorMessage}");
                     }
 
-                    System.Console.SetOut(originalOut);
+                    foreach (Aspose.Html.Accessibility.ITechniqueResult warningResult in ruleResult.Warnings)
+                    {
+                        Console.WriteLine($"  Warning: {warningResult.Error.ErrorMessage}");
+                    }
                 }
+            }
 
-                System.Console.WriteLine("Validation completed. Log written to validation_log.txt");
-            }
-            catch (System.Exception ex)
-            {
-                System.Console.WriteLine("Error: " + ex.Message);
-            }
+            // Optionally inform the user where the log was saved
+            Console.Error.WriteLine($"Validation log written to: {Path.GetFullPath(logPath)}");
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine("An error occurred: " + ex.Message);
         }
     }
 }

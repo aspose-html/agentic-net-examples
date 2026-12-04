@@ -2,9 +2,6 @@
 
 using System;
 using System.IO;
-using Aspose.Html;
-using Aspose.Html.Accessibility;
-using Aspose.Html.Accessibility.Results;
 
 class Program
 {
@@ -12,24 +9,29 @@ class Program
     {
         try
         {
+            // Define input HTML file path
             string inputPath = "sample.html";
 
+            // Create a minimal HTML file if it does not exist
             if (!File.Exists(inputPath))
             {
-                string sampleContent = "<!DOCTYPE html><html><head><title>Test</title></head><body><p>Hello</p></body></html>";
-                File.WriteAllText(inputPath, sampleContent);
+                string minimalHtml = "<!DOCTYPE html><html><head><title>Sample</title></head><body><p>Hello, Aspose.HTML!</p></body></html>";
+                File.WriteAllText(inputPath, minimalHtml);
             }
 
-            // Load HTML document from file
-            HTMLDocument document = new HTMLDocument(inputPath);
+            // Create the accessibility validator (using the default rule set)
+            var webAccessibility = new Aspose.Html.Accessibility.WebAccessibility();
+            var validator = webAccessibility.CreateValidator(Aspose.Html.Accessibility.ValidationBuilder.All);
 
-            // Create validator
-            var validator = new WebAccessibility().CreateValidator();
+            // Load the HTML document from the file path
+            var document = new Aspose.Html.HTMLDocument(inputPath);
 
-            // Validate the document
-            ValidationResult result = validator.Validate(document);
+            // Perform validation
+            Aspose.Html.Accessibility.Results.ValidationResult result = validator.Validate(document);
 
+            // Output validation summary
             Console.WriteLine("Validation Success: " + result.Success);
+            Console.WriteLine("Number of rule results: " + result.Details.Count);
         }
         catch (Exception ex)
         {

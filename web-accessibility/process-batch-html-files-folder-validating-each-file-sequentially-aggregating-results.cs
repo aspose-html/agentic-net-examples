@@ -2,68 +2,76 @@
 
 using System;
 using System.IO;
-using System.Collections.Generic;
-using Aspose.Html;
+using System.Text;
 using Aspose.Html.Accessibility;
 using Aspose.Html.Accessibility.Results;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
             string inputFolder = "InputHtml";
-            Directory.CreateDirectory(inputFolder);
+            string outputFolder = "ValidationReport";
+            System.IO.Directory.CreateDirectory(inputFolder);
+            System.IO.Directory.CreateDirectory(outputFolder);
 
-            // Create a sample HTML file if the folder is empty
-            if (Directory.GetFiles(inputFolder, "*.html").Length == 0)
+            // Create a simple sample HTML file if none exist
+            if (System.IO.Directory.GetFiles(inputFolder, "*.html").Length == 0)
             {
-                string samplePath = Path.Combine(inputFolder, "sample.html");
-                File.WriteAllText(samplePath, "<!DOCTYPE html><html><head><title>Sample</title></head><body><h1>Hello</h1></body></html>");
+                string samplePath = System.IO.Path.Combine(inputFolder, "sample.html");
+                File.WriteAllText(samplePath, "<!DOCTYPE html><html><head><title>Sample</title></head><body><h1>Hello World</h1></body></html>");
             }
 
             int totalFiles = 0;
-            int successCount = 0;
-            List<string> errorMessages = new List<string>();
+            int passedFiles = 0;
+            int failedFiles = 0;
+            StringBuilder reportBuilder = new StringBuilder();
 
-            // Create validator
-            WebAccessibility webAccessibility = new WebAccessibility();
-            var validator = webAccessibility.CreateValidator();
-
-            foreach (string htmlPath in Directory.GetFiles(inputFolder, "*.html"))
+            foreach (string htmlPath in System.IO.Directory.GetFiles(inputFolder, "*.html"))
             {
                 totalFiles++;
-                using (HTMLDocument document = new HTMLDocument(htmlPath))
+                using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlPath))
                 {
-                    ValidationResult result = validator.Validate(document);
-                    if (result.Success)
+                    // Create validator using the instance factory method
+                    var webAccessibility = new Aspose.Html.Accessibility.WebAccessibility();
+                    var validator = webAccessibility.CreateValidator(Aspose.Html.Accessibility.ValidationBuilder.All);
+                    Aspose.Html.Accessibility.Results.ValidationResult validationResult = validator.Validate(document);
+
+                    if (validationResult.Success)
                     {
-                        successCount++;
+                        passedFiles++;
+                        reportBuilder.AppendLine($"[PASS] {System.IO.Path.GetFileName(htmlPath)}");
                     }
                     else
                     {
-                        foreach (RuleValidationResult rule in result.Details)
+                        failedFiles++;
+                        reportBuilder.AppendLine($"[FAIL] {System.IO.Path.GetFileName(htmlPath)}");
+                        foreach (Aspose.Html.Accessibility.Results.RuleValidationResult ruleResult in validationResult.Details)
                         {
-                            foreach (IError error in rule.Errors)
+                            if (!ruleResult.Success)
                             {
-                                errorMessages.Add($"{htmlPath}: {error.ErrorMessage}");
+                                reportBuilder.AppendLine($"  Rule: {ruleResult.Rule.Code} - {ruleResult.Rule.Description}");
+                                foreach (Aspose.Html.Accessibility.ITechniqueResult technique in ruleResult.Errors)
+                                {
+                                    reportBuilder.AppendLine($"    Error: {technique.Error.ErrorMessage}");
+                                }
                             }
                         }
                     }
                 }
             }
 
-            Console.WriteLine($"Processed {totalFiles} file(s). Successful: {successCount}. Failed: {totalFiles - successCount}.");
+            reportBuilder.AppendLine();
+            reportBuilder.AppendLine($"Total files processed: {totalFiles}");
+            reportBuilder.AppendLine($"Passed: {passedFiles}");
+            reportBuilder.AppendLine($"Failed: {failedFiles}");
 
-            if (errorMessages.Count > 0)
-            {
-                Console.WriteLine("Validation errors:");
-                foreach (string msg in errorMessages)
-                {
-                    Console.WriteLine(msg);
-                }
-            }
+            string reportPath = System.IO.Path.Combine(outputFolder, "ValidationReport.txt");
+            File.WriteAllText(reportPath, reportBuilder.ToString());
+
+            Console.WriteLine($"Validation completed. Report saved to: {reportPath}");
         }
         catch (Exception ex)
         {
