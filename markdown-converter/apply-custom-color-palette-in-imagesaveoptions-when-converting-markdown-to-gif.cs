@@ -2,7 +2,10 @@
 
 using System;
 using System.IO;
-using System.Drawing;
+using Aspose.Html;
+using Aspose.Html.Converters;
+using Aspose.Html.Saving;
+using Aspose.Html.Rendering.Image;
 
 class Program
 {
@@ -10,31 +13,27 @@ class Program
     {
         try
         {
-            // Define input markdown file and output GIF path
+            // Prepare a sample markdown file
             string sourcePath = "sample.md";
-            string outputPath = "output.gif";
-
-            // Create a minimal markdown file if it does not exist
-            if (!File.Exists(sourcePath))
-            {
-                File.WriteAllText(sourcePath, "# Sample Title\n\nThis is a **markdown** example.");
-            }
+            string markdownContent = "# Sample Title\n\nThis is a **markdown** example.";
+            File.WriteAllText(sourcePath, markdownContent);
 
             // Convert markdown to HTMLDocument
-            Aspose.Html.HTMLDocument document = Aspose.Html.Converters.Converter.ConvertMarkdown(sourcePath);
+            HTMLDocument document = Aspose.Html.Converters.Converter.ConvertMarkdown(sourcePath);
 
-            // Configure image save options for GIF with a custom background color
-            Aspose.Html.Saving.ImageSaveOptions options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Gif);
-            options.BackgroundColor = Color.AliceBlue; // custom color as part of palette
+            // Set up image save options for GIF format
+            ImageSaveOptions options = new ImageSaveOptions(ImageFormat.Gif);
+            // Note: ImageSaveOptions does not support a custom color palette property.
 
-            // Perform the conversion to GIF
+            // Convert HTMLDocument to GIF image
+            string outputPath = "output.gif";
             Aspose.Html.Converters.Converter.ConvertHTML(document, options, outputPath);
 
-            Console.WriteLine($"Markdown has been successfully converted to GIF: {outputPath}");
+            Console.WriteLine("Conversion completed successfully. Output saved to: " + outputPath);
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error: {ex.Message}");
+            Console.WriteLine("An error occurred: " + ex.Message);
         }
     }
 }

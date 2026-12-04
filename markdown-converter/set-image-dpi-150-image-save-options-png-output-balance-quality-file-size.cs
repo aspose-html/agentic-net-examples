@@ -1,26 +1,20 @@
 // Set image DPI in ImageSaveOptions to 150 for PNG output to balance quality and file size.
 
 using System;
-using System.IO;
-using Aspose.Html;
-using Aspose.Html.Saving;
-using Aspose.Html.Rendering.Image;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
-            // Define input HTML file and output PNG file paths
-            string htmlPath = Path.Combine(Environment.CurrentDirectory, "sample.html");
-            string outputPath = Path.Combine(Environment.CurrentDirectory, "output.png");
+            string htmlPath = "input.html";
+            string outputPath = "output.png";
 
             // Create a minimal HTML file if it does not exist
-            if (!File.Exists(htmlPath))
+            if (!System.IO.File.Exists(htmlPath))
             {
-                string htmlContent = "<!DOCTYPE html><html><head><title>Sample</title></head><body><h1>Hello, Aspose.HTML!</h1></body></html>";
-                File.WriteAllText(htmlPath, htmlContent);
+                System.IO.File.WriteAllText(htmlPath, "<html><body><h1>Hello, Aspose!</h1></body></html>");
             }
 
             // Load the HTML document
@@ -33,12 +27,10 @@ class Program
 
             // Convert HTML to PNG
             Aspose.Html.Converters.Converter.ConvertHTML(document, options, outputPath);
-
-            Console.WriteLine("Conversion completed successfully. Output saved to: " + outputPath);
         }
         catch (System.Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
+            System.Console.WriteLine(ex.Message);
         }
     }
 }

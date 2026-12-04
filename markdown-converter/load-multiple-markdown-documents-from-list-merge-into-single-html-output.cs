@@ -2,10 +2,11 @@
 
 using System;
 using System.IO;
-using System.Text;
 using System.Collections.Generic;
+using System.Text;
 using Aspose.Html;
 using Aspose.Html.Converters;
+using Aspose.Html.Dom;
 using Aspose.Html.Dom;
 
 class Program
@@ -14,35 +15,53 @@ class Program
     {
         try
         {
-            var markdownList = new List<string>
+            // Define markdown source files
+            List<string> markdownFiles = new List<string>
             {
-                "# Title 1\n\nThis is the first markdown document.",
-                "## Title 2\n\nThis is the second markdown document."
+                "doc1.md",
+                "doc2.md",
+                "doc3.md"
             };
 
-            var mergedDoc = new Aspose.Html.HTMLDocument("<!DOCTYPE html><html><head></head><body></body></html>", "about:blank");
-            var mergedBody = mergedDoc.QuerySelector("body") as Aspose.Html.HTMLBodyElement;
-            if (mergedBody == null)
-            {
-                mergedBody = mergedDoc.CreateElement("body") as Aspose.Html.HTMLBodyElement;
-                mergedDoc.DocumentElement.AppendChild(mergedBody);
-            }
+            // Create sample markdown files if they do not exist
+            if (!File.Exists("doc1.md"))
+                File.WriteAllText("doc1.md", "# Document 1\n\nThis is the first markdown document.", Encoding.UTF8);
+            if (!File.Exists("doc2.md"))
+                File.WriteAllText("doc2.md", "## Document 2\n\nSecond document content goes here.", Encoding.UTF8);
+            if (!File.Exists("doc3.md"))
+                File.WriteAllText("doc3.md", "### Document 3\n\nThird document with **bold** text.", Encoding.UTF8);
 
-            foreach (var md in markdownList)
+            // Collect body HTML from each converted document
+            StringBuilder mergedBodyBuilder = new StringBuilder();
+
+            foreach (string mdPath in markdownFiles)
             {
-                var stream = new MemoryStream(Encoding.UTF8.GetBytes(md));
-                var doc = Aspose.Html.Converters.Converter.ConvertMarkdown(stream, "about:blank");
-                var body = doc.QuerySelector("body") as Aspose.Html.HTMLBodyElement;
-                if (body != null)
+                // Convert markdown file to HTMLDocument
+                HTMLDocument mdDoc = Aspose.Html.Converters.Converter.ConvertMarkdown(mdPath);
+
+                // Extract body inner HTML
+                HTMLElement bodyElement = mdDoc.QuerySelector("body") as HTMLElement;
+                if (bodyElement != null)
                 {
-                    var sourceHtml = body as Aspose.Html.HTMLElement;
-                    var targetHtml = mergedBody as Aspose.Html.HTMLElement;
-                    targetHtml.InnerHTML += sourceHtml.InnerHTML;
+                    mergedBodyBuilder.AppendLine(bodyElement.InnerHTML);
                 }
             }
 
-            string outputPath = "merged.html";
+            // Build merged HTML content
+            string mergedHtml = "<!DOCTYPE html><html><head><meta charset=\"utf-8\"/></head><body>"
+                                + mergedBodyBuilder.ToString()
+                                + "</body></html>";
+
+            // Create a new HTMLDocument from the merged content
+            HTMLDocument mergedDoc = new HTMLDocument(mergedHtml, "about:blank");
+
+            // Define output path
+            string outputPath = "merged_output.html";
+
+            // Save merged document
             mergedDoc.Save(outputPath);
+
+            // Output result
             Console.WriteLine(mergedDoc.DocumentElement.OuterHTML);
             Console.WriteLine("Conversion completed. HTML saved at " + outputPath);
         }

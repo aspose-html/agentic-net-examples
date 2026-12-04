@@ -1,38 +1,39 @@
 // Convert a collection of Markdown strings to individual PNG files using parallel processing.
 
 using System;
-using System.Collections.Generic;
 using System.IO;
-using System.Linq;
+using System.Collections.Generic;
+using System.Text;
 using System.Threading.Tasks;
-using Aspose.Html;
-using Aspose.Html.Converters;
-using Aspose.Html.Saving;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
-            List<string> markdowns = new List<string>
+            var markdowns = new List<string>
             {
-                "# Title 1\nSome text.",
-                "## Title 2\nMore text.",
-                "# Title 3\nEven more."
+                "# First Title\nThis is the first markdown content.",
+                "# Second Title\nThis is the second markdown content."
             };
 
-            string outputDir = "Output";
+            string outputDir = Path.Combine(Directory.GetCurrentDirectory(), "output");
             Directory.CreateDirectory(outputDir);
 
-            Parallel.ForEach(Enumerable.Range(0, markdowns.Count), i =>
+            Parallel.For(0, markdowns.Count, i =>
             {
-                string md = markdowns[i];
-                HTMLDocument document = Aspose.Html.Converters.Converter.ConvertMarkdown(md);
-                ImageSaveOptions options = new ImageSaveOptions();
-                string outputPath = Path.Combine(outputDir, $"output{i}.png");
-                Aspose.Html.Converters.Converter.ConvertHTML(document, options, outputPath);
+                string markdown = markdowns[i];
+                using (var mdStream = new MemoryStream(Encoding.UTF8.GetBytes(markdown)))
+                {
+                    var document = Aspose.Html.Converters.Converter.ConvertMarkdown(mdStream, "about:blank");
+                    var options = new Aspose.Html.Saving.ImageSaveOptions();
+                    string outputPath = Path.Combine(outputDir, $"markdown_{i + 1}.png");
+                    Aspose.Html.Converters.Converter.ConvertHTML(document, options, outputPath);
+                }
             });
+
+            Console.WriteLine("Conversion completed successfully.");
         }
         catch (Exception ex)
         {

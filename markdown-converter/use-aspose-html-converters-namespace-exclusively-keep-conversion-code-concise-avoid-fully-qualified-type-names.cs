@@ -9,24 +9,29 @@ class Program
     {
         try
         {
-            string htmlPath = "sample.html";
-            string pdfPath = "output.pdf";
+            // Define input and output paths
+            string sourcePath = "sample.html";
+            string outputPath = "output.pdf";
 
-            if (!File.Exists(htmlPath))
+            // Create a minimal HTML file if it does not exist
+            if (!File.Exists(sourcePath))
             {
                 string htmlContent = "<!DOCTYPE html><html><head><title>Sample</title></head><body><h1>Hello, Aspose.HTML!</h1></body></html>";
-                File.WriteAllText(htmlPath, htmlContent);
+                File.WriteAllText(sourcePath, htmlContent);
             }
 
-            Aspose.Html.Saving.PdfSaveOptions options = new Aspose.Html.Saving.PdfSaveOptions();
+            // Set PDF save options
+            var pdfOptions = new Aspose.Html.Saving.PdfSaveOptions();
 
-            Aspose.Html.Converters.Converter.ConvertHTML(htmlPath, options, pdfPath);
+            // Convert HTML to PDF
+            Aspose.Html.Converters.Converter.ConvertHTML(sourcePath, pdfOptions, outputPath);
 
-            Console.WriteLine($"HTML file '{htmlPath}' was successfully converted to PDF at '{pdfPath}'.");
+            Console.WriteLine($"Conversion succeeded. PDF saved to '{outputPath}'.");
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error: {ex.Message}");
+            Console.WriteLine("An error occurred during conversion:");
+            Console.WriteLine(ex.Message);
         }
     }
 }
