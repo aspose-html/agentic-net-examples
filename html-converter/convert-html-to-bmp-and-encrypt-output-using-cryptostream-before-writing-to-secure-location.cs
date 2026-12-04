@@ -9,40 +9,53 @@ using Aspose.Html.Rendering.Image;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
-            string outputDir = Path.Combine(Directory.GetCurrentDirectory(), "Output");
-            Directory.CreateDirectory(outputDir);
+            // Prepare output directory
+            string outputDir = System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "Output");
+            System.IO.Directory.CreateDirectory(outputDir);
 
-            string htmlContent = "<html><body><h1>Hello, BMP!</h1></body></html>";
-            string baseUri = "about:blank";
+            // Sample HTML content
+            string htmlContent = "<html><body><h1>Hello, Aspose.HTML!</h1></body></html>";
 
-            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, baseUri))
+            // Load HTML document from string
+            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank"))
             {
+                // Set up BMP image save options
                 Aspose.Html.Saving.ImageSaveOptions options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Bmp);
-                string bmpPath = Path.Combine(outputDir, "output.bmp");
+
+                // Define BMP output path
+                string bmpPath = System.IO.Path.Combine(outputDir, "output.bmp");
+
+                // Convert HTML to BMP file
                 Aspose.Html.Converters.Converter.ConvertHTML(document, options, bmpPath);
+            }
 
-                string encryptedPath = Path.Combine(outputDir, "output_encrypted.dat");
+            // Encrypt the BMP file using AES and CryptoStream
+            string encryptedPath = System.IO.Path.Combine(outputDir, "output_encrypted.bin");
 
-                using (Aes aes = Aes.Create())
+            // Example key and IV (for demonstration only; use secure generation in real scenarios)
+            byte[] key = new byte[32]; // 256-bit key
+            byte[] iv = new byte[16];  // 128-bit IV
+            for (int i = 0; i < key.Length; i++) key[i] = (byte)i;
+            for (int i = 0; i < iv.Length; i++) iv[i] = (byte)(i + 1);
+
+            using (Aes aes = Aes.Create())
+            {
+                aes.Key = key;
+                aes.IV = iv;
+
+                using (FileStream inputFile = File.OpenRead(System.IO.Path.Combine(outputDir, "output.bmp")))
+                using (FileStream outputFile = File.Create(encryptedPath))
+                using (CryptoStream cryptoStream = new CryptoStream(outputFile, aes.CreateEncryptor(), CryptoStreamMode.Write))
                 {
-                    // Example key and IV (for demonstration only)
-                    aes.Key = new byte[32];
-                    aes.IV = new byte[16];
-
-                    using (FileStream input = File.OpenRead(bmpPath))
-                    using (FileStream output = File.Create(encryptedPath))
-                    using (CryptoStream crypto = new CryptoStream(output, aes.CreateEncryptor(), CryptoStreamMode.Write))
-                    {
-                        input.CopyTo(crypto);
-                    }
+                    inputFile.CopyTo(cryptoStream);
                 }
             }
 
-            Console.WriteLine("Conversion and encryption completed successfully.");
+            Console.WriteLine("HTML converted to BMP and encrypted successfully.");
         }
         catch (Exception ex)
         {

@@ -4,39 +4,36 @@ using System;
 
 class Program
 {
-    static void Main()
+    static void Main(string[] args)
     {
         try
         {
             // Sample HTML content
-            string html = "<html><body><h1>Hello World</h1></body></html>";
-            // Load HTML from string (base URI is required)
-            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(html, "about:blank");
+            string htmlContent = "<!DOCTYPE html><html><head><title>Sample</title></head><body><p>Hello World</p></body></html>";
 
-            // Create DOCX save options
+            // Load HTML from string (inline content)
+            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
+
+            // Configure DOCX save options with landscape page orientation
             Aspose.Html.Saving.DocSaveOptions options = new Aspose.Html.Saving.DocSaveOptions();
 
-            // Define landscape page size (A4 landscape)
-            Aspose.Html.Drawing.Length width = Aspose.Html.Drawing.Length.FromInches(11.69f);
-            Aspose.Html.Drawing.Length height = Aspose.Html.Drawing.Length.FromInches(8.27f);
-            Aspose.Html.Drawing.Size size = new Aspose.Html.Drawing.Size(width, height);
-            Aspose.Html.Drawing.Margin margin = new Aspose.Html.Drawing.Margin(0, 0, 0, 0);
-            Aspose.Html.Drawing.Page page = new Aspose.Html.Drawing.Page(size, margin);
-
-            // Apply page setup
+            // A4 landscape size in points (842 x 595)
+            Aspose.Html.Drawing.Size pageSize = new Aspose.Html.Drawing.Size(842, 595);
+            Aspose.Html.Drawing.Margin pageMargin = new Aspose.Html.Drawing.Margin(0, 0, 0, 0);
+            Aspose.Html.Drawing.Page page = new Aspose.Html.Drawing.Page(pageSize, pageMargin);
             options.PageSetup.AnyPage = page;
 
             // Output DOCX file path
             string outputPath = "output.docx";
 
-            // Convert HTML to DOCX with landscape orientation
+            // Convert HTML to DOCX
             Aspose.Html.Converters.Converter.ConvertHTML(document, options, outputPath);
 
-            Console.WriteLine("Conversion completed successfully. Output: " + outputPath);
+            System.Console.WriteLine("Conversion completed successfully. Output saved to: " + outputPath);
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
+            System.Console.WriteLine("An error occurred: " + ex.Message);
         }
     }
 }

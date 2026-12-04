@@ -2,32 +2,35 @@
 
 using System;
 
-namespace Example
+class Program
 {
-    class Program
+    static void Main()
     {
-        static void Main(string[] args)
+        try
         {
-            try
+            string inputPath = "sample.html";
+            string outputPath = "output.docx";
+
+            if (!System.IO.File.Exists(inputPath))
             {
-                string sourcePath = "sample.html";
-                string htmlContent = "<!DOCTYPE html><html><head><title>Sample</title></head><body><h1>Hello, Aspose.HTML!</h1><p>This is a sample HTML to DOCX conversion.</p></body></html>";
-                System.IO.File.WriteAllText(sourcePath, htmlContent);
-
-                string outputPath = "output.docx";
-
-                Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(sourcePath);
-                Aspose.Html.Rendering.Doc.DocRenderingOptions docOptions = new Aspose.Html.Rendering.Doc.DocRenderingOptions();
-                Aspose.Html.Rendering.Doc.DocDevice device = new Aspose.Html.Rendering.Doc.DocDevice(docOptions, outputPath);
-
-                document.RenderTo(device);
-
-                Console.WriteLine("HTML has been successfully rendered to DOCX: " + outputPath);
+                string htmlContent = "<!DOCTYPE html><html><head><title>Sample</title></head><body><h1>Hello, Aspose.HTML!</h1><p>This is a sample HTML document.</p></body></html>";
+                System.IO.File.WriteAllText(inputPath, htmlContent);
             }
-            catch (Exception ex)
-            {
-                Console.WriteLine("Error: " + ex.Message);
-            }
+
+            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(inputPath);
+
+            Aspose.Html.Rendering.Doc.DocRenderingOptions docOptions = new Aspose.Html.Rendering.Doc.DocRenderingOptions();
+            docOptions.FontEmbeddingRule = Aspose.Html.Rendering.Doc.FontEmbeddingRule.Full;
+
+            Aspose.Html.Rendering.Doc.DocDevice device = new Aspose.Html.Rendering.Doc.DocDevice(docOptions, outputPath);
+
+            document.RenderTo(device);
+
+            Console.WriteLine("HTML successfully rendered to DOCX at: " + outputPath);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("Error: " + ex.Message);
         }
     }
 }

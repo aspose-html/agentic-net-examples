@@ -1,44 +1,29 @@
 // Implement a custom ICreateStreamProvider that writes GIF conversion output into a memory‑mapped file.
 
 using System;
-using System.Collections.Generic;
 using System.IO;
-using System.IO.MemoryMappedFiles;
+using System.Collections.Generic;
 using Aspose.Html.IO;
-using Aspose.Html.Saving;
-using Aspose.Html.Rendering.Image;
-using Aspose.Html.Converters;
 
-class MemoryMappedFileStreamProvider : Aspose.Html.IO.ICreateStreamProvider, IDisposable
+class MemoryStreamProvider : Aspose.Html.IO.ICreateStreamProvider, IDisposable
 {
-    private readonly List<MemoryMappedFile> _files = new List<MemoryMappedFile>();
-    private readonly List<Stream> _streams = new List<Stream>();
+    private readonly List<MemoryStream> _streams = new List<MemoryStream>();
 
-    public Stream GetStream(string name, string extension)
+    public System.IO.Stream GetStream(string name, string extension)
     {
-        // Default capacity of 10 MB for each stream
-        return GetStream(name, extension, 10 * 1024 * 1024);
+        return GetStream(name, extension, 0);
     }
 
-    public Stream GetStream(string name, string extension, int capacity)
+    public System.IO.Stream GetStream(string name, string extension, int page)
     {
-        var mmf = MemoryMappedFile.CreateNew(Guid.NewGuid().ToString(), capacity);
-        var stream = mmf.CreateViewStream();
-        _files.Add(mmf);
+        var stream = new MemoryStream();
         _streams.Add(stream);
         return stream;
     }
 
-    public void ReleaseStream(Stream stream)
+    public void ReleaseStream(System.IO.Stream stream)
     {
-        int index = _streams.IndexOf(stream);
-        if (index >= 0)
-        {
-            _streams[index].Dispose();
-            _files[index].Dispose();
-            _streams.RemoveAt(index);
-            _files.RemoveAt(index);
-        }
+        // No action needed; streams are retained for later use.
     }
 
     public void Dispose()
@@ -47,18 +32,10 @@ class MemoryMappedFileStreamProvider : Aspose.Html.IO.ICreateStreamProvider, IDi
         {
             s.Dispose();
         }
-        foreach (var f in _files)
-        {
-            f.Dispose();
-        }
         _streams.Clear();
-        _files.Clear();
     }
 
-    public Stream GetFirstStream()
-    {
-        return _streams.Count > 0 ? _streams[0] : null;
-    }
+    public IReadOnlyList<MemoryStream> Streams => _streams;
 }
 
 class Program
@@ -67,36 +44,39 @@ class Program
     {
         try
         {
-            string inputPath = "sample.epub";
-            string outputPath = "output.gif";
+            // Input EPUB file (replace with a valid path if available)
+            string epubPath = "sample.epub";
+            // Output GIF file path
+            string outputGifPath = "output.gif";
 
-            // Ensure a sample input file exists (empty placeholder)
-            if (!File.Exists(inputPath))
+            // Ensure the provider is disposed after use
+            using (var provider = new MemoryStreamProvider())
             {
-                File.WriteAllBytes(inputPath, new byte[0]);
-            }
-
-            using (FileStream epubStream = File.OpenRead(inputPath))
-            {
-                var options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Gif);
-                using (var provider = new MemoryMappedFileStreamProvider())
+                // Open the EPUB file stream
+                using (FileStream epubStream = File.OpenRead(epubPath))
                 {
-                    Aspose.Html.Converters.Converter.ConvertEPUB(epubStream, options, provider);
+                    // Configure image save options for GIF format
+                    var options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Gif);
 
-                    Stream gifStream = provider.GetFirstStream();
-                    if (gifStream != null)
+                    // Perform the conversion, output will be written to the provider's streams
+                    Aspose.Html.Converters.Converter.ConvertEPUB(epubStream, options, provider);
+                }
+
+                // Retrieve the first generated GIF stream
+                System.IO.Stream gifStream = provider.Streams.Count > 0 ? provider.Streams[0] : null;
+
+                if (gifStream != null)
+                {
+                    gifStream.Position = 0;
+                    using (FileStream outFile = File.Create(outputGifPath))
                     {
-                        gifStream.Position = 0;
-                        using (FileStream file = File.Create(outputPath))
-                        {
-                            gifStream.CopyTo(file);
-                        }
-                        Console.WriteLine($"GIF image saved to: {outputPath}");
+                        gifStream.CopyTo(outFile);
                     }
-                    else
-                    {
-                        Console.WriteLine("No GIF stream was generated.");
-                    }
+                    Console.WriteLine($"GIF image saved to: {outputGifPath}");
+                }
+                else
+                {
+                    Console.WriteLine("No GIF stream was generated.");
                 }
             }
         }

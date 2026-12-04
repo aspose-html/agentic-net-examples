@@ -2,12 +2,6 @@
 
 using System;
 using System.IO;
-using System.Drawing;
-using Aspose.Html;
-using Aspose.Html.Saving;
-using Aspose.Html.Rendering.Image;
-using Aspose.Html.Drawing;
-using Aspose.Html.Converters;
 
 class Program
 {
@@ -16,28 +10,30 @@ class Program
         try
         {
             // Prepare input HTML file
-            string inputPath = Path.Combine(Directory.GetCurrentDirectory(), "sample.html");
+            string inputPath = "sample.html";
             if (!File.Exists(inputPath))
             {
-                string htmlContent = "<!DOCTYPE html><html><head><title>Sample</title></head><body><h1>Hello, Aspose.HTML!</h1></body></html>";
-                File.WriteAllText(inputPath, htmlContent);
+                File.WriteAllText(inputPath, "<html><body><h1>Hello World</h1></body></html>");
             }
 
-            // Prepare output BMP file path
-            string outputPath = Path.Combine(Directory.GetCurrentDirectory(), "output.bmp");
+            // Define output BMP file path
+            string outputPath = "output.bmp";
 
             // Load HTML document
-            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(inputPath);
+            var document = new Aspose.Html.HTMLDocument(inputPath);
 
-            // Configure image save options
-            Aspose.Html.Saving.ImageSaveOptions options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Bmp);
+            // Configure image save options for BMP
+            var options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Bmp);
             options.UseAntialiasing = false;
-            options.HorizontalResolution = 300;
-            options.VerticalResolution = 300;
-            options.BackgroundColor = System.Drawing.Color.Beige;
+            options.HorizontalResolution = 300; // DPI X
+            options.VerticalResolution = 300;   // DPI Y
+            options.Compression = Aspose.Html.Rendering.Image.Compression.None;
+            options.BackgroundColor = System.Drawing.Color.White;
+
+            // Set page size (width x height in pixels)
             options.PageSetup.AnyPage = new Aspose.Html.Drawing.Page(
                 new Aspose.Html.Drawing.Size(800, 600),
-                new Aspose.Html.Drawing.Margin(10, 10, 10, 10));
+                new Aspose.Html.Drawing.Margin(0, 0, 0, 0));
 
             // Perform conversion
             Aspose.Html.Converters.Converter.ConvertHTML(document, options, outputPath);
@@ -45,8 +41,8 @@ class Program
             // Log conversion parameters
             Console.WriteLine("Conversion completed successfully.");
             Console.WriteLine($"DPI (Horizontal x Vertical): {options.HorizontalResolution} x {options.VerticalResolution}");
-            Console.WriteLine($"Page Size (Width x Height): {options.PageSetup.AnyPage.Size.Width} x {options.PageSetup.AnyPage.Size.Height}");
-            Console.WriteLine("Compression: N/A for BMP format");
+            Console.WriteLine($"Page size (Width x Height): {options.PageSetup.AnyPage.Size.Width} x {options.PageSetup.AnyPage.Size.Height}");
+            Console.WriteLine($"Compression: {options.Compression}");
         }
         catch (Exception ex)
         {

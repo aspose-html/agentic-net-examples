@@ -1,50 +1,55 @@
 // Convert HTML to PNG and generate a JSON manifest containing file name, size, and conversion timestamp.
 
 using System;
-using System.IO;
-using System.Text.Json;
 
 class Program
 {
-    static void Main()
+    static void Main(string[] args)
     {
         try
         {
-            // Define HTML content
-            string htmlContent = "<html><body><h1>Hello, Aspose!</h1></body></html>";
+            // Define file paths
+            string htmlPath = "sample.html";
+            string pngPath = "output.png";
+            string manifestPath = "manifest.json";
 
-            // Load HTML document from inline content
-            var document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
+            // Create sample HTML content
+            string htmlContent = "<!DOCTYPE html><html><body><h1>Hello, Aspose!</h1></body></html>";
+            System.IO.File.WriteAllText(htmlPath, htmlContent);
 
-            // Configure image save options for PNG
+            // Load HTML document
+            var document = new Aspose.Html.HTMLDocument(htmlPath);
+
+            // Set image save options for PNG format
             var options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Png);
 
-            // Define output PNG path
-            string outputPath = "output.png";
-
             // Convert HTML to PNG
-            Aspose.Html.Converters.Converter.ConvertHTML(document, options, outputPath);
+            Aspose.Html.Converters.Converter.ConvertHTML(document, options, pngPath);
 
             // Gather file information
-            var fileInfo = new FileInfo(outputPath);
-
-            // Create manifest object
+            var fileInfo = new System.IO.FileInfo(pngPath);
             var manifest = new
             {
                 FileName = fileInfo.Name,
                 Size = fileInfo.Length,
-                Timestamp = DateTime.UtcNow.ToString("o")
+                Timestamp = System.DateTime.UtcNow
             };
 
             // Serialize manifest to JSON
-            string json = JsonSerializer.Serialize(manifest, new JsonSerializerOptions { WriteIndented = true });
+            string json = System.Text.Json.JsonSerializer.Serialize(
+                manifest,
+                new System.Text.Json.JsonSerializerOptions { WriteIndented = true });
 
-            // Write manifest to file
-            File.WriteAllText("manifest.json", json);
+            // Write JSON manifest to file
+            System.IO.File.WriteAllText(manifestPath, json);
+
+            System.Console.WriteLine("Conversion completed successfully.");
+            System.Console.WriteLine($"PNG saved to: {pngPath}");
+            System.Console.WriteLine($"Manifest saved to: {manifestPath}");
         }
-        catch (Exception ex)
+        catch (System.Exception ex)
         {
-            Console.WriteLine($"Error: {ex.Message}");
+            System.Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

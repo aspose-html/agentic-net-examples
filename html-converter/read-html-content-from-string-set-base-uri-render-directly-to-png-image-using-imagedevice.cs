@@ -8,20 +8,27 @@ class Program
     {
         try
         {
-            string htmlContent = "<html><body><h1>Hello, Aspose.HTML!</h1></body></html>";
+            // Define HTML content and base URI
+            string html = "<html><body><h1>Hello, Aspose.HTML!</h1></body></html>";
             string baseUri = "about:blank";
-            var document = new Aspose.Html.HTMLDocument(htmlContent, baseUri);
 
+            // Load the HTML document from the inline content
+            var document = new Aspose.Html.HTMLDocument(html, baseUri);
+
+            // Configure image save options for PNG format
+            var imgOptions = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Png);
+
+            // Define output file path
             string outputPath = "output.png";
 
-            var renderingOptions = new Aspose.Html.Rendering.Image.ImageRenderingOptions();
-            var imageDevice = new Aspose.Html.Rendering.Image.ImageDevice(renderingOptions, outputPath);
+            // Convert HTML to PNG and save to the specified path
+            Aspose.Html.Converters.Converter.ConvertHTML(document, imgOptions, outputPath);
 
-            document.RenderTo(imageDevice);
+            Console.WriteLine("Image saved to " + outputPath);
         }
-        catch (System.Exception ex)
+        catch (Exception ex)
         {
-            System.Console.WriteLine(ex.Message);
+            Console.WriteLine("Error: " + ex.Message);
         }
     }
 }

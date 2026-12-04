@@ -9,18 +9,23 @@ class Program
     {
         try
         {
+            // Prepare sample HTML file
             string htmlPath = "sample.html";
-            string savePath = "output.md";
-
-            // Create a minimal HTML file if it does not exist
             if (!File.Exists(htmlPath))
             {
-                File.WriteAllText(htmlPath, "<html><body><h1>Hello</h1><div><p>Paragraph with <span>inline HTML</span></p></div></body></html>");
+                string sampleHtml = "<!DOCTYPE html><html><body><h1>Title</h1><p>This is a <strong>sample</strong> paragraph with <span style=\"color:red;\">inline HTML</span>.</p></body></html>";
+                File.WriteAllText(htmlPath, sampleHtml);
             }
 
-            Aspose.Html.Saving.MarkdownSaveOptions options = new Aspose.Html.Saving.MarkdownSaveOptions();
-            options.Features = Aspose.Html.Saving.MarkdownFeatures.Link | Aspose.Html.Saving.MarkdownFeatures.AutomaticParagraph;
+            // Output Markdown file path
+            string savePath = "output.md";
 
+            // Configure Markdown conversion options with supported features
+            Aspose.Html.Saving.MarkdownSaveOptions options = new Aspose.Html.Saving.MarkdownSaveOptions();
+            options.Features = Aspose.Html.Saving.MarkdownFeatures.Link |
+                               Aspose.Html.Saving.MarkdownFeatures.AutomaticParagraph;
+
+            // Perform conversion
             Aspose.Html.Converters.Converter.ConvertHTML(htmlPath, options, savePath);
 
             Console.WriteLine("Conversion completed. Markdown saved at " + Path.GetFullPath(savePath));

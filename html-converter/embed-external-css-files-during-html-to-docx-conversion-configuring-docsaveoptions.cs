@@ -9,47 +9,36 @@ class Program
     {
         try
         {
-            // Prepare input HTML and CSS files
-            string dataDir = Path.Combine(Environment.CurrentDirectory, "Data");
+            // Prepare sample HTML and external CSS files
+            string dataDir = Path.Combine(Directory.GetCurrentDirectory(), "Data");
             Directory.CreateDirectory(dataDir);
 
             string cssPath = Path.Combine(dataDir, "style.css");
-            File.WriteAllText(cssPath, "body { font-family: Arial; color: blue; }");
+            File.WriteAllText(cssPath, "h1 { color: red; }");
 
-            string htmlPath = Path.Combine(dataDir, "sample.html");
-            string htmlContent = @"<!DOCTYPE html>
-<html>
-<head>
-    <link rel=""stylesheet"" type=""text/css"" href=""style.css"">
-    <title>Sample</title>
-</head>
-<body>
-    <h1>Hello, Aspose.HTML!</h1>
-    <p>This paragraph should be styled by external CSS.</p>
-</body>
-</html>";
-            File.WriteAllText(htmlPath, htmlContent);
+            string htmlContent = "<!DOCTYPE html><html><head><link rel=\"stylesheet\" href=\"style.css\"></head><body><h1>Hello, World!</h1></body></html>";
 
-            // Prepare output path
-            string outputDir = Path.Combine(Environment.CurrentDirectory, "Output");
-            Directory.CreateDirectory(outputDir);
-            string outputPath = Path.Combine(outputDir, "result.docx");
+            // Load HTML document with base URI pointing to the folder containing the CSS file
+            string baseUri = new Uri(dataDir + Path.DirectorySeparatorChar).AbsoluteUri;
+            var document = new Aspose.Html.HTMLDocument(htmlContent, baseUri);
 
-            // Load HTML document
-            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlPath);
+            // Configure DocSaveOptions
+            var saveOptions = new Aspose.Html.Saving.DocSaveOptions();
+            // Set output format explicitly (DOCX is default for DocSaveOptions)
+            saveOptions.DocumentFormat = Aspose.Html.Rendering.Doc.DocumentFormat.DOCX;
 
-            // Configure save options (default options are sufficient for embedding resources)
-            Aspose.Html.Saving.DocSaveOptions options = new Aspose.Html.Saving.DocSaveOptions();
+            string outputPath = Path.Combine(dataDir, "output.docx");
 
-            // Convert HTML to DOCX
-            Aspose.Html.Converters.Converter.ConvertHTML(document, options, outputPath);
+            // Perform conversion
+            Aspose.Html.Converters.Converter.ConvertHTML(document, saveOptions, outputPath);
 
-            Console.WriteLine("Conversion completed successfully.");
-            Console.WriteLine("Output file: " + outputPath);
+            Console.WriteLine("Conversion completed successfully. Output saved to:");
+            Console.WriteLine(outputPath);
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine("An error occurred during conversion:");
+            Console.WriteLine(ex.Message);
         }
     }
 }

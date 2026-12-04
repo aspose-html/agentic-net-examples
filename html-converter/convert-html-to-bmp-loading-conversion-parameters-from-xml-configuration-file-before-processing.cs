@@ -3,10 +3,6 @@
 using System;
 using System.IO;
 using System.Xml.Linq;
-using System.Drawing;
-using Aspose.Html;
-using Aspose.Html.Saving;
-using Aspose.Html.Rendering.Image;
 
 class Program
 {
@@ -19,16 +15,17 @@ class Program
             string outputPath = "output.bmp";
             string configPath = "config.xml";
 
-            // Ensure sample HTML exists
+            // Create a minimal HTML file if it does not exist
             if (!File.Exists(inputPath))
             {
-                File.WriteAllText(inputPath, "<!DOCTYPE html><html><body><h1>Hello, Aspose.HTML!</h1></body></html>");
+                string htmlContent = "<!DOCTYPE html><html><head><title>Sample</title></head><body><h1>Hello, World!</h1></body></html>";
+                File.WriteAllText(inputPath, htmlContent);
             }
 
-            // Ensure configuration XML exists
+            // Create a sample XML configuration if it does not exist
             if (!File.Exists(configPath))
             {
-                var defaultConfig = new XDocument(
+                XDocument defaultConfig = new XDocument(
                     new XElement("ConversionSettings",
                         new XElement("UseAntialiasing", "false"),
                         new XElement("HorizontalResolution", "96"),
@@ -42,31 +39,29 @@ class Program
             // Load conversion parameters from XML
             XDocument configDoc = XDocument.Load(configPath);
             XElement root = configDoc.Element("ConversionSettings");
+            bool useAntialiasing = bool.Parse(root.Element("UseAntialiasing").Value);
+            int horizontalResolution = int.Parse(root.Element("HorizontalResolution").Value);
+            int verticalResolution = int.Parse(root.Element("VerticalResolution").Value);
+            string backgroundColorName = root.Element("BackgroundColor").Value;
 
-            bool useAntialiasing = bool.Parse(root.Element("UseAntialiasing")?.Value ?? "false");
-            int horizontalResolution = int.Parse(root.Element("HorizontalResolution")?.Value ?? "96");
-            int verticalResolution = int.Parse(root.Element("VerticalResolution")?.Value ?? "96");
-            string bgColorName = root.Element("BackgroundColor")?.Value ?? "Transparent";
-            Color backgroundColor = Color.FromName(bgColorName);
-
-            // Load HTML document
-            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(inputPath);
-
-            // Set up image save options for BMP
+            // Prepare ImageSaveOptions for BMP format
             Aspose.Html.Saving.ImageSaveOptions options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Bmp);
             options.UseAntialiasing = useAntialiasing;
             options.HorizontalResolution = horizontalResolution;
             options.VerticalResolution = verticalResolution;
-            options.BackgroundColor = backgroundColor;
+            options.BackgroundColor = System.Drawing.Color.FromName(backgroundColorName);
+
+            // Load the HTML document
+            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(inputPath);
 
             // Perform conversion
             Aspose.Html.Converters.Converter.ConvertHTML(document, options, outputPath);
 
-            Console.WriteLine("Conversion completed successfully.");
+            Console.WriteLine("Conversion completed successfully. Output saved to: " + outputPath);
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine("An error occurred: " + ex.Message);
         }
     }
 }

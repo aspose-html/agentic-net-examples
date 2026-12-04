@@ -1,6 +1,17 @@
 // Convert HTML to PNG by reading ImageSaveOptions from a JSON configuration file and applying them.
 
 using System;
+using System.IO;
+using System.Text.Json;
+using System.Drawing;
+
+public class ImageOptionsConfig
+{
+    public int? HorizontalResolution { get; set; }
+    public int? VerticalResolution { get; set; }
+    public bool? UseAntialiasing { get; set; }
+    public string BackgroundColor { get; set; }
+}
 
 class Program
 {
@@ -8,78 +19,64 @@ class Program
     {
         try
         {
-            // Define file paths
+            // Define input, output, and config paths
             string htmlPath = "sample.html";
-            string jsonPath = "options.json";
             string outputPath = "output.png";
+            string configPath = "config.json";
 
             // Create a minimal HTML file if it does not exist
-            if (!System.IO.File.Exists(htmlPath))
+            if (!File.Exists(htmlPath))
             {
-                System.IO.File.WriteAllText(htmlPath, "<!DOCTYPE html><html><body><h1>Hello, Aspose!</h1></body></html>");
+                File.WriteAllText(htmlPath, "<!DOCTYPE html><html><body><h1>Hello World</h1></body></html>");
             }
 
-            // Create a default JSON configuration if it does not exist
-            if (!System.IO.File.Exists(jsonPath))
+            // Create a default JSON config if it does not exist
+            if (!File.Exists(configPath))
             {
-                string defaultJson = @"{
-  ""HorizontalResolution"": 300,
-  ""VerticalResolution"": 300,
-  ""UseAntialiasing"": true,
-  ""BackgroundColor"": ""White""
-}";
-                System.IO.File.WriteAllText(jsonPath, defaultJson);
+                var defaultConfig = new
+                {
+                    HorizontalResolution = 300,
+                    VerticalResolution = 300,
+                    UseAntialiasing = true,
+                    BackgroundColor = "White"
+                };
+                string json = JsonSerializer.Serialize(defaultConfig, new JsonSerializerOptions { WriteIndented = true });
+                File.WriteAllText(configPath, json);
+            }
+
+            // Load configuration
+            string configJson = File.ReadAllText(configPath);
+            ImageOptionsConfig config = JsonSerializer.Deserialize<ImageOptionsConfig>(configJson);
+
+            // Configure image save options (PNG format)
+            var options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Png);
+
+            if (config != null)
+            {
+                if (config.HorizontalResolution.HasValue)
+                    options.HorizontalResolution = config.HorizontalResolution.Value;
+
+                if (config.VerticalResolution.HasValue)
+                    options.VerticalResolution = config.VerticalResolution.Value;
+
+                if (config.UseAntialiasing.HasValue)
+                    options.UseAntialiasing = config.UseAntialiasing.Value;
+
+                if (!string.IsNullOrEmpty(config.BackgroundColor))
+                    options.BackgroundColor = ColorTranslator.FromHtml(config.BackgroundColor);
             }
 
             // Load the HTML document
             var document = new Aspose.Html.HTMLDocument(htmlPath);
 
-            // Initialize ImageSaveOptions for PNG format
-            var options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Png);
-
-            // Read and apply options from JSON configuration
-            string jsonContent = System.IO.File.ReadAllText(jsonPath);
-            using (var jsonDoc = System.Text.Json.JsonDocument.Parse(jsonContent))
-            {
-                var root = jsonDoc.RootElement;
-
-                if (root.TryGetProperty("HorizontalResolution", out var horResElem) && horResElem.TryGetInt32(out int horRes))
-                {
-                    options.HorizontalResolution = horRes;
-                }
-
-                if (root.TryGetProperty("VerticalResolution", out var verResElem) && verResElem.TryGetInt32(out int verRes))
-                {
-                    options.VerticalResolution = verRes;
-                }
-
-                if (root.TryGetProperty("UseAntialiasing", out var aaElem))
-                {
-                    if (aaElem.ValueKind == System.Text.Json.JsonValueKind.True)
-                        options.UseAntialiasing = true;
-                    else if (aaElem.ValueKind == System.Text.Json.JsonValueKind.False)
-                        options.UseAntialiasing = false;
-                }
-
-                if (root.TryGetProperty("BackgroundColor", out var bgElem) && bgElem.ValueKind == System.Text.Json.JsonValueKind.String)
-                {
-                    string colorName = bgElem.GetString();
-                    var color = System.Drawing.Color.FromName(colorName);
-                    if (color.IsKnownColor || color.IsNamedColor)
-                    {
-                        options.BackgroundColor = color;
-                    }
-                }
-            }
-
-            // Perform the conversion
+            // Convert HTML to PNG
             Aspose.Html.Converters.Converter.ConvertHTML(document, options, outputPath);
 
-            System.Console.WriteLine("Conversion completed. Output saved to " + outputPath);
+            Console.WriteLine("HTML has been successfully converted to PNG.");
         }
-        catch (System.Exception ex)
+        catch (Exception ex)
         {
-            System.Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine(ex.Message);
         }
     }
 }

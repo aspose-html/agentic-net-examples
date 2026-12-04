@@ -1,49 +1,42 @@
 // Convert HTML to JPEG using a temporary directory for output and clean up the directory afterwards.
 
 using System;
-using System.IO;
-using System.Text;
-using Aspose.Html;
-using Aspose.Html.Saving;
-using Aspose.Html.Rendering.Image;
-using Aspose.Html.Converters;
 
 class Program
 {
-    static void Main()
+    static void Main(string[] args)
     {
         try
         {
-            // Prepare temporary input and output directories
-            string inputFolder = Path.Combine(Path.GetTempPath(), "AsposeHtmlInput_" + Guid.NewGuid().ToString("N"));
-            string outputFolder = Path.Combine(Path.GetTempPath(), "AsposeHtmlOutput_" + Guid.NewGuid().ToString("N"));
-            Directory.CreateDirectory(inputFolder);
-            Directory.CreateDirectory(outputFolder);
+            // Create temporary input and output directories
+            string inputDir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "AsposeHtmlInput_" + System.Guid.NewGuid().ToString("N"));
+            System.IO.Directory.CreateDirectory(inputDir);
+            string outputDir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "AsposeHtmlOutput_" + System.Guid.NewGuid().ToString("N"));
+            System.IO.Directory.CreateDirectory(outputDir);
 
-            // Create a sample HTML file
-            string sampleHtmlPath = Path.Combine(inputFolder, "sample.html");
-            string htmlContent = "<!DOCTYPE html><html><head><title>Test</title></head><body><h1>Hello, Aspose.HTML!</h1></body></html>";
-            File.WriteAllText(sampleHtmlPath, htmlContent, Encoding.UTF8);
+            // Create a sample HTML file in the input directory
+            string sampleHtmlPath = System.IO.Path.Combine(inputDir, "sample.html");
+            System.IO.File.WriteAllText(sampleHtmlPath, "<!DOCTYPE html><html><body><h1>Convert HTML to JPEG</h1></body></html>");
 
             // Convert each HTML file to JPEG
-            foreach (string htmlPath in Directory.GetFiles(inputFolder, "*.html"))
+            foreach (string htmlPath in System.IO.Directory.GetFiles(inputDir, "*.html"))
             {
-                using (HTMLDocument document = new HTMLDocument(htmlPath))
+                using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlPath))
                 {
-                    ImageSaveOptions options = new ImageSaveOptions(ImageFormat.Jpeg);
-                    string outputPath = Path.Combine(outputFolder, Path.GetFileNameWithoutExtension(htmlPath) + ".jpg");
+                    Aspose.Html.Saving.ImageSaveOptions options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Jpeg);
+                    string outputPath = System.IO.Path.Combine(outputDir, System.IO.Path.GetFileNameWithoutExtension(htmlPath) + ".jpg");
                     Aspose.Html.Converters.Converter.ConvertHTML(document, options, outputPath);
-                    Console.WriteLine("Converted: " + outputPath);
+                    System.Console.WriteLine($"Converted '{htmlPath}' to '{outputPath}'.");
                 }
             }
 
             // Clean up temporary directories
-            Directory.Delete(inputFolder, true);
-            Directory.Delete(outputFolder, true);
+            System.IO.Directory.Delete(inputDir, true);
+            System.IO.Directory.Delete(outputDir, true);
         }
-        catch (Exception ex)
+        catch (System.Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
+            System.Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

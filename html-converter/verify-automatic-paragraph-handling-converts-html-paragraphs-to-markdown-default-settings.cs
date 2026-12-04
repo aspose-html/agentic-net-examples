@@ -1,39 +1,36 @@
 // Verify that automatic paragraph handling correctly converts HTML paragraphs to Markdown using default settings.
 
 using System;
-using System.IO;
-using Aspose.Html.Saving;
-using Aspose.Html.Converters;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
-            // Prepare sample HTML with paragraphs
-            string htmlContent = "<p>First paragraph.</p><p>Second paragraph.</p>";
-            string htmlPath = Path.Combine(Path.GetTempPath(), "sample.html");
-            File.WriteAllText(htmlPath, htmlContent);
+            // Define input HTML and output Markdown file paths
+            string htmlPath = "sample.html";
+            string markdownPath = "output.md";
 
-            // Define output Markdown file path
-            string markdownPath = Path.Combine(Path.GetTempPath(), "sample.md");
+            // Create a minimal HTML file with paragraphs
+            string htmlContent = "<html><body><p>First paragraph.</p><p>Second paragraph.</p></body></html>";
+            System.IO.File.WriteAllText(htmlPath, htmlContent);
 
             // Configure Markdown save options with automatic paragraph handling
-            MarkdownSaveOptions options = new MarkdownSaveOptions();
-            options.Features = MarkdownFeatures.AutomaticParagraph;
+            Aspose.Html.Saving.MarkdownSaveOptions options = new Aspose.Html.Saving.MarkdownSaveOptions();
+            options.Features = Aspose.Html.Saving.MarkdownFeatures.Link | Aspose.Html.Saving.MarkdownFeatures.AutomaticParagraph;
 
-            // Perform conversion
+            // Convert HTML to Markdown
             Aspose.Html.Converters.Converter.ConvertHTML(htmlPath, options, markdownPath);
 
             // Read and display the resulting Markdown
-            string markdown = File.ReadAllText(markdownPath);
-            Console.WriteLine("Converted Markdown:");
-            Console.WriteLine(markdown);
+            string markdown = System.IO.File.ReadAllText(markdownPath);
+            System.Console.WriteLine("Converted Markdown:");
+            System.Console.WriteLine(markdown);
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
+            System.Console.WriteLine("Error: " + ex.Message);
         }
     }
 }

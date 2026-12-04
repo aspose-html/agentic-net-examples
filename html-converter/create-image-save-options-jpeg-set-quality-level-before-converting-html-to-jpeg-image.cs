@@ -1,33 +1,32 @@
 // Create an ImageSaveOptions for JPEG and set quality level before converting HTML to JPEG image.
 
-namespace Example
+using System;
+
+class Program
 {
-    class Program
+    static void Main()
     {
-        static void Main()
+        try
         {
-            try
-            {
-                string htmlPath = "sample.html";
-                string outputPath = "output.jpg";
+            // Define input HTML file and output JPEG file paths
+            string htmlPath = "input.html";
+            string outputPath = "output.jpg";
 
-                if (!System.IO.File.Exists(htmlPath))
-                {
-                    System.IO.File.WriteAllText(htmlPath, "<html><body><h1>Hello, Aspose.HTML!</h1></body></html>");
-                }
+            // Configure image save options for JPEG format
+            var options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Jpeg);
+            options.HorizontalResolution = 300;
+            options.VerticalResolution = 300;
+            // Note: ImageSaveOptions does not expose a JPEG quality property.
 
-                var options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Jpeg);
-                options.HorizontalResolution = 300;
-                options.VerticalResolution = 300;
-                // ImageSaveOptions does not expose a JPEG quality property.
+            // Load the HTML document
+            var document = new Aspose.Html.HTMLDocument(htmlPath);
 
-                var document = new Aspose.Html.HTMLDocument(htmlPath);
-                Aspose.Html.Converters.Converter.ConvertHTML(document, options, outputPath);
-            }
-            catch (System.Exception ex)
-            {
-                System.Console.WriteLine(ex.Message);
-            }
+            // Convert HTML to JPEG image
+            Aspose.Html.Converters.Converter.ConvertHTML(document, options, outputPath);
+        }
+        catch (System.Exception ex)
+        {
+            System.Console.WriteLine(ex.Message);
         }
     }
 }

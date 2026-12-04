@@ -1,6 +1,7 @@
 // Run the Converter class in a console utility to convert HTML files supplied via command‑line arguments.
 
 using System;
+using System.IO;
 
 class Program
 {
@@ -8,35 +9,47 @@ class Program
     {
         try
         {
-            string sourcePath;
-            string outputPath;
-
-            if (args.Length >= 2)
+            // Determine input HTML files
+            string[] inputPaths;
+            if (args != null && args.Length > 0)
             {
-                sourcePath = args[0];
-                outputPath = args[1];
+                inputPaths = args;
             }
             else
             {
-                string tempFolder = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "AsposeHtmlSample");
-                System.IO.Directory.CreateDirectory(tempFolder);
-                sourcePath = System.IO.Path.Combine(tempFolder, "sample.html");
-                System.IO.File.WriteAllText(sourcePath, "<html><body><h1>Hello Aspose HTML</h1></body></html>");
-                outputPath = System.IO.Path.Combine(tempFolder, "output.jpg");
+                // Create a minimal sample HTML file if none provided
+                string samplePath = "sample.html";
+                if (!File.Exists(samplePath))
+                {
+                    File.WriteAllText(samplePath, "<!DOCTYPE html><html><body><h1>Hello World</h1></body></html>");
+                }
+                inputPaths = new string[] { samplePath };
             }
 
-            if (!System.IO.File.Exists(sourcePath))
-                throw new System.IO.FileNotFoundException("Source HTML file not found.", sourcePath);
+            // Output folder for converted images
+            string outputFolder = "output";
+            System.IO.Directory.CreateDirectory(outputFolder);
 
-            Aspose.Html.Saving.ImageSaveOptions options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Jpeg);
+            foreach (string htmlPath in inputPaths)
+            {
+                if (!File.Exists(htmlPath))
+                {
+                    Console.Error.WriteLine($"Input file not found: {htmlPath}");
+                    continue;
+                }
 
-            Aspose.Html.Converters.Converter.ConvertHTML(sourcePath, sourcePath, options, outputPath);
-
-            Console.WriteLine("Conversion completed. Output saved to: " + outputPath);
+                using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlPath))
+                {
+                    Aspose.Html.Saving.ImageSaveOptions options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Jpeg);
+                    string outputPath = System.IO.Path.Combine(outputFolder, System.IO.Path.GetFileNameWithoutExtension(htmlPath) + ".jpg");
+                    Aspose.Html.Converters.Converter.ConvertHTML(document, options, outputPath);
+                    Console.WriteLine($"Converted '{htmlPath}' to '{outputPath}'.");
+                }
+            }
         }
         catch (Exception ex)
         {
-            Console.Error.WriteLine("Error: " + ex.Message);
+            Console.Error.WriteLine($"Error: {ex.Message}");
         }
     }
 }

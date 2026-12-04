@@ -2,10 +2,6 @@
 
 using System;
 using System.IO;
-using Aspose.Html;
-using Aspose.Html.Saving;
-using Aspose.Html.Rendering.Image;
-using Aspose.Html.Converters;
 
 class Program
 {
@@ -24,28 +20,20 @@ class Program
             else
             {
                 // Create a minimal HTML file for demonstration
-                string tempDir = Path.GetTempPath();
-                inputPath = Path.Combine(tempDir, "sample.html");
-                File.WriteAllText(inputPath, "<!DOCTYPE html><html><body><h1>Hello, Aspose.HTML!</h1></body></html>");
-                outputPath = Path.Combine(Directory.GetCurrentDirectory(), "output.tiff");
+                inputPath = Path.Combine(Path.GetTempPath(), "sample.html");
+                File.WriteAllText(inputPath, "<html><body><h1>Hello, Aspose!</h1></body></html>");
+                outputPath = Path.Combine(Path.GetTempPath(), "output.tiff");
             }
 
-            // Load the HTML document from the file path
-            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(inputPath);
-
-            // Set up image save options for TIFF format
-            Aspose.Html.Saving.ImageSaveOptions options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Tiff);
-
-            // Convert HTML to TIFF
+            var document = new Aspose.Html.HTMLDocument(inputPath);
+            var options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Tiff);
             Aspose.Html.Converters.Converter.ConvertHTML(document, options, outputPath);
 
-            Console.WriteLine("Conversion completed successfully.");
-            Console.WriteLine("Input: " + inputPath);
-            Console.WriteLine("Output: " + outputPath);
+            Console.WriteLine($"Conversion completed. TIFF saved to: {outputPath}");
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

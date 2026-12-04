@@ -3,6 +3,10 @@
 using System;
 using System.IO;
 using System.Threading.Tasks;
+using Aspose.Html;
+using Aspose.Html.Saving;
+using Aspose.Html.Rendering.Image;
+using Aspose.Html.Drawing;
 
 class Program
 {
@@ -12,32 +16,36 @@ class Program
         {
             // Prepare input and output directories
             string inputFolder = Path.Combine(Directory.GetCurrentDirectory(), "InputHtml");
-            Directory.CreateDirectory(inputFolder);
             string outputFolder = Path.Combine(Directory.GetCurrentDirectory(), "OutputBmp");
+            Directory.CreateDirectory(inputFolder);
             Directory.CreateDirectory(outputFolder);
 
-            // Create sample HTML files
-            string sampleHtml1 = "<!DOCTYPE html><html><body><h1>Sample 1</h1></body></html>";
-            string sampleHtml2 = "<!DOCTYPE html><html><body><h1>Sample 2</h1></body></html>";
-            File.WriteAllText(Path.Combine(inputFolder, "sample1.html"), sampleHtml1);
-            File.WriteAllText(Path.Combine(inputFolder, "sample2.html"), sampleHtml2);
+            // Create sample HTML files if none exist
+            string[] existingFiles = Directory.GetFiles(inputFolder, "*.html");
+            if (existingFiles.Length == 0)
+            {
+                for (int i = 1; i <= 2; i++)
+                {
+                    string samplePath = Path.Combine(inputFolder, $"sample{i}.html");
+                    File.WriteAllText(samplePath, $"<html><body><h1>Sample {i}</h1><p>This is a test.</p></body></html>");
+                }
+            }
 
-            // Get all HTML files
+            // Get all HTML files to process
             string[] htmlFiles = Directory.GetFiles(inputFolder, "*.html");
 
-            // Parallel conversion
+            // Process files in parallel
             Parallel.ForEach(htmlFiles, htmlPath =>
             {
-                using (var document = new Aspose.Html.HTMLDocument(htmlPath))
+                using (var document = new HTMLDocument(htmlPath))
                 {
-                    var options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Bmp);
+                    var options = new ImageSaveOptions(ImageFormat.Bmp);
                     options.UseAntialiasing = false;
                     options.HorizontalResolution = 96;
                     options.VerticalResolution = 96;
                     options.BackgroundColor = System.Drawing.Color.Beige;
-                    options.PageSetup.AnyPage = new Aspose.Html.Drawing.Page(
-                        new Aspose.Html.Drawing.Size(800, 600),
-                        new Aspose.Html.Drawing.Margin(10, 10, 10, 10));
+                    // Custom page size (800x600) with zero margins
+                    options.PageSetup.AnyPage = new Page(new Size(800, 600), new Margin(0));
 
                     string outputPath = Path.Combine(outputFolder, Path.GetFileNameWithoutExtension(htmlPath) + ".bmp");
                     Aspose.Html.Converters.Converter.ConvertHTML(document, options, outputPath);
