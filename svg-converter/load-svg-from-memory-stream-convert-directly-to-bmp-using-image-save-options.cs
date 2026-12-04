@@ -9,34 +9,34 @@ class Program
     {
         try
         {
-            string svgContent = "<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><rect width='100' height='100' fill='red'/></svg>";
+            // Sample SVG content
+            string svgContent = "<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><circle cx='100' cy='100' r='80' fill='green' /></svg>";
 
-            using (MemoryStream memoryStream = new MemoryStream())
+            // Load SVG into a memory stream
+            using (MemoryStream svgStream = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(svgContent)))
             {
-                using (StreamWriter writer = new StreamWriter(memoryStream))
+                // Read the stream back to a string (required for the ConvertSVG overload)
+                svgStream.Position = 0;
+                using (StreamReader reader = new StreamReader(svgStream))
                 {
-                    writer.Write(svgContent);
-                    writer.Flush();
-                    memoryStream.Position = 0;
+                    string svgString = reader.ReadToEnd();
 
-                    string svgCode;
-                    using (StreamReader reader = new StreamReader(memoryStream))
-                    {
-                        svgCode = reader.ReadToEnd();
-                    }
+                    // Set up image save options for BMP format
+                    var options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Bmp);
 
-                    Aspose.Html.Saving.ImageSaveOptions options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Bmp);
+                    // Define output BMP file path
                     string outputPath = "output.bmp";
 
-                    Aspose.Html.Converters.Converter.ConvertSVG(svgCode, "about:blank", options, outputPath);
+                    // Convert SVG to BMP and save to file
+                    Aspose.Html.Converters.Converter.ConvertSVG(svgString, "about:blank", options, outputPath);
+
+                    Console.WriteLine($"SVG has been converted to BMP and saved to '{outputPath}'.");
                 }
             }
-
-            Console.WriteLine("SVG converted to BMP successfully.");
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

@@ -17,14 +17,14 @@ class Program
             if (!Directory.Exists(outputFolder))
                 Directory.CreateDirectory(outputFolder);
 
-            // Ensure at least one SVG file exists for the demo
+            // Create a sample SVG file if none exist
             string[] existingSvgs = Directory.GetFiles(inputFolder, "*.svg");
             if (existingSvgs.Length == 0)
             {
                 string sampleSvgPath = Path.Combine(inputFolder, "sample.svg");
                 File.WriteAllText(sampleSvgPath,
 @"<svg width=""100"" height=""100"" xmlns=""http://www.w3.org/2000/svg"">
-  <circle cx=""50"" cy=""50"" r=""40"" stroke=""green"" stroke-width=""4"" fill=""yellow"" />
+  <rect width=""100"" height=""100"" fill=""red"" />
 </svg>");
             }
 
@@ -54,7 +54,7 @@ class Program
         }
         catch (Exception ex)
         {
-            Console.WriteLine("An error occurred: " + ex.Message);
+            Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

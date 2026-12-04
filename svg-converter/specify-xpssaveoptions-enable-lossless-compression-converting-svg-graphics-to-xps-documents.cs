@@ -5,6 +5,7 @@ using System.IO;
 using System.Drawing;
 using Aspose.Html.Dom.Svg;
 using Aspose.Html.Saving;
+using Aspose.Html.Drawing;
 using Aspose.Html.Converters;
 
 class Program
@@ -19,33 +20,36 @@ class Program
             // Create a minimal SVG file if it does not exist
             if (!File.Exists(sourcePath))
             {
-                File.WriteAllText(sourcePath,
-                    "<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'>" +
-                    "<rect width='200' height='200' fill='red'/>" +
-                    "</svg>");
+                string svgContent = @"<?xml version=""1.0"" encoding=""UTF-8""?>
+<svg width=""200"" height=""200"" xmlns=""http://www.w3.org/2000/svg"">
+  <rect width=""200"" height=""200"" fill=""lightblue"" />
+  <circle cx=""100"" cy=""100"" r=""80"" fill=""green"" />
+</svg>";
+                File.WriteAllText(sourcePath, svgContent);
             }
 
-            using (Aspose.Html.Dom.Svg.SVGDocument document = new Aspose.Html.Dom.Svg.SVGDocument(sourcePath))
+            using (SVGDocument document = new SVGDocument(sourcePath))
             {
-                Aspose.Html.Saving.XpsSaveOptions options = new Aspose.Html.Saving.XpsSaveOptions();
+                XpsSaveOptions options = new XpsSaveOptions();
                 options.HorizontalResolution = 300;
                 options.VerticalResolution = 300;
                 options.BackgroundColor = System.Drawing.Color.AliceBlue;
 
-                Aspose.Html.Drawing.Page page = new Aspose.Html.Drawing.Page(
+                // Define page size and margins
+                Page page = new Page(
                     new Aspose.Html.Drawing.Size(800, 600),
-                    new Aspose.Html.Drawing.Margin(0, 0, 0, 0));
-
+                    new Margin(50, 50, 50, 50));
                 options.PageSetup.AnyPage = page;
 
+                // Convert SVG to XPS with the specified options.
                 Aspose.Html.Converters.Converter.ConvertSVG(document, options, outputPath);
             }
 
-            Console.WriteLine("SVG has been successfully converted to XPS.");
+            Console.WriteLine("SVG has been successfully converted to XPS at: " + Path.GetFullPath(outputPath));
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine("An error occurred: " + ex.Message);
         }
     }
 }

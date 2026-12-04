@@ -1,11 +1,6 @@
 // Convert an SVG to TIFF and set Compression to CCITT Group 4 for monochrome output.
 
 using System;
-using System.IO;
-using Aspose.Html.Dom.Svg;
-using Aspose.Html.Saving;
-using Aspose.Html.Rendering.Image;
-using Aspose.Html.Converters;
 
 class Program
 {
@@ -13,30 +8,36 @@ class Program
     {
         try
         {
+            // Input SVG file path
             string svgPath = "sample.svg";
+            // Output TIFF file path
             string tiffPath = "output.tiff";
 
             // Create a minimal SVG file if it does not exist
-            if (!File.Exists(svgPath))
+            if (!System.IO.File.Exists(svgPath))
             {
-                string svgContent = @"<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'>
-  <rect width='200' height='200' fill='black' />
+                string svgContent = @"<?xml version=""1.0"" encoding=""UTF-8""?>
+<svg width=""200"" height=""200"" xmlns=""http://www.w3.org/2000/svg"">
+  <rect width=""200"" height=""200"" fill=""black"" />
+  <circle cx=""100"" cy=""100"" r=""80"" fill=""white"" />
 </svg>";
-                File.WriteAllText(svgPath, svgContent);
+                System.IO.File.WriteAllText(svgPath, svgContent);
             }
 
-            using (SVGDocument document = new SVGDocument(svgPath))
-            {
-                ImageSaveOptions options = new ImageSaveOptions(ImageFormat.Tiff);
-                // Compression to CCITT Group 4 is not available in this version; using default (None)
-                options.Compression = Compression.None;
-                options.HorizontalResolution = 300;
-                options.VerticalResolution = 300;
+            // Load the SVG document
+            var document = new Aspose.Html.Dom.Svg.SVGDocument(svgPath);
 
-                Aspose.Html.Converters.Converter.ConvertSVG(document, options, tiffPath);
-            }
+            // Configure image save options for TIFF
+            var options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Tiff);
+            // CCITT Group 4 compression is not available in the current API; using default (None)
+            options.Compression = Aspose.Html.Rendering.Image.Compression.None;
+            options.HorizontalResolution = 300;
+            options.VerticalResolution = 300;
 
-            Console.WriteLine($"SVG has been converted to TIFF: {tiffPath}");
+            // Convert SVG to TIFF
+            Aspose.Html.Converters.Converter.ConvertSVG(document, options, tiffPath);
+
+            Console.WriteLine($"SVG has been successfully converted to TIFF: {tiffPath}");
         }
         catch (Exception ex)
         {

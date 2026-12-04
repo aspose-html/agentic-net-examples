@@ -1,41 +1,48 @@
 // Batch convert SVG documents to DOCX, setting page size and margins via DocSaveOptions for each conversion.
 
-namespace Example
+using System;
+using System.IO;
+
+class Program
 {
-    class Program
+    static void Main()
     {
-        static void Main()
+        try
         {
-            try
+            string inputFolder = "InputSvgs";
+            string outputFolder = "OutputDocs";
+
+            if (!Directory.Exists(outputFolder))
+                Directory.CreateDirectory(outputFolder);
+
+            string[] svgFiles = Directory.GetFiles(inputFolder, "*.svg", SearchOption.TopDirectoryOnly);
+
+            foreach (string svgPath in svgFiles)
             {
-                string inputFolder = "InputSvgs";
-                string outputFolder = "OutputDocs";
+                string fileName = Path.GetFileNameWithoutExtension(svgPath);
+                string docxPath = Path.Combine(outputFolder, fileName + ".docx");
 
-                if (!System.IO.Directory.Exists(outputFolder))
-                    System.IO.Directory.CreateDirectory(outputFolder);
+                var options = new Aspose.Html.Saving.DocSaveOptions();
+                options.DocumentFormat = Aspose.Html.Rendering.Doc.DocumentFormat.DOCX;
 
-                string[] svgFiles = System.IO.Directory.GetFiles(inputFolder, "*.svg", System.IO.SearchOption.TopDirectoryOnly);
+                var page = new Aspose.Html.Drawing.Page();
 
-                foreach (string svgPath in svgFiles)
-                {
-                    string fileName = System.IO.Path.GetFileNameWithoutExtension(svgPath);
-                    string docxPath = System.IO.Path.Combine(outputFolder, fileName + ".docx");
+                var width = Aspose.Html.Drawing.Unit.FromInches(8.5);
+                var height = Aspose.Html.Drawing.Unit.FromInches(11);
+                page.Size = new Aspose.Html.Drawing.Size(width, height);
 
-                    Aspose.Html.Dom.Svg.SVGDocument document = new Aspose.Html.Dom.Svg.SVGDocument(svgPath);
-                    Aspose.Html.Saving.DocSaveOptions options = new Aspose.Html.Saving.DocSaveOptions();
+                var marginLength = Aspose.Html.Drawing.Unit.FromInches(1);
+                page.Margin = new Aspose.Html.Drawing.Margin(marginLength);
 
-                    Aspose.Html.Drawing.Size size = new Aspose.Html.Drawing.Size(595, 842);
-                    Aspose.Html.Drawing.Margin margin = new Aspose.Html.Drawing.Margin(72, 72, 72, 72);
-                    Aspose.Html.Drawing.Page page = new Aspose.Html.Drawing.Page(size, margin);
-                    options.PageSetup.AnyPage = page;
+                options.PageSetup.AnyPage = page;
 
-                    Aspose.Html.Converters.Converter.ConvertSVG(document, options, docxPath);
-                }
+                Aspose.Html.Converters.Converter.ConvertSVG(svgPath, options, docxPath);
+                Console.WriteLine($"Converted '{svgPath}' to '{docxPath}'.");
             }
-            catch (System.Exception ex)
-            {
-                System.Console.WriteLine("Error: " + ex.Message);
-            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

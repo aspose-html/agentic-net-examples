@@ -4,72 +4,54 @@ using System;
 using System.IO;
 using System.Diagnostics;
 using System.Text.Json;
-using Aspose.Html;
-using Aspose.Html.Net;
+using Aspose.Html.Converters;
+using Aspose.Html.Saving;
 
-public sealed class LoggingMessageHandler : Aspose.Html.Net.MessageHandler
+class Program
 {
-    public override void Invoke(Aspose.Html.Net.INetworkOperationContext context)
-    {
-        System.Diagnostics.Stopwatch requestTimer = System.Diagnostics.Stopwatch.StartNew();
-        Next(context);
-        requestTimer.Stop();
-        System.Console.WriteLine("Request: " + context.Request.RequestUri + " | " + requestTimer.ElapsedMilliseconds + " ms");
-    }
-}
-
-public class Program
-{
-    public static void Main(string[] args)
+    static void Main()
     {
         try
         {
-            // Define paths
+            // Define input and output paths
             string sourcePath = "sample.html";
-            string outputPdfPath = "output.pdf";
-            string jsonPath = "conversion_log.json";
+            string outputPath = "output.pdf";
+            string logPath = "conversion_log.json";
 
-            // Ensure sample HTML exists
-            if (!System.IO.File.Exists(sourcePath))
+            // Ensure a minimal HTML file exists
+            if (!File.Exists(sourcePath))
             {
-                string sampleHtml = "<!DOCTYPE html><html><head><title>Sample</title></head><body><h1>Hello, Aspose.HTML!</h1></body></html>";
-                System.IO.File.WriteAllText(sourcePath, sampleHtml);
+                File.WriteAllText(sourcePath, "<!DOCTYPE html><html><head><title>Sample</title></head><body><h1>Hello, Aspose.HTML!</h1></body></html>");
             }
 
-            // Configure Aspose.HTML
-            Aspose.Html.Configuration configuration = new Aspose.Html.Configuration();
-            Aspose.Html.Services.INetworkService networkService = configuration.GetService<Aspose.Html.Services.INetworkService>();
-            networkService.MessageHandlers.Add(new LoggingMessageHandler());
+            // Start conversion timer
+            Stopwatch conversionTimer = Stopwatch.StartNew();
 
-            // Conversion timer
-            System.Diagnostics.Stopwatch conversionTimer = System.Diagnostics.Stopwatch.StartNew();
+            // Perform HTML to PDF conversion
+            Aspose.Html.Converters.Converter.ConvertHTML(sourcePath, new PdfSaveOptions(), outputPath);
 
-            // Load HTML document and render to PDF
-            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(sourcePath, configuration))
-            using (Aspose.Html.Rendering.Pdf.PdfDevice device = new Aspose.Html.Rendering.Pdf.PdfDevice(outputPdfPath))
-            {
-                document.RenderTo(device);
-            }
-
+            // Stop timer
             conversionTimer.Stop();
 
-            // Log conversion parameters to JSON
-            var log = new
+            // Prepare log data
+            var logData = new
             {
-                SourcePath = System.IO.Path.GetFullPath(sourcePath),
+                SourcePath = sourcePath,
                 TargetFormat = "PDF",
                 DurationSeconds = conversionTimer.Elapsed.TotalSeconds
             };
 
-            string json = System.Text.Json.JsonSerializer.Serialize(log, new System.Text.Json.JsonSerializerOptions { WriteIndented = true });
-            System.IO.File.WriteAllText(jsonPath, json);
+            // Serialize to JSON and write to file
+            string json = JsonSerializer.Serialize(logData, new JsonSerializerOptions { WriteIndented = true });
+            File.WriteAllText(logPath, json);
 
-            System.Console.WriteLine("Conversion completed in " + conversionTimer.Elapsed.TotalSeconds.ToString("F2") + " seconds.");
-            System.Console.WriteLine("Log written to " + jsonPath);
+            Console.WriteLine("Conversion completed successfully.");
+            Console.WriteLine($"Log written to: {logPath}");
         }
-        catch (System.Exception ex)
+        catch (Exception ex)
         {
-            System.Console.Error.WriteLine("Error: " + ex.Message);
+            Console.WriteLine("An error occurred during conversion:");
+            Console.WriteLine(ex.Message);
         }
     }
 }
