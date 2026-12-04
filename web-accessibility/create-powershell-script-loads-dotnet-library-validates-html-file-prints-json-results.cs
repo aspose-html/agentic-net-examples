@@ -2,7 +2,24 @@
 
 using System;
 using System.IO;
+using System.Collections.Generic;
 using System.Text.Json;
+using Aspose.Html.Accessibility;
+using Aspose.Html.Accessibility.Results;
+
+class ResultDto
+{
+    public bool Success { get; set; }
+    public List<RuleDto> Details { get; set; }
+}
+
+class RuleDto
+{
+    public string Code { get; set; }
+    public string Description { get; set; }
+    public bool Success { get; set; }
+    public List<string> Errors { get; set; }
+}
 
 class Program
 {
@@ -10,38 +27,58 @@ class Program
     {
         try
         {
-            // Prepare sample HTML file
-            string inputDir = "Input";
-            Directory.CreateDirectory(inputDir);
-            string htmlPath = Path.Combine(inputDir, "sample.html");
-            if (!File.Exists(htmlPath))
+            // Prepare a sample HTML file
+            string inputPath = "sample.html";
+            if (!File.Exists(inputPath))
             {
-                string htmlContent = "<!DOCTYPE html><html><head><title>Test</title></head><body><h1>Hello</h1></body></html>";
-                File.WriteAllText(htmlPath, htmlContent);
+                File.WriteAllText(inputPath, "<!DOCTYPE html><html><head><title>Test</title></head><body><h1>Hello</h1></body></html>");
             }
 
             // Create accessibility validator
-            Aspose.Html.Accessibility.WebAccessibility webAccessibility = new Aspose.Html.Accessibility.WebAccessibility();
-            Aspose.Html.Accessibility.AccessibilityValidator validator = webAccessibility.CreateValidator(Aspose.Html.Accessibility.ValidationBuilder.All);
+            WebAccessibility webAccessibility = new WebAccessibility();
+            AccessibilityValidator validator = webAccessibility.CreateValidator(ValidationBuilder.All);
 
-            // Load document and validate
-            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlPath))
+            // Load the HTML document from file
+            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(inputPath);
+
+            // Perform validation
+            ValidationResult validationResult = validator.Validate(document);
+
+            // Build DTO for JSON serialization
+            ResultDto resultDto = new ResultDto
             {
-                Aspose.Html.Accessibility.Results.ValidationResult validationResult = validator.Validate(document);
+                Success = validationResult.Success,
+                Details = new List<RuleDto>()
+            };
 
-                var resultObject = new
+            foreach (RuleValidationResult rule in validationResult.Details)
+            {
+                RuleDto ruleDto = new RuleDto
                 {
-                    Success = validationResult.Success,
-                    DetailsCount = validationResult.Details != null ? validationResult.Details.Count : 0
+                    Code = rule.Rule.Code,
+                    Description = rule.Rule.Description,
+                    Success = rule.Success,
+                    Errors = new List<string>()
                 };
 
-                string json = JsonSerializer.Serialize(resultObject, new JsonSerializerOptions { WriteIndented = true });
-                Console.WriteLine(json);
+                foreach (ITechniqueResult technique in rule.Errors)
+                {
+                    if (technique != null && technique.Error != null)
+                    {
+                        ruleDto.Errors.Add(technique.Error.ErrorMessage);
+                    }
+                }
+
+                resultDto.Details.Add(ruleDto);
             }
+
+            // Serialize to JSON and print
+            string json = JsonSerializer.Serialize(resultDto, new JsonSerializerOptions { WriteIndented = true });
+            Console.WriteLine(json);
         }
         catch (Exception ex)
         {
-            Console.Error.WriteLine($"Error: {ex.Message}");
+            Console.WriteLine("Error: " + ex.Message);
         }
     }
 }

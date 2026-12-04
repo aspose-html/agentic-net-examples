@@ -9,53 +9,30 @@ class Program
         try
         {
             // Sample HTML content
-            string htmlContent = "<!DOCTYPE html><html><head><title>Sample</title></head><body><h1>Welcome</h1></body></html>";
+            string htmlContent = "<!DOCTYPE html><html><head><title>Test</title></head><body><h1>Hello</h1></body></html>";
 
-            // Create a WebAccessibility instance and a validator for all rules
-            Aspose.Html.Accessibility.WebAccessibility webAccessibility = new Aspose.Html.Accessibility.WebAccessibility();
-            Aspose.Html.Accessibility.AccessibilityValidator validator = webAccessibility.CreateValidator(Aspose.Html.Accessibility.ValidationBuilder.All);
+            // Load HTML document from inline content
+            var document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
 
-            // Load the HTML content (use two‑argument constructor to avoid file‑not‑found errors)
-            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank"))
-            {
-                // Perform validation
-                Aspose.Html.Accessibility.Results.ValidationResult validationResult = validator.Validate(document);
+            // Create WebAccessibility instance
+            var webAccessibility = new Aspose.Html.Accessibility.WebAccessibility();
 
-                // High‑level summary
-                if (validationResult.Success)
-                {
-                    Console.WriteLine("Accessibility check passed.");
-                }
-                else
-                {
-                    Console.WriteLine("Accessibility check failed.");
-                }
+            // Create validator with all rules
+            var validator = webAccessibility.CreateValidator(Aspose.Html.Accessibility.ValidationBuilder.All);
 
-                // Detailed errors
-                if (!validationResult.Success)
-                {
-                    foreach (Aspose.Html.Accessibility.Results.RuleValidationResult ruleResult in validationResult.Details)
-                    {
-                        if (!ruleResult.Success)
-                        {
-                            foreach (Aspose.Html.Accessibility.ITechniqueResult techResult in ruleResult.Errors)
-                            {
-                                if (techResult.Error.Target.TargetType == Aspose.Html.Accessibility.TargetTypes.HTMLElement)
-                                {
-                                    Aspose.Html.HTMLElement element = (Aspose.Html.HTMLElement)techResult.Error.Target.Item;
-                                    string tagName = element.TagName;
-                                    string attributeValue = element.GetAttribute("alt"); // example attribute
-                                    Console.WriteLine($"Tag: {tagName}, Attribute: {attributeValue}, Message: {techResult.Error.ErrorMessage}");
-                                }
-                            }
-                        }
-                    }
-                }
-            }
+            // Perform validation
+            Aspose.Html.Accessibility.Results.ValidationResult validationResult = validator.Validate(document);
+
+            // Obtain high‑level summary (Description property is not available; using SaveToString as summary)
+            string summary = validationResult.SaveToString();
+
+            Console.WriteLine("Accessibility validation summary:");
+            Console.WriteLine(summary);
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error: {ex.Message}");
+            Console.WriteLine("An error occurred:");
+            Console.WriteLine(ex.Message);
         }
     }
 }

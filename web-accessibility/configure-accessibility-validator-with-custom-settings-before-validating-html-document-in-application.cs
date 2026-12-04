@@ -4,43 +4,48 @@ using System;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
-            // Initialize WebAccessibility
-            Aspose.Html.Accessibility.WebAccessibility webAccessibility = new Aspose.Html.Accessibility.WebAccessibility();
-
-            // Configure custom guideline (e.g., WCAG 2.0, guideline 2.4.1)
-            Aspose.Html.Accessibility.Principle principle = webAccessibility.Rules.GetPrinciple("WCAG2.0");
-            Aspose.Html.Accessibility.Guideline guideline = principle.GetGuideline("2.4.1");
-
-            // Create validator with the custom guideline and all validation rules
-            Aspose.Html.Accessibility.AccessibilityValidator validator = webAccessibility.CreateValidator(guideline, Aspose.Html.Accessibility.ValidationBuilder.All);
-
             // Sample HTML content
-            string htmlContent = "<!DOCTYPE html><html><head><title>Test</title></head><body><img src='image.jpg'></body></html>";
+            string htmlContent = "<!DOCTYPE html><html><head><title>Test</title></head><body><h1>Hello</h1></body></html>";
 
-            // Load HTML document from inline content (use two‑argument constructor)
-            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank"))
+            // Load HTML document from inline content
+            var document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
+
+            // Initialize WebAccessibility
+            var webAccessibility = new Aspose.Html.Accessibility.WebAccessibility();
+
+            // Retrieve a principle and a guideline (using sample codes)
+            var principle = webAccessibility.Rules.GetPrinciple("WCAG2.0");
+            var guideline = principle.GetGuideline("2.0.1");
+
+            // Configure custom validation settings
+            var builder = Aspose.Html.Accessibility.ValidationBuilder.All;
+            builder = builder.UseHTML().AllLevels();
+
+            // Create the validator with the custom settings
+            var validator = webAccessibility.CreateValidator(guideline, builder);
+
+            // Perform validation
+            var validationResult = validator.Validate(document);
+
+            // Output results
+            if (validationResult.Success)
             {
-                // Perform accessibility validation
-                Aspose.Html.Accessibility.Results.ValidationResult validationResult = validator.Validate(document);
-
-                if (validationResult.Success)
+                System.Console.WriteLine("Accessibility validation succeeded.");
+            }
+            else
+            {
+                System.Console.WriteLine("Accessibility validation failed.");
+                foreach (var ruleResult in validationResult.Details)
                 {
-                    Console.WriteLine("Accessibility validation passed.");
-                }
-                else
-                {
-                    foreach (Aspose.Html.Accessibility.Results.RuleValidationResult ruleResult in validationResult.Details)
+                    if (!ruleResult.Success)
                     {
-                        if (!ruleResult.Success)
+                        foreach (var techniqueResult in ruleResult.Errors)
                         {
-                            foreach (Aspose.Html.Accessibility.ITechniqueResult techResult in ruleResult.Errors)
-                            {
-                                Console.WriteLine(techResult.Error.ErrorMessage);
-                            }
+                            System.Console.WriteLine(techniqueResult.Error.ErrorMessage);
                         }
                     }
                 }
@@ -48,7 +53,7 @@ class Program
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error: {ex.Message}");
+            System.Console.WriteLine("Error: " + ex.Message);
         }
     }
 }

@@ -1,37 +1,54 @@
 // Load an HTML file from a local path into the validator for WCAG analysis.
 
-namespace Example
+using System;
+using System.IO;
+
+class Program
 {
-    class Program
+    static void Main()
     {
-        static void Main()
+        try
         {
-            try
+            // Define the path to the HTML file
+            string htmlPath = "sample.html";
+
+            // Create a minimal HTML file if it does not exist
+            if (!File.Exists(htmlPath))
             {
-                string inputPath = "sample.html";
-                if (!System.IO.File.Exists(inputPath))
-                {
-                    System.IO.File.WriteAllText(inputPath, "<!DOCTYPE html><html><head><title>Sample</title></head><body><h1>Hello World</h1></body></html>");
-                }
+                string sampleContent = "<!DOCTYPE html><html><head><title>Sample</title></head><body><h1>Hello World</h1></body></html>";
+                File.WriteAllText(htmlPath, sampleContent);
+            }
 
-                Aspose.Html.Accessibility.WebAccessibility webAccessibility = new Aspose.Html.Accessibility.WebAccessibility();
-                Aspose.Html.Accessibility.AccessibilityValidator validator = webAccessibility.CreateValidator(Aspose.Html.Accessibility.ValidationBuilder.All);
-                Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(inputPath);
-                Aspose.Html.Accessibility.Results.ValidationResult validationResult = validator.Validate(document);
+            // Initialize WebAccessibility and create a validator for all rules
+            var webAccessibility = new Aspose.Html.Accessibility.WebAccessibility();
+            var validator = webAccessibility.CreateValidator(Aspose.Html.Accessibility.ValidationBuilder.All);
 
-                System.Console.WriteLine("Validation Success: " + validationResult.Success);
-                if (!validationResult.Success)
+            // Load the HTML document from the local file path
+            var document = new Aspose.Html.HTMLDocument(htmlPath);
+
+            // Perform WCAG validation
+            var validationResult = validator.Validate(document);
+
+            // Process validation results
+            if (!validationResult.Success)
+            {
+                foreach (var detail in validationResult.Details)
                 {
-                    foreach (Aspose.Html.Accessibility.Results.RuleValidationResult detail in validationResult.Details)
+                    Console.WriteLine($"Rule: {detail.Rule.Code} - {detail.Rule.Description} - Success: {detail.Success}");
+                    foreach (var technique in detail.Errors)
                     {
-                        System.Console.WriteLine($"Rule: {detail.Rule.Code} - {detail.Rule.Description} - Success: {detail.Success}");
+                        Console.WriteLine($"  Error: {technique.Error.ErrorMessage}");
                     }
                 }
             }
-            catch (System.Exception ex)
+            else
             {
-                System.Console.WriteLine("Error: " + ex.Message);
+                Console.WriteLine("Validation succeeded with no issues.");
             }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

@@ -2,50 +2,57 @@
 
 using System;
 
-namespace Example
+class Program
 {
-    class Program
+    static void Main()
     {
-        static void Main()
+        try
         {
-            try
-            {
-                string htmlContent = "<!DOCTYPE html><html><head><title>Test</title></head><body><img src='image.png'></body></html>";
-                using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank"))
-                {
-                    Aspose.Html.Accessibility.WebAccessibility webAccessibility = new Aspose.Html.Accessibility.WebAccessibility();
-                    Aspose.Html.Accessibility.AccessibilityValidator validator = webAccessibility.CreateValidator(Aspose.Html.Accessibility.ValidationBuilder.All);
-                    Aspose.Html.Accessibility.Results.ValidationResult validationResult = validator.Validate(document);
+            // Sample HTML content
+            string htmlContent = "<!DOCTYPE html><html><head><title>Test</title></head><body><img src='image.png' alt=''></body></html>";
 
-                    if (validationResult.Success)
+            // Load HTML document from inline content
+            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank"))
+            {
+                // Create accessibility validator with all rules
+                Aspose.Html.Accessibility.WebAccessibility webAccessibility = new Aspose.Html.Accessibility.WebAccessibility();
+                Aspose.Html.Accessibility.AccessibilityValidator validator = webAccessibility.CreateValidator(Aspose.Html.Accessibility.ValidationBuilder.All);
+
+                // Perform validation
+                Aspose.Html.Accessibility.Results.ValidationResult validationResult = validator.Validate(document);
+
+                if (validationResult.Success)
+                {
+                    System.Console.WriteLine("Accessibility validation passed.");
+                }
+                else
+                {
+                    // Iterate over rule results
+                    foreach (Aspose.Html.Accessibility.Results.RuleValidationResult ruleResult in validationResult.Details)
                     {
-                        System.Console.WriteLine("Accessibility validation passed.");
-                    }
-                    else
-                    {
-                        foreach (Aspose.Html.Accessibility.Results.RuleValidationResult ruleResult in validationResult.Details)
+                        if (!ruleResult.Success)
                         {
-                            if (!ruleResult.Success)
+                            // Iterate over technique errors
+                            foreach (Aspose.Html.Accessibility.ITechniqueResult techResult in ruleResult.Errors)
                             {
-                                foreach (Aspose.Html.Accessibility.ITechniqueResult techResult in ruleResult.Errors)
+                                Aspose.Html.Accessibility.IError error = techResult.Error;
+                                if (error.Target.TargetType == Aspose.Html.Accessibility.TargetTypes.HTMLElement)
                                 {
-                                    if (techResult.Error.Target.TargetType == Aspose.Html.Accessibility.TargetTypes.HTMLElement)
-                                    {
-                                        Aspose.Html.HTMLElement element = (Aspose.Html.HTMLElement)techResult.Error.Target.Item;
-                                        string tagName = element.TagName;
-                                        string attributeValue = element.GetAttribute("alt");
-                                        System.Console.WriteLine($"Tag: {tagName}, Attribute: {attributeValue}, Message: {techResult.Error.ErrorMessage}");
-                                    }
+                                    Aspose.Html.HTMLElement element = (Aspose.Html.HTMLElement)error.Target.Item;
+                                    string tagName = element.TagName;
+                                    // Example attribute to inspect; adjust as needed
+                                    string attributeValue = element.GetAttribute("alt");
+                                    System.Console.WriteLine($"Tag: {tagName}, Attribute: {attributeValue}, Message: {error.ErrorMessage}");
                                 }
                             }
                         }
                     }
                 }
             }
-            catch (Exception ex)
-            {
-                System.Console.WriteLine($"Error: {ex.Message}");
-            }
+        }
+        catch (Exception ex)
+        {
+            System.Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

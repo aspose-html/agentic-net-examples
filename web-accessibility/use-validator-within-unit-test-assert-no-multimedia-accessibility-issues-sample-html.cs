@@ -4,43 +4,63 @@ using System;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
-            string htmlContent = "<!DOCTYPE html><html><head><title>Test</title></head><body>" +
-                                 "<audio src=\"sample.mp3\" controls aria-label=\"Sample audio description\"></audio>" +
-                                 "</body></html>";
+            // Sample HTML content with multimedia elements
+            string htmlContent = @"
+                <!DOCTYPE html>
+                <html>
+                <head><title>Sample</title></head>
+                <body>
+                    <h1>Accessibility Test</h1>
+                    <img src='image.png' alt='Sample image'>
+                    <video controls>
+                        <source src='video.mp4' type='video/mp4'>
+                        Your browser does not support the video tag.
+                    </video>
+                </body>
+                </html>";
 
-            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank"))
+            // Create WebAccessibility instance
+            var webAccessibility = new Aspose.Html.Accessibility.WebAccessibility();
+
+            // Create a validator that checks all accessibility rules
+            var validator = webAccessibility.CreateValidator(Aspose.Html.Accessibility.ValidationBuilder.All);
+
+            // Load HTML document from inline content
+            using (var document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank"))
             {
-                Aspose.Html.Accessibility.WebAccessibility webAccessibility = new Aspose.Html.Accessibility.WebAccessibility();
-                Aspose.Html.Accessibility.AccessibilityValidator validator = webAccessibility.CreateValidator(Aspose.Html.Accessibility.ValidationBuilder.All);
+                // Perform validation
+                var validationResult = validator.Validate(document);
 
-                Aspose.Html.Accessibility.Results.ValidationResult validationResult = validator.Validate(document);
-
-                if (validationResult.Success)
+                // Assert that there are no accessibility issues
+                if (!validationResult.Success)
                 {
-                    Console.WriteLine("No accessibility issues found.");
-                }
-                else
-                {
-                    foreach (Aspose.Html.Accessibility.Results.RuleValidationResult ruleResult in validationResult.Details)
+                    // Output detailed errors
+                    foreach (var ruleResult in validationResult.Details)
                     {
                         if (!ruleResult.Success)
                         {
-                            foreach (Aspose.Html.Accessibility.ITechniqueResult techResult in ruleResult.Errors)
+                            foreach (var techniqueResult in ruleResult.Errors)
                             {
-                                Console.WriteLine(techResult.Error.ErrorMessage);
+                                Console.WriteLine(techniqueResult.Error.ErrorMessage);
                             }
                         }
                     }
+
+                    throw new Exception("Accessibility validation failed: multimedia issues detected.");
+                }
+                else
+                {
+                    Console.WriteLine("No multimedia accessibility issues found.");
                 }
             }
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

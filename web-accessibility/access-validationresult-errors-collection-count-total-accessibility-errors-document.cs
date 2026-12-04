@@ -1,6 +1,7 @@
 // Access ValidationResult.Errors collection to count total accessibility errors found in the document.
 
 using System;
+using System.IO;
 
 class Program
 {
@@ -8,35 +9,36 @@ class Program
     {
         try
         {
-            // Sample HTML content with an image missing alt attribute (accessibility error)
-            string htmlContent = "<!DOCTYPE html><html><head><title>Test</title></head><body><img src='image.png'></body></html>";
-            // Create HTMLDocument from inline content
-            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank"))
+            // Prepare a minimal HTML file for validation
+            string inputPath = "sample.html";
+            if (!File.Exists(inputPath))
             {
-                // Initialize WebAccessibility and validator
-                Aspose.Html.Accessibility.WebAccessibility webAccessibility = new Aspose.Html.Accessibility.WebAccessibility();
-                Aspose.Html.Accessibility.AccessibilityValidator validator = webAccessibility.CreateValidator(Aspose.Html.Accessibility.ValidationBuilder.All);
-                // Perform validation
-                Aspose.Html.Accessibility.Results.ValidationResult validationResult = validator.Validate(document);
-                // Count total accessibility errors
-                int totalErrors = 0;
-                foreach (Aspose.Html.Accessibility.Results.RuleValidationResult ruleResult in validationResult.Details)
-                {
-                    if (!ruleResult.Success)
-                    {
-                        foreach (Aspose.Html.Accessibility.ITechniqueResult techResult in ruleResult.Errors)
-                        {
-                            totalErrors++;
-                        }
-                    }
-                }
-                // Output the result
-                System.Console.WriteLine("Total accessibility errors found: " + totalErrors);
+                File.WriteAllText(inputPath,
+                    "<!DOCTYPE html><html><head><title>Test</title></head><body><h1>Header</h1></body></html>");
             }
+
+            // Load the HTML document
+            var document = new Aspose.Html.HTMLDocument(inputPath);
+
+            // Create the accessibility validator with all rules
+            var webAccessibility = new Aspose.Html.Accessibility.WebAccessibility();
+            var validator = webAccessibility.CreateValidator(Aspose.Html.Accessibility.ValidationBuilder.All);
+
+            // Perform validation
+            Aspose.Html.Accessibility.Results.ValidationResult validationResult = validator.Validate(document);
+
+            // Count total accessibility errors
+            int totalErrors = 0;
+            foreach (Aspose.Html.Accessibility.Results.RuleValidationResult ruleResult in validationResult.Details)
+            {
+                totalErrors += ruleResult.Errors.Count;
+            }
+
+            Console.WriteLine($"Total accessibility errors: {totalErrors}");
         }
         catch (Exception ex)
         {
-            System.Console.WriteLine("An error occurred: " + ex.Message);
+            Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

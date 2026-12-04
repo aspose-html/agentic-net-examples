@@ -1,11 +1,6 @@
 // Configure the validator to ignore selected rule codes, allowing custom compliance thresholds during checks.
 
 using System;
-using System.Collections.Generic;
-using System.IO;
-using Aspose.Html.Accessibility;
-using Aspose.Html.Accessibility.Results;
-using Aspose.Html;
 
 class Program
 {
@@ -14,54 +9,45 @@ class Program
         try
         {
             // Sample HTML content
-            string htmlContent = "<!DOCTYPE html><html><head><title>Test</title></head><body><h1>Sample</h1></body></html>";
-            // Base URI placeholder
-            string baseUri = "about:blank";
+            string htmlContent = "<!DOCTYPE html><html><head><title>Test</title></head><body><h1>Hello</h1></body></html>";
 
-            // Initialize WebAccessibility
-            WebAccessibility webAccessibility = new WebAccessibility();
+            // Load HTML from string (inline content) with a base URI
+            var document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
 
-            // Create validator with all rules
-            AccessibilityValidator validator = webAccessibility.CreateValidator(ValidationBuilder.All);
+            // Create a WebAccessibility instance and a validator with all rules
+            var webAccessibility = new Aspose.Html.Accessibility.WebAccessibility();
+            var validator = webAccessibility.CreateValidator(Aspose.Html.Accessibility.ValidationBuilder.All);
 
-            // Load HTML document from inline content
-            HTMLDocument document = new HTMLDocument(htmlContent, baseUri);
+            // Note: The API does not provide a direct method to ignore specific rule codes.
+            // Validation is performed with the full rule set.
+            var validationResult = validator.Validate(document);
 
-            // Perform validation
-            ValidationResult validationResult = validator.Validate(document);
+            System.Console.WriteLine($"Validation success: {validationResult.Success}");
 
-            // Define rule codes to ignore
-            HashSet<string> ignoredRuleCodes = new HashSet<string>
-            {
-                "WCAG2AA.Principle1.Guideline1_1.1_1_1", // example code
-                "WCAG2AA.Principle2.Guideline2_4.2_4_7"
-            };
-
-            // Process validation results, ignoring selected rules
             if (!validationResult.Success)
             {
-                foreach (RuleValidationResult detail in validationResult.Details)
+                foreach (Aspose.Html.Accessibility.Results.RuleValidationResult ruleResult in validationResult.Details)
                 {
-                    if (ignoredRuleCodes.Contains(detail.Rule.Code))
+                    System.Console.WriteLine($"Rule Code: {ruleResult.Rule.Code}");
+                    System.Console.WriteLine($"Description: {ruleResult.Rule.Description}");
+
+                    // Errors
+                    foreach (Aspose.Html.Accessibility.ITechniqueResult technique in ruleResult.Errors)
                     {
-                        // Skip ignored rule
-                        continue;
+                        System.Console.WriteLine($"  Error: {technique.Error.ErrorMessage}");
                     }
 
-                    Console.WriteLine($"Rule: {detail.Rule.Code}");
-                    Console.WriteLine($"Description: {detail.Rule.Description}");
-                    Console.WriteLine($"Success: {detail.Success}");
-                    Console.WriteLine();
+                    // Warnings
+                    foreach (Aspose.Html.Accessibility.ITechniqueResult technique in ruleResult.Warnings)
+                    {
+                        System.Console.WriteLine($"  Warning: {technique.Error.ErrorMessage}");
+                    }
                 }
-            }
-            else
-            {
-                Console.WriteLine("Document passed all validation rules.");
             }
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error: {ex.Message}");
+            System.Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

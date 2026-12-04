@@ -2,7 +2,10 @@
 
 using System;
 using System.IO;
+using System.Text;
 using System.Threading.Tasks;
+using Aspose.Html.Accessibility;
+using Aspose.Html.Accessibility.Results;
 
 class Program
 {
@@ -12,7 +15,6 @@ class Program
         {
             string inputFolder = "InputHtml";
             string outputFolder = "ValidationResults";
-
             Directory.CreateDirectory(inputFolder);
             Directory.CreateDirectory(outputFolder);
 
@@ -25,30 +27,35 @@ class Program
 
             string[] htmlFiles = Directory.GetFiles(inputFolder, "*.html");
 
+            // Initialize the accessibility validator
+            var webAccessibility = new Aspose.Html.Accessibility.WebAccessibility();
+            var validator = webAccessibility.CreateValidator(Aspose.Html.Accessibility.ValidationBuilder.All);
+
             Parallel.ForEach(htmlFiles, htmlPath =>
             {
-                try
+                using (var document = new Aspose.Html.HTMLDocument(htmlPath))
                 {
-                    using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlPath))
+                    ValidationResult result = validator.Validate(document);
+                    string resultPath = Path.Combine(outputFolder, Path.GetFileNameWithoutExtension(htmlPath) + ".txt");
+                    var sb = new StringBuilder();
+                    sb.AppendLine("File: " + htmlPath);
+                    sb.AppendLine("Success: " + result.Success);
+                    int ruleIndex = 0;
+                    foreach (var ruleResult in result.Details)
                     {
-                        var validator = new Aspose.Html.Accessibility.WebAccessibility().CreateValidator();
-                        Aspose.Html.Accessibility.Results.ValidationResult result = validator.Validate(document);
-
-                        string resultPath = Path.Combine(outputFolder, Path.GetFileNameWithoutExtension(htmlPath) + ".txt");
-                        File.WriteAllText(resultPath, result.SaveToString());
+                        sb.AppendLine($"Rule {ruleIndex++}: {ruleResult.Rule.Code} - {ruleResult.Rule.Description} - Success: {ruleResult.Success}");
+                        foreach (var technique in ruleResult.Errors)
+                        {
+                            sb.AppendLine("  Error: " + technique.Error.ErrorMessage);
+                        }
                     }
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine($"Error processing '{htmlPath}': {ex.Message}");
+                    File.WriteAllText(resultPath, sb.ToString());
                 }
             });
-
-            Console.WriteLine("Validation completed.");
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Fatal error: {ex.Message}");
+            Console.WriteLine("Error: " + ex.Message);
         }
     }
 }

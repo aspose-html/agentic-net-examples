@@ -2,55 +2,57 @@
 
 using System;
 using System.IO;
-using System.Collections.Generic;
-using Aspose.Html;
-using Aspose.Html.Accessibility;
-using Aspose.Html.Accessibility.Results;
 
-class Program
+namespace AsposeHtmlBatchErrorReport
 {
-    static void Main()
+    class Program
     {
-        try
+        static void Main(string[] args)
         {
-            // Define input directory containing HTML files
-            string inputDir = "InputHtml";
-            // Ensure the directory exists
-            if (!Directory.Exists(inputDir))
+            try
             {
-                Directory.CreateDirectory(inputDir);
-                // Create sample HTML files
-                File.WriteAllText(Path.Combine(inputDir, "sample1.html"), "<!DOCTYPE html><html><head><title>Sample 1</title></head><body><h1>Test</h1></body></html>");
-                File.WriteAllText(Path.Combine(inputDir, "sample2.html"), "<!DOCTYPE html><html><head><title>Sample 2</title></head><body><img src=\"missing.png\" alt=\"Missing Image\"></body></html>");
-            }
-
-            int totalErrorCount = 0;
-            // Process each HTML file in the directory
-            foreach (string htmlPath in Directory.GetFiles(inputDir, "*.html"))
-            {
-                using (HTMLDocument document = new HTMLDocument(htmlPath))
+                string inputDir = "HTMLBatch";
+                if (!Directory.Exists(inputDir))
                 {
-                    // Create a validator with default rule set
-                    WebAccessibility webAcc = new WebAccessibility();
-                    var validator = webAcc.CreateValidator();
-                    ValidationResult validationResult = validator.Validate(document);
+                    Directory.CreateDirectory(inputDir);
+                    string sample1 = Path.Combine(inputDir, "sample1.html");
+                    File.WriteAllText(sample1, "<!DOCTYPE html><html><head><title>Test</title></head><body><img src='missing.png'></body></html>");
+                    string sample2 = Path.Combine(inputDir, "sample2.html");
+                    File.WriteAllText(sample2, "<!DOCTYPE html><html><head><title>Test2</title></head><body><a href='javascript:alert(1)'>Link</a></body></html>");
+                }
 
-                    // Aggregate errors from each rule result
-                    foreach (RuleValidationResult ruleResult in validationResult.Details)
+                int totalErrorCount = 0;
+                foreach (string htmlPath in Directory.GetFiles(inputDir, "*.html"))
+                {
+                    using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlPath))
                     {
-                        if (ruleResult.Errors != null)
+                        var webAccessibility = new Aspose.Html.Accessibility.WebAccessibility();
+                        Aspose.Html.Accessibility.AccessibilityValidator validator = webAccessibility.CreateValidator(Aspose.Html.Accessibility.ValidationBuilder.All);
+                        Aspose.Html.Accessibility.Results.ValidationResult result = validator.Validate(document);
+
+                        int fileErrorCount = 0;
+                        foreach (Aspose.Html.Accessibility.Results.RuleValidationResult ruleResult in result.Details)
                         {
-                            totalErrorCount += ruleResult.Errors.Count;
+                            foreach (Aspose.Html.Accessibility.ITechniqueResult techniqueResult in ruleResult.Errors)
+                            {
+                                if (techniqueResult != null && techniqueResult.Error != null)
+                                {
+                                    fileErrorCount++;
+                                }
+                            }
                         }
+
+                        totalErrorCount += fileErrorCount;
+                        Console.WriteLine($"{htmlPath} : {fileErrorCount} errors");
                     }
                 }
-            }
 
-            Console.WriteLine($"Total validation errors across all processed HTML documents: {totalErrorCount}");
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"Error: {ex.Message}");
+                Console.WriteLine($"Total errors across all documents: {totalErrorCount}");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error: {ex.Message}");
+            }
         }
     }
 }
