@@ -6,6 +6,7 @@ using System.Net.Http;
 using Aspose.Html;
 using Aspose.Html.Collections;
 using Aspose.Html.Dom;
+using Aspose.Html.Dom.Svg;
 
 class Program
 {
@@ -13,56 +14,48 @@ class Program
     {
         try
         {
-            // Prepare a sample HTML file with an external SVG reference
-            string htmlPath = "sample.html";
-            if (!File.Exists(htmlPath))
-            {
-                string sampleHtml = "<html><body>" +
-                                    "<img src=\"https://upload.wikimedia.org/wikipedia/commons/6/6b/Bitmap_VS_SVG.svg\" alt=\"example\"/>" +
-                                    "</body></html>";
-                File.WriteAllText(htmlPath, sampleHtml);
-            }
-
-            // Load the HTML document
-            HTMLDocument document = new HTMLDocument(htmlPath);
+            // Load an HTML document (example page)
+            string pageUrl = "https://example.com";
+            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(pageUrl);
 
             // Find all <img> elements whose src ends with .svg
             Aspose.Html.Collections.NodeList svgElements = document.QuerySelectorAll("img[src$='.svg']");
 
-            // Ensure output directory exists
-            string outputDir = "svgs";
+            // Prepare output directory
+            string outputDir = Path.Combine(Directory.GetCurrentDirectory(), "DownloadedSvgs");
             Directory.CreateDirectory(outputDir);
 
             using (HttpClient httpClient = new HttpClient())
             {
                 for (int i = 0; i < svgElements.Length; i++)
                 {
-                    HTMLElement imgElement = (HTMLElement)svgElements[i];
+                    Aspose.Html.HTMLElement imgElement = (Aspose.Html.HTMLElement)svgElements[i];
                     string src = imgElement.GetAttribute("src");
                     if (string.IsNullOrEmpty(src))
                         continue;
 
+                    // Resolve relative URLs against the document base URI
+                    string absoluteUrl = src;
+                    if (!Uri.IsWellFormedUriString(src, UriKind.Absolute))
+                    {
+                        absoluteUrl = new Uri(new Uri(document.BaseURI), src).ToString();
+                    }
+
+                    // Download the SVG content
+                    string svgContent = httpClient.GetStringAsync(absoluteUrl).GetAwaiter().GetResult();
+
                     // Determine file name from URL
-                    Uri uri = new Uri(src);
-                    string fileName = Path.GetFileName(uri.LocalPath);
+                    string fileName = Path.GetFileName(new Uri(absoluteUrl).AbsolutePath);
                     if (string.IsNullOrEmpty(fileName))
-                        continue;
+                        fileName = $"svg_{i}.svg";
 
-                    // Download SVG content
-                    byte[] svgData = httpClient.GetByteArrayAsync(src).Result;
-
-                    // Save to local file preserving original name
                     string outputPath = Path.Combine(outputDir, fileName);
-                    File.WriteAllBytes(outputPath, svgData);
 
+                    // Save the SVG content to a local file
+                    File.WriteAllText(outputPath, svgContent);
                     Console.WriteLine($"Saved SVG: {outputPath}");
                 }
             }
-
-            // Optionally save the (unchanged) HTML document
-            string outputHtml = "output.html";
-            document.Save(outputHtml);
-            Console.WriteLine($"Processed HTML saved to: {outputHtml}");
         }
         catch (Exception ex)
         {

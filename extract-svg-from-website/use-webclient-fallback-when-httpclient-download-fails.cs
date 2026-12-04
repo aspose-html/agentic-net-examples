@@ -1,46 +1,67 @@
 // Use WebClient as a fallback when HttpClient download fails.
 
 using System;
+using System.IO;
 using System.Net;
 using System.Net.Http;
-using System.Threading.Tasks;
-using Aspose.Html;
 
 class Program
 {
-    static async Task Main(string[] args)
+    static void Main()
     {
         try
         {
             string url = "https://example.com";
-            string htmlContent;
 
-            using (var httpClient = new HttpClient())
+            // Try downloading with HttpClient
+            try
             {
-                httpClient.Timeout = TimeSpan.FromSeconds(10);
-                try
+                using (HttpClient httpClient = new HttpClient())
                 {
-                    htmlContent = await httpClient.GetStringAsync(url);
-                }
-                catch (Exception)
-                {
-                    using (var webClient = new WebClient())
+                    HttpResponseMessage response = httpClient.GetAsync(url).Result;
+                    response.EnsureSuccessStatusCode();
+                    byte[] contentBytes = response.Content.ReadAsByteArrayAsync().Result;
+
+                    using (MemoryStream stream = new MemoryStream(contentBytes))
                     {
-                        webClient.Encoding = System.Text.Encoding.UTF8;
-                        htmlContent = webClient.DownloadString(url);
+                        Aspose.Html.Url baseUri = new Aspose.Html.Url(url);
+                        using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(stream, baseUri))
+                        {
+                            string html = ((Aspose.Html.HTMLElement)document.DocumentElement).OuterHTML;
+                            Console.WriteLine(html);
+                        }
                     }
                 }
             }
-
-            using (var document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank"))
+            catch (Exception)
             {
-                string outerHtml = ((Aspose.Html.HTMLElement)document.DocumentElement).OuterHTML;
-                Console.WriteLine(outerHtml);
+                // Fallback to WebClient if HttpClient fails
+                try
+                {
+                    using (WebClient webClient = new WebClient())
+                    {
+                        byte[] contentBytes = webClient.DownloadData(url);
+
+                        using (MemoryStream stream = new MemoryStream(contentBytes))
+                        {
+                            Aspose.Html.Url baseUri = new Aspose.Html.Url(url);
+                            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(stream, baseUri))
+                            {
+                                string html = ((Aspose.Html.HTMLElement)document.DocumentElement).OuterHTML;
+                                Console.WriteLine(html);
+                            }
+                        }
+                    }
+                }
+                catch (Exception exFallback)
+                {
+                    Console.WriteLine("Fallback download failed: " + exFallback.Message);
+                }
             }
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine("Unexpected error: " + ex.Message);
         }
     }
 }
