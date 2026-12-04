@@ -8,33 +8,30 @@ class Program
     {
         try
         {
-            string html = @"<html><body>" +
-                          "<img src='image1.jpg' data-important='true'/>" +
-                          "<img src='image2.jpg'/>" +
-                          "<img src='image3.png' data-important='true'/>" +
+            string html = "<html><body>" +
+                          "<img src='a.jpg' data-important='true'/>" +
+                          "<img src='b.jpg'/>" +
+                          "<img src='c.png' data-important='true'/>" +
                           "</body></html>";
 
-            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(html, "about:blank"))
+            var document = new Aspose.Html.HTMLDocument(html, "about:blank");
+            var importantImages = document.QuerySelectorAll("img[data-important='true']");
+
+            System.Console.WriteLine($"Found {importantImages.Length} important image(s).");
+
+            foreach (Aspose.Html.Dom.Node node in importantImages)
             {
-                Aspose.Html.Collections.NodeList importantImages = document.QuerySelectorAll("img[data-important='true']");
-
-                Console.WriteLine($"Found {importantImages.Length} important image(s).");
-
-                for (int i = 0; i < importantImages.Length; i++)
+                var element = node as Aspose.Html.Dom.Element;
+                if (element != null)
                 {
-                    Aspose.Html.Dom.Node node = importantImages[i];
-                    if (node.NodeType == Aspose.Html.Dom.Node.ELEMENT_NODE)
-                    {
-                        Aspose.Html.Dom.Element element = (Aspose.Html.Dom.Element)node;
-                        string src = element.GetAttribute("src");
-                        Console.WriteLine($"Image {i + 1} src: {src}");
-                    }
+                    string src = element.GetAttribute("src");
+                    System.Console.WriteLine($"Image src: {src}");
                 }
             }
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error: {ex.Message}");
+            System.Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

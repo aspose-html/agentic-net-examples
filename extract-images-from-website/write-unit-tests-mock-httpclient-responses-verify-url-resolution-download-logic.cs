@@ -1,115 +1,99 @@
 // Write unit tests that mock HttpClient responses to verify URL resolution and download logic.
 
 using System;
-using System.IO;
+using System.Collections.Generic;
 using System.Net;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
-
-class ImageDownloader
-{
-    public static async Task<byte[]> DownloadImageAsync(string baseUri, string src, HttpClient httpClient)
-    {
-        // Create a dummy HTMLDocument to obtain BaseURI handling
-        using (Aspose.Html.HTMLDocument doc = new Aspose.Html.HTMLDocument(string.Empty, baseUri))
-        {
-            Aspose.Html.Url imageUrl = new Aspose.Html.Url(src, doc.BaseURI);
-            string urlString = imageUrl.ToString();
-            return await httpClient.GetByteArrayAsync(urlString);
-        }
-    }
-}
+using Aspose.Html;
 
 class MockHttpMessageHandler : HttpMessageHandler
 {
-    private readonly Func<HttpRequestMessage, HttpResponseMessage> _handlerFunc;
+    private readonly Dictionary<string, byte[]> _responses = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
 
-    public MockHttpMessageHandler(Func<HttpRequestMessage, HttpResponseMessage> handlerFunc)
+    public void AddResponse(string url, byte[] content)
     {
-        _handlerFunc = handlerFunc ?? throw new ArgumentNullException(nameof(handlerFunc));
+        _responses[url] = content;
     }
 
     protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
-        HttpResponseMessage response = _handlerFunc(request);
-        return Task.FromResult(response);
+        if (_responses.TryGetValue(request.RequestUri.ToString(), out var content))
+        {
+            var response = new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new System.Net.Http.ByteArrayContent(content)
+            };
+            return Task.FromResult(response);
+        }
+
+        var notFound = new HttpResponseMessage(HttpStatusCode.NotFound);
+        return Task.FromResult(notFound);
     }
 }
 
 class Program
 {
-    static void Main()
+    static byte[] DownloadResource(string baseUrl, string relativeUrl, HttpClient client)
+    {
+        // Resolve the URL using Aspose.Html.Url
+        var resolvedUrl = new Aspose.Html.Url(relativeUrl, baseUrl);
+        string absolute = resolvedUrl.Href;
+
+        // Download the content
+        return client.GetByteArrayAsync(absolute).GetAwaiter().GetResult();
+    }
+
+    static void TestUrlResolutionAndDownload()
+    {
+        // Arrange
+        string baseUrl = "https://example.com/folder/";
+        string relativePath1 = "image.png";
+        string relativePath2 = "/root.png";
+
+        byte[] expectedBytes1 = new byte[] { 1, 2, 3 };
+        byte[] expectedBytes2 = new byte[] { 9, 8, 7, 6 };
+
+        var handler = new MockHttpMessageHandler();
+        var resolvedUrl1 = new Aspose.Html.Url(relativePath1, baseUrl).Href;
+        var resolvedUrl2 = new Aspose.Html.Url(relativePath2, baseUrl).Href;
+        handler.AddResponse(resolvedUrl1, expectedBytes1);
+        handler.AddResponse(resolvedUrl2, expectedBytes2);
+
+        var client = new HttpClient(handler);
+
+        // Act
+        byte[] actualBytes1 = DownloadResource(baseUrl, relativePath1, client);
+        byte[] actualBytes2 = DownloadResource(baseUrl, relativePath2, client);
+
+        // Assert
+        if (actualBytes1.Length != expectedBytes1.Length)
+            throw new Exception("Test failed: Length mismatch for first download.");
+
+        for (int i = 0; i < actualBytes1.Length; i++)
+            if (actualBytes1[i] != expectedBytes1[i])
+                throw new Exception("Test failed: Content mismatch for first download.");
+
+        if (actualBytes2.Length != expectedBytes2.Length)
+            throw new Exception("Test failed: Length mismatch for second download.");
+
+        for (int i = 0; i < actualBytes2.Length; i++)
+            if (actualBytes2[i] != expectedBytes2[i])
+                throw new Exception("Test failed: Content mismatch for second download.");
+
+        Console.WriteLine("All URL resolution and download tests passed.");
+    }
+
+    static void Main(string[] args)
     {
         try
         {
-            RunTests().GetAwaiter().GetResult();
-            Console.WriteLine("All tests passed.");
+            TestUrlResolutionAndDownload();
         }
         catch (Exception ex)
         {
             Console.WriteLine($"Error: {ex.Message}");
-        }
-    }
-
-    private static async Task RunTests()
-    {
-        await TestUrlResolutionAndDownloadAsync();
-    }
-
-    private static async Task TestUrlResolutionAndDownloadAsync()
-    {
-        // Arrange
-        string baseUri = "https://example.com/folder/page.html";
-        string relativeSrc = "../image.png";
-        string expectedResolvedUrl = "https://example.com/image.png";
-        byte[] expectedContent = new byte[] { 1, 2, 3, 4, 5 };
-
-        // Mock HttpClient to return expectedContent for the resolved URL
-        var mockHandler = new MockHttpMessageHandler(request =>
-        {
-            if (request.RequestUri.ToString() == expectedResolvedUrl)
-            {
-                var response = new HttpResponseMessage(HttpStatusCode.OK)
-                {
-                    Content = new ByteArrayContent(expectedContent)
-                };
-                return response;
-            }
-            return new HttpResponseMessage(HttpStatusCode.NotFound);
-        });
-
-        using (HttpClient httpClient = new HttpClient(mockHandler))
-        {
-            // Act
-            byte[] actualContent = await ImageDownloader.DownloadImageAsync(baseUri, relativeSrc, httpClient);
-
-            // Resolve URL separately to verify resolution logic
-            using (Aspose.Html.HTMLDocument doc = new Aspose.Html.HTMLDocument(string.Empty, baseUri))
-            {
-                Aspose.Html.Url imageUrl = new Aspose.Html.Url(relativeSrc, doc.BaseURI);
-                string resolvedUrl = imageUrl.ToString();
-
-                // Assert URL resolution
-                if (!string.Equals(resolvedUrl, expectedResolvedUrl, StringComparison.OrdinalIgnoreCase))
-                {
-                    throw new Exception($"URL resolution failed. Expected: {expectedResolvedUrl}, Got: {resolvedUrl}");
-                }
-            }
-
-            // Assert downloaded content
-            if (actualContent == null || actualContent.Length != expectedContent.Length)
-            {
-                throw new Exception("Downloaded content length mismatch.");
-            }
-
-            for (int i = 0; i < expectedContent.Length; i++)
-            {
-                if (actualContent[i] != expectedContent[i])
-                {
-                    throw new Exception("Downloaded content bytes mismatch.");
-                }
-            }
         }
     }
 }

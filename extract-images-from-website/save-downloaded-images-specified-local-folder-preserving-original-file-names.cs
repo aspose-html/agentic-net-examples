@@ -4,9 +4,6 @@ using System;
 using System.IO;
 using System.Net.Http;
 using System.Threading.Tasks;
-using Aspose.Html;
-using Aspose.Html.Collections;
-using Aspose.Html.Dom;
 
 class Program
 {
@@ -14,37 +11,38 @@ class Program
     {
         try
         {
+            // Prepare input HTML file
+            string inputHtmlPath = Path.Combine(Directory.GetCurrentDirectory(), "sample.html");
+            if (!File.Exists(inputHtmlPath))
+            {
+                string sampleHtml = "<html><body><img src=\"https://via.placeholder.com/150\" /></body></html>";
+                File.WriteAllText(inputHtmlPath, sampleHtml);
+            }
+
             // Prepare output directory
-            string outputDir = Path.Combine(Directory.GetCurrentDirectory(), "DownloadedImages");
+            string outputDir = Path.Combine(Directory.GetCurrentDirectory(), "downloaded_images");
             Directory.CreateDirectory(outputDir);
 
-            // Sample HTML content with image URLs
-            string htmlContent = "<html><body>" +
-                                 "<img src=\"https://via.placeholder.com/150\" />" +
-                                 "<img src=\"https://via.placeholder.com/200.png\" />" +
-                                 "</body></html>";
-
-            // Load HTML document from string with a base URI
-            using (HTMLDocument document = new HTMLDocument(htmlContent, "https://example.com"))
-            using (HttpClient httpClient = new HttpClient())
+            using (var httpClient = new HttpClient())
+            using (var document = new Aspose.Html.HTMLDocument(inputHtmlPath))
             {
-                HTMLCollection images = document.GetElementsByTagName("img");
+                Aspose.Html.Collections.HTMLCollection images = document.GetElementsByTagName("img");
                 for (int i = 0; i < images.Length; i++)
                 {
-                    Element imgElement = (Element)images[i];
+                    Aspose.Html.Dom.Element imgElement = (Aspose.Html.Dom.Element)images[i];
                     string src = imgElement.GetAttribute("src");
                     if (string.IsNullOrWhiteSpace(src))
                         continue;
 
-                    // Resolve absolute URL
-                    Uri baseUri = new Uri(document.BaseURI.ToString(), UriKind.Absolute);
-                    Uri resolvedUri = new Uri(baseUri, src);
+                    // Resolve URL against document base URI
+                    var resolvedUrl = new Aspose.Html.Url(src, document.BaseURI);
+                    string urlString = resolvedUrl.Href;
 
                     // Download image bytes
-                    byte[] imageBytes = await httpClient.GetByteArrayAsync(resolvedUri);
+                    byte[] imageBytes = await httpClient.GetByteArrayAsync(urlString);
 
                     // Preserve original file name
-                    string fileName = Path.GetFileName(resolvedUri.LocalPath);
+                    string fileName = Path.GetFileName(new Uri(urlString).AbsolutePath);
                     if (string.IsNullOrEmpty(fileName))
                         fileName = $"image_{i}.bin";
 
@@ -53,7 +51,7 @@ class Program
                 }
             }
 
-            Console.WriteLine("Images have been downloaded to: " + outputDir);
+            Console.WriteLine("Image download completed.");
         }
         catch (Exception ex)
         {

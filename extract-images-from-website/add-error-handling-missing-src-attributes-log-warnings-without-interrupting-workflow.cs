@@ -12,33 +12,39 @@ class Program
     {
         try
         {
-            string htmlContent = "<html><body><img alt='no src'><img src='image1.png'></body></html>";
-            string baseUri = "about:blank";
-            Aspose.Html.HTMLDocument doc = new Aspose.Html.HTMLDocument(htmlContent, baseUri);
+            // Sample HTML content with an <img> missing src
+            string htmlContent = "<html><body><img alt='no src'><img src='image.png'></body></html>";
+            // Load HTML from string (use two‑argument constructor)
+            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
 
+            // Evaluate XPath to select all <img> elements
+            Aspose.Html.Dom.XPath.IXPathResult xpathResult = document.Evaluate(
+                "//img",
+                document,
+                document.CreateNSResolver(document),
+                Aspose.Html.Dom.XPath.XPathResultType.UnorderedNodeIterator,
+                null);
+
+            // Log file path
             string logPath = "validation_warnings.log";
-            System.IO.File.WriteAllText(logPath, string.Empty);
 
-            Aspose.Html.Dom.XPath.IXPathResult result = doc.Evaluate("//img", doc, doc.CreateNSResolver(doc), Aspose.Html.Dom.XPath.XPathResultType.Any, null);
+            // Iterate over each <img> node
             Aspose.Html.Dom.Node node;
-            while ((node = result.IterateNext()) != null)
+            while ((node = xpathResult.IterateNext()) != null)
             {
-                Aspose.Html.HTMLImageElement img = node as Aspose.Html.HTMLImageElement;
-                if (img != null)
+                Aspose.Html.HTMLImageElement img = (Aspose.Html.HTMLImageElement)node;
+                if (string.IsNullOrEmpty(img.Src))
                 {
-                    if (string.IsNullOrEmpty(img.Src))
-                    {
-                        string warning = "Warning: <img> element missing src attribute.";
-                        System.IO.File.AppendAllText(logPath, warning + System.Environment.NewLine);
-                    }
+                    string warning = "Warning: <img> element is missing a src attribute.";
+                    File.AppendAllText(logPath, warning + Environment.NewLine);
                 }
             }
 
-            System.Console.WriteLine("Processing completed. Check the log file for warnings.");
+            Console.WriteLine("Processing completed. Check '" + logPath + "' for warnings.");
         }
-        catch (System.Exception ex)
+        catch (Exception ex)
         {
-            System.Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine("Error: " + ex.Message);
         }
     }
 }

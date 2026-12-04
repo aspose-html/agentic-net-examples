@@ -27,20 +27,28 @@ public class Program
     {
         try
         {
+            // Create configuration and add retry handler
             Aspose.Html.Configuration configuration = new Aspose.Html.Configuration();
             Aspose.Html.Services.INetworkService networkService = configuration.GetService<Aspose.Html.Services.INetworkService>();
             networkService.MessageHandlers.Add(new RetryMessageHandler(3));
 
-            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument("https://example.com", configuration))
+            // Load HTML document from a URL
+            string url = "https://example.com";
+            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(url, configuration))
             {
+                // Set image conversion options
+                Aspose.Html.Saving.ImageSaveOptions saveOptions = new Aspose.Html.Saving.ImageSaveOptions();
+                saveOptions.Format = Aspose.Html.Rendering.Image.ImageFormat.Png;
+
+                // Convert HTML to PNG image
                 string outputPath = "output.png";
-                Aspose.Html.Converters.Converter.ConvertHTML(document, new Aspose.Html.Saving.ImageSaveOptions(), outputPath);
-                Console.WriteLine("Conversion completed: " + outputPath);
+                Aspose.Html.Converters.Converter.ConvertHTML(document, saveOptions, outputPath);
+                Console.WriteLine($"Conversion succeeded. Image saved to '{outputPath}'.");
             }
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

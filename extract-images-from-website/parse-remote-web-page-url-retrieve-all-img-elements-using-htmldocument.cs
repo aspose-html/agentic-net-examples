@@ -4,28 +4,19 @@ using System;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
-            // Remote web page URL
-            string url = "https://example.com";
-
-            // Load the HTML document from the URL
-            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(url))
+            string pageUrl = "https://example.com";
+            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(pageUrl))
             {
-                // Retrieve all <img> elements
                 Aspose.Html.Collections.HTMLCollection images = document.GetElementsByTagName("img");
-
-                // Iterate and output the src attribute of each image
                 for (int i = 0; i < images.Length; i++)
                 {
                     Aspose.Html.Dom.Element imgElement = (Aspose.Html.Dom.Element)images[i];
                     string src = imgElement.GetAttribute("src");
-                    if (!string.IsNullOrEmpty(src))
-                    {
-                        Console.WriteLine(src);
-                    }
+                    Console.WriteLine(src);
                 }
             }
         }
