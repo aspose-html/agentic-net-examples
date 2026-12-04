@@ -8,7 +8,7 @@ public sealed class TimeoutHandler : Aspose.Html.Net.MessageHandler
 {
     public override void Invoke(Aspose.Html.Net.INetworkOperationContext context)
     {
-        context.Request.Timeout = TimeSpan.FromSeconds(30);
+        context.Request.Timeout = System.TimeSpan.FromSeconds(30);
         Next(context);
     }
 }
@@ -32,16 +32,16 @@ public class Program
         {
             string[] zipPaths = new string[]
             {
-                "sample1.zip",
-                "sample2.zip",
-                "sample3.zip",
-                "sample4.zip",
-                "sample5.zip",
-                "sample6.zip",
-                "sample7.zip",
-                "sample8.zip",
-                "sample9.zip",
-                "sample10.zip"
+                @"C:\Input\Archive1.zip",
+                @"C:\Input\Archive2.zip",
+                @"C:\Input\Archive3.zip",
+                @"C:\Input\Archive4.zip",
+                @"C:\Input\Archive5.zip",
+                @"C:\Input\Archive6.zip",
+                @"C:\Input\Archive7.zip",
+                @"C:\Input\Archive8.zip",
+                @"C:\Input\Archive9.zip",
+                @"C:\Input\Archive10.zip"
             };
 
             foreach (string zipPath in zipPaths)

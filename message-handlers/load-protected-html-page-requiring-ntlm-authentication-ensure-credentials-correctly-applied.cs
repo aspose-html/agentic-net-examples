@@ -8,13 +8,10 @@ class Program
     {
         try
         {
-            // Create configuration
+            // Create Aspose.HTML configuration
             Aspose.Html.Configuration configuration = new Aspose.Html.Configuration();
 
-            // Obtain network service (optional, shown for completeness)
-            Aspose.Html.Services.INetworkService network = configuration.GetService<Aspose.Html.Services.INetworkService>();
-
-            // Create request with NTLM credentials
+            // Prepare request with NTLM credentials
             Aspose.Html.Net.RequestMessage request = new Aspose.Html.Net.RequestMessage("http://example.com/protected");
             request.Credentials = new System.Net.NetworkCredential("username", "password", "DOMAIN");
             request.PreAuthenticate = true;
@@ -22,9 +19,8 @@ class Program
             // Load the protected HTML document
             using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(request, configuration))
             {
+                // Output the document title
                 System.Console.WriteLine("Document title: " + document.Title);
-                string html = document.DocumentElement != null ? document.DocumentElement.OuterHTML : string.Empty;
-                System.Console.WriteLine("HTML length: " + html.Length);
             }
         }
         catch (Exception ex)

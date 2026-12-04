@@ -10,91 +10,56 @@ class Program
     {
         try
         {
-            // Define paths
-            string zipPath = "sample.zip";
-            string extractDir = Path.Combine(Path.GetTempPath(), "HTMLZipExtract");
-            string outputPath = "output.pdf";
+            string zipPath = @"sample.zip";
+            string extractDir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "AsposeHtmlExtract");
+            System.IO.Directory.CreateDirectory(extractDir);
 
-            // Ensure a sample zip exists
-            if (!File.Exists(zipPath))
+            using (System.IO.FileStream zipStream = System.IO.File.OpenRead(zipPath))
+            using (System.IO.Compression.ZipArchive archive = new System.IO.Compression.ZipArchive(zipStream, System.IO.Compression.ZipArchiveMode.Read))
             {
-                string tempHtmlPath = Path.Combine(Path.GetTempPath(), "sample.html");
-                File.WriteAllText(tempHtmlPath, "<html><body><h1>Hello, Aspose.HTML!</h1></body></html>");
-                using (FileStream zipStream = new FileStream(zipPath, FileMode.Create, FileAccess.Write))
-                using (ZipArchive archive = new ZipArchive(zipStream, ZipArchiveMode.Create))
+                foreach (System.IO.Compression.ZipArchiveEntry entry in archive.Entries)
                 {
-                    ZipArchiveEntry entry = archive.CreateEntry("sample.html");
-                    using (Stream entryStream = entry.Open())
-                    using (StreamReader reader = new StreamReader(tempHtmlPath))
-                    using (StreamWriter writer = new StreamWriter(entryStream))
+                    if (entry.FullName.EndsWith(".html", System.StringComparison.OrdinalIgnoreCase) ||
+                        entry.FullName.EndsWith(".htm", System.StringComparison.OrdinalIgnoreCase))
                     {
-                        writer.Write(reader.ReadToEnd());
-                    }
-                }
-                File.Delete(tempHtmlPath);
-            }
-
-            // Ensure extraction directory exists
-            Directory.CreateDirectory(extractDir);
-
-            // Extract HTML files from the zip archive
-            using (FileStream zipStream = File.OpenRead(zipPath))
-            using (ZipArchive archive = new ZipArchive(zipStream, ZipArchiveMode.Read))
-            {
-                foreach (ZipArchiveEntry entry in archive.Entries)
-                {
-                    if (entry.FullName.EndsWith(".html", StringComparison.OrdinalIgnoreCase))
-                    {
-                        string entryPath = Path.Combine(extractDir, entry.FullName);
-                        Directory.CreateDirectory(Path.GetDirectoryName(entryPath));
-                        using (Stream entryStream = entry.Open())
-                        using (FileStream fileStream = new FileStream(entryPath, FileMode.Create, FileAccess.Write))
-                        {
-                            entryStream.CopyTo(fileStream);
-                        }
+                        string entryPath = System.IO.Path.Combine(extractDir, entry.FullName);
+                        System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(entryPath));
+                        entry.ExtractToFile(entryPath, true);
                     }
                 }
             }
 
-            // Locate the extracted HTML file
-            string[] htmlFiles = Directory.GetFiles(extractDir, "*.html", SearchOption.AllDirectories);
+            string[] htmlFiles = System.IO.Directory.GetFiles(extractDir, "*.html", System.IO.SearchOption.AllDirectories);
             if (htmlFiles.Length == 0)
-                throw new FileNotFoundException("No HTML files found in the extracted archive.");
-
+                throw new System.IO.FileNotFoundException("No HTML file found in the extracted archive.");
             string htmlPath = htmlFiles[0];
 
-            // Configure Aspose.HTML
             Aspose.Html.Configuration configuration = new Aspose.Html.Configuration();
             Aspose.Html.Services.INetworkService network = configuration.GetService<Aspose.Html.Services.INetworkService>();
+            network.MessageHandlers.Insert(0, new LogHandler());
 
-            // Insert custom message handler (optional)
-            network.MessageHandlers.Insert(0, new ZipArchiveMessageHandler());
-
-            // Load the HTML document
             using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlPath, configuration))
             {
-                // Render to PDF
+                string outputPath = System.IO.Path.Combine(extractDir, "output.pdf");
                 using (Aspose.Html.Rendering.Pdf.PdfDevice device = new Aspose.Html.Rendering.Pdf.PdfDevice(outputPath))
                 {
                     document.RenderTo(device);
                 }
+                Console.WriteLine($"PDF rendered successfully to: {outputPath}");
             }
-
-            Console.WriteLine("PDF generated successfully at: " + Path.GetFullPath(outputPath));
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine($"Error: {ex.Message}");
         }
     }
-}
 
-// Custom message handler to work with resources from the extracted zip
-class ZipArchiveMessageHandler : Aspose.Html.Net.MessageHandler
-{
-    public override void Invoke(Aspose.Html.Net.INetworkOperationContext context)
+    private class LogHandler : Aspose.Html.Net.MessageHandler
     {
-        // Pass the request to the next handler without modification.
-        Next(context);
+        public override void Invoke(Aspose.Html.Net.INetworkOperationContext context)
+        {
+            Next(context);
+            Console.WriteLine($"{context.Request.RequestUri} | {context.Response.StatusCode}");
+        }
     }
 }

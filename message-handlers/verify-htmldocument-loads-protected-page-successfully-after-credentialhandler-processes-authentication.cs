@@ -1,16 +1,9 @@
 // Verify that the HTMLDocument loads the protected page successfully after CredentialHandler processes authentication.
 
-using System;
-using System.Net;
-using Aspose.Html;
-using Aspose.Html.Net;
-using Aspose.Html.Services;
-using Aspose.Html.Dom;
-
 class CredentialHandler : Aspose.Html.Net.MessageHandler
 {
-    private readonly ICredentials _credentials;
-    public CredentialHandler(ICredentials credentials)
+    private readonly System.Net.ICredentials _credentials;
+    public CredentialHandler(System.Net.ICredentials credentials)
     {
         _credentials = credentials;
     }
@@ -23,21 +16,22 @@ class CredentialHandler : Aspose.Html.Net.MessageHandler
 
 class Program
 {
-    static void Main()
+    static void Main(string[] args)
     {
         try
         {
             Aspose.Html.Configuration configuration = new Aspose.Html.Configuration();
             Aspose.Html.Services.INetworkService network = configuration.GetService<Aspose.Html.Services.INetworkService>();
-            network.MessageHandlers.Add(new CredentialHandler(new NetworkCredential("user", "passwd")));
+            network.MessageHandlers.Add(new CredentialHandler(new System.Net.NetworkCredential("username", "password")));
 
-            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument("https://httpbin.org/basic-auth/user/passwd", configuration))
+            string url = "https://example.com/protected";
+            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(url, configuration))
             {
                 string html = document.DocumentElement != null ? document.DocumentElement.OuterHTML : string.Empty;
                 System.Console.WriteLine("Loaded HTML length: " + html.Length);
             }
         }
-        catch (Exception ex)
+        catch (System.Exception ex)
         {
             System.Console.WriteLine("Error: " + ex.Message);
         }

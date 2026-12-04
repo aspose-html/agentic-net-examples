@@ -3,11 +3,10 @@
 using System;
 using System.IO;
 using System.Text.Json.Nodes;
-using Aspose.Html;
 using Aspose.Html.Net;
 using Aspose.Html.Services;
 
-class CustomHandler : Aspose.Html.Net.MessageHandler
+class JsonMetadataHandler : Aspose.Html.Net.MessageHandler
 {
     public override void Invoke(Aspose.Html.Net.INetworkOperationContext context)
     {
@@ -19,13 +18,14 @@ class CustomHandler : Aspose.Html.Net.MessageHandler
         try
         {
             JsonNode node = JsonNode.Parse(json);
-            node["metadata"] = "added";
+            node["added"] = "true";
             string newJson = node.ToJsonString();
+            Console.WriteLine("Modified JSON:");
             Console.WriteLine(newJson);
         }
         catch
         {
-            // Ignore non-JSON responses
+            // Ignore parsing errors
         }
     }
 }
@@ -36,28 +36,25 @@ class Program
     {
         try
         {
-            // Prepare sample files
-            string htmlPath = "sample.html";
-            string jsonPath = "data.json";
-            File.WriteAllText(htmlPath, "<!DOCTYPE html><html><head><script src=\"data.json\"></script></head><body></body></html>");
-            File.WriteAllText(jsonPath, "{\"name\":\"Test\"}");
+            // Create configuration
+            var configuration = new Aspose.Html.Configuration();
 
-            // Configure Aspose.HTML and add custom handler
-            Aspose.Html.Configuration configuration = new Aspose.Html.Configuration();
-            INetworkService network = configuration.GetService<Aspose.Html.Services.INetworkService>();
-            network.MessageHandlers.Add(new CustomHandler());
+            // Get network service and add custom handler
+            INetworkService network = configuration.GetService<INetworkService>();
+            network.MessageHandlers.Add(new JsonMetadataHandler());
 
-            // Load HTML document using the configuration
-            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlPath, configuration))
-            {
-                string outputPath = "output.html";
-                document.Save(outputPath);
-                Console.WriteLine("Document saved to " + outputPath);
-            }
+            // Load a JSON resource (the response will be intercepted by the handler)
+            string sourceUrl = "https://jsonplaceholder.typicode.com/todos/1";
+            var document = new Aspose.Html.HTMLDocument(sourceUrl, configuration);
+
+            // Save the (HTML) document to a file
+            string outputPath = "output.html";
+            document.Save(outputPath);
+            Console.WriteLine($"Document saved to {outputPath}");
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

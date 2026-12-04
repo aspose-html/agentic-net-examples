@@ -1,13 +1,6 @@
 // Transform XML response using XSLT within a custom response handler.
 
 using System;
-using System.IO;
-using System.Xml;
-using System.Xml.Xsl;
-using Aspose.Html;
-using Aspose.Html.Net;
-using Aspose.Html.Services;
-using Aspose.Html.Saving;
 
 class XsltResponseHandler : Aspose.Html.Net.MessageHandler
 {
@@ -16,25 +9,20 @@ class XsltResponseHandler : Aspose.Html.Net.MessageHandler
     {
         _xsltPath = xsltPath;
     }
-
     public override void Invoke(Aspose.Html.Net.INetworkOperationContext context)
     {
         Next(context);
         if (context.Response.Content == null)
             return;
-
         string xmlText = context.Response.Content.ReadAsString();
-
-        XslCompiledTransform xslt = new XslCompiledTransform();
+        System.Xml.Xsl.XslCompiledTransform xslt = new System.Xml.Xsl.XslCompiledTransform();
         xslt.Load(_xsltPath);
-
-        using (StringReader sr = new StringReader(xmlText))
-        using (XmlReader xr = XmlReader.Create(sr))
-        using (StringWriter sw = new StringWriter())
+        using (System.IO.StringReader sr = new System.IO.StringReader(xmlText))
+        using (System.Xml.XmlReader xr = System.Xml.XmlReader.Create(sr))
+        using (System.IO.StringWriter sw = new System.IO.StringWriter())
         {
             xslt.Transform(xr, null, sw);
             string transformed = sw.ToString();
-            Console.WriteLine("Transformed Output:");
             Console.WriteLine(transformed);
         }
     }
@@ -42,65 +30,39 @@ class XsltResponseHandler : Aspose.Html.Net.MessageHandler
 
 class Program
 {
-    static void Main()
+    static void Main(string[] args)
     {
         try
         {
-            // Prepare sample XML
-            string xmlPath = "sample.xml";
-            if (!File.Exists(xmlPath))
-            {
-                File.WriteAllText(xmlPath, @"<?xml version=""1.0"" encoding=""UTF-8""?>
-<catalog>
-  <book id=""bk101"">
-    <author>Gambardella, Matthew</author>
-    <title>XML Developer's Guide</title>
-  </book>
-</catalog>");
-            }
-
-            // Prepare XSLT
-            string xsltPath = "transform.xslt";
-            if (!File.Exists(xsltPath))
-            {
-                File.WriteAllText(xsltPath, @"<?xml version=""1.0"" encoding=""UTF-8""?>
-<xsl:stylesheet version=""1.0"" xmlns:xsl=""http://www.w3.org/1999/XSL/Transform"">
-  <xsl:output method=""html"" encoding=""UTF-8""/>
-  <xsl:template match=""/"">
-    <html>
-      <body>
-        <h2>Book Catalog</h2>
-        <xsl:for-each select=""catalog/book"">
-          <div>
-            <strong>Title:</strong> <xsl:value-of select=""title""/><br/>
-            <strong>Author:</strong> <xsl:value-of select=""author""/>
-          </div>
-          <hr/>
-        </xsl:for-each>
-      </body>
-    </html>
-  </xsl:template>
-</xsl:stylesheet>");
-            }
-
-            // Configure Aspose.HTML
             Aspose.Html.Configuration configuration = new Aspose.Html.Configuration();
             Aspose.Html.Services.INetworkService network = configuration.GetService<Aspose.Html.Services.INetworkService>();
+
+            string xsltPath = "transform.xslt";
+            if (!System.IO.File.Exists(xsltPath))
+            {
+                string xsltContent = @"<?xml version=""1.0"" encoding=""UTF-8""?>
+<xsl:stylesheet version=""1.0"" xmlns:xsl=""http://www.w3.org/1999/XSL/Transform"">
+  <xsl:output method=""xml"" indent=""yes""/>
+  <xsl:template match=""/"">
+    <result>
+      <xsl:copy-of select=""*""/>
+    </result>
+  </xsl:template>
+</xsl:stylesheet>";
+                System.IO.File.WriteAllText(xsltPath, xsltContent);
+            }
+
             network.MessageHandlers.Add(new XsltResponseHandler(xsltPath));
 
-            // Load the XML document (will trigger the custom handler)
-            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(xmlPath, "about:blank", configuration))
+            string xmlUrl = "https://www.w3schools.com/xml/note.xml";
+            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(xmlUrl, xmlUrl, configuration))
             {
-                // Convert to PDF (output file)
-                Aspose.Html.Saving.PdfSaveOptions options = new Aspose.Html.Saving.PdfSaveOptions();
-                string outputPdf = "output.pdf";
-                Aspose.Html.Converters.Converter.ConvertHTML(document, options, outputPdf);
-                Console.WriteLine($"PDF saved to: {outputPdf}");
+                // The custom handler will output the transformed XML.
             }
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error: {ex.Message}");
+            Console.Error.WriteLine($"Error: {ex.Message}");
         }
     }
 }

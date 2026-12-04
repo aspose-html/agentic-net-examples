@@ -1,20 +1,41 @@
 // Retrieve the INetworkService from the Configuration object to enable network operations.
 
-using System;
+public sealed class NetworkLogger : Aspose.Html.Net.MessageHandler
+{
+    private readonly System.Collections.Generic.List<string> _messages = new System.Collections.Generic.List<string>();
+    public System.Collections.Generic.IReadOnlyList<string> Messages => _messages.AsReadOnly();
+
+    public override void Invoke(Aspose.Html.Net.INetworkOperationContext context)
+    {
+        Next(context);
+        _messages.Add("Request " + context.Request.RequestUri + " returned status " + context.Response.StatusCode);
+    }
+}
 
 public class Program
 {
-    public static void Main(string[] args)
+    public static void Main()
     {
         try
         {
             Aspose.Html.Configuration configuration = new Aspose.Html.Configuration();
             Aspose.Html.Services.INetworkService networkService = configuration.GetService<Aspose.Html.Services.INetworkService>();
-            Console.WriteLine("INetworkService retrieved: " + (networkService != null));
+            NetworkLogger handler = new NetworkLogger();
+            networkService.MessageHandlers.Add(handler);
+
+            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument("https://example.com", configuration))
+            {
+                System.Console.WriteLine("Document title: " + document.Title);
+            }
+
+            foreach (string message in handler.Messages)
+            {
+                System.Console.WriteLine(message);
+            }
         }
-        catch (Exception ex)
+        catch (System.Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
+            System.Console.WriteLine("Error: " + ex.Message);
         }
     }
 }

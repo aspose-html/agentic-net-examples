@@ -2,69 +2,76 @@
 
 using System;
 using System.Net;
-using Aspose.Html.Net;
-using Aspose.Html.Services;
-using Aspose.Html;
 
-public sealed class DigestAuthHandler : Aspose.Html.Net.MessageHandler
+class DigestHandler : Aspose.Html.Net.MessageHandler
 {
     public override void Invoke(Aspose.Html.Net.INetworkOperationContext context)
     {
-        this.Next(context);
+        Next(context);
         if (context.Response.StatusCode != System.Net.HttpStatusCode.Unauthorized)
             return;
+
         string wwwAuth = context.Response.Headers["WWW-Authenticate"];
         if (string.IsNullOrEmpty(wwwAuth))
             return;
+
         string nonce = string.Empty;
         foreach (string part in wwwAuth.Split(','))
         {
             string trimmed = part.Trim();
             if (trimmed.StartsWith("nonce=", StringComparison.OrdinalIgnoreCase))
             {
-                int start = trimmed.IndexOf('=') + 1;
-                nonce = trimmed.Substring(start).Trim('\"');
+                // Remove the leading 'nonce=' and surrounding quotes
+                nonce = trimmed.Substring(7, trimmed.Length - 8);
                 break;
             }
         }
-        System.Console.WriteLine("Server nonce: " + nonce);
+
+        Console.WriteLine("Server nonce: " + nonce);
     }
 }
 
-public class Program
+class Program
 {
-    public static void Main(string[] args)
+    static void Main()
     {
         try
         {
-            Aspose.Html.Configuration configuration = new Aspose.Html.Configuration();
+            // Create configuration and network service
+            using var configuration = new Aspose.Html.Configuration();
             Aspose.Html.Services.INetworkService network = configuration.GetService<Aspose.Html.Services.INetworkService>();
-            network.MessageHandlers.Add(new DigestAuthHandler());
+            network.MessageHandlers.Add(new DigestHandler());
 
-            string url = "http://example.com/protected";
-            Aspose.Html.Net.RequestMessage request = new Aspose.Html.Net.RequestMessage(url);
-            request.Credentials = new System.Net.NetworkCredential("user", "password");
+            // Prepare request with Digest authentication
+            var request = new Aspose.Html.Net.RequestMessage("https://example.com/protected");
+            request.Credentials = new NetworkCredential("username", "password");
             request.PreAuthenticate = true;
 
-            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(request, configuration))
-            {
-                string content = document.DocumentElement != null ? document.DocumentElement.TextContent : string.Empty;
-                System.Console.WriteLine("Page content:");
-                System.Console.WriteLine(content);
+            // Load the protected HTML page
+            using var document = new Aspose.Html.HTMLDocument(request, configuration);
 
-                if (content.Contains("Welcome"))
+            // Validate response content
+            var bodyElement = document.Body as Aspose.Html.HTMLElement;
+            if (bodyElement != null)
+            {
+                string content = bodyElement.InnerHTML;
+                if (!string.IsNullOrEmpty(content))
                 {
-                    System.Console.WriteLine("Validation succeeded: content contains 'Welcome'.");
+                    Console.WriteLine("Page loaded successfully. Content length: " + content.Length);
                 }
                 else
                 {
-                    System.Console.WriteLine("Validation failed: expected keyword not found.");
+                    Console.WriteLine("Page loaded but body is empty.");
                 }
+            }
+            else
+            {
+                Console.WriteLine("Failed to retrieve the body element.");
             }
         }
         catch (Exception ex)
         {
-            System.Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine("Error: " + ex.Message);
         }
     }
 }
