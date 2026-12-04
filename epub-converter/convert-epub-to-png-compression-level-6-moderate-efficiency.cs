@@ -2,54 +2,48 @@
 
 using System;
 using System.IO;
-using Aspose.Html.Saving;
-using Aspose.Html.Converters;
 
-namespace AsposeHtmlEpubToPng
+class Program
 {
-    class Program
+    static void Main()
     {
-        static void Main()
+        try
         {
-            try
+            // Prepare input and output directories
+            string dataDir = Path.Combine(Directory.GetCurrentDirectory(), "Data");
+            string outputDir = Path.Combine(Directory.GetCurrentDirectory(), "Output");
+            Directory.CreateDirectory(dataDir);
+            Directory.CreateDirectory(outputDir);
+
+            // Path to the EPUB file (a minimal placeholder file is created for the example)
+            string epubPath = Path.Combine(dataDir, "sample.epub");
+            if (!File.Exists(epubPath))
             {
-                // Prepare input and output directories
-                string dataDir = Path.Combine(Directory.GetCurrentDirectory(), "Data");
-                string outputDir = Path.Combine(Directory.GetCurrentDirectory(), "Output");
-                Directory.CreateDirectory(dataDir);
-                Directory.CreateDirectory(outputDir);
+                // Create an empty file to act as a placeholder EPUB
+                File.WriteAllBytes(epubPath, new byte[0]);
+            }
 
-                // Path to the sample EPUB file (create a placeholder if it does not exist)
-                string epubPath = Path.Combine(dataDir, "sample.epub");
-                if (!File.Exists(epubPath))
-                {
-                    // Create an empty file as a placeholder EPUB.
-                    // In a real scenario, replace this with a valid EPUB file.
-                    File.WriteAllBytes(epubPath, new byte[0]);
-                }
+            // Open the EPUB file stream
+            using (FileStream epubStream = File.OpenRead(epubPath))
+            {
+                // Configure image save options (PNG is the default format)
+                var options = new Aspose.Html.Saving.ImageSaveOptions();
+                // Example resolution settings (optional)
+                options.HorizontalResolution = 96;
+                options.VerticalResolution = 96;
 
-                // Output PNG file path
+                // Output PNG path
                 string outputPath = Path.Combine(outputDir, "output.png");
 
-                // Open the EPUB file stream
-                using (FileStream epubStream = File.OpenRead(epubPath))
-                {
-                    // Configure image save options (default format is PNG)
-                    ImageSaveOptions options = new ImageSaveOptions();
-                    // Note: CompressionLevel property is not available in the API, so it is omitted.
-
-                    // Perform the conversion
-                    Aspose.Html.Converters.Converter.ConvertEPUB(epubStream, options, outputPath);
-                }
-
-                Console.WriteLine("EPUB has been successfully converted to PNG:");
-                Console.WriteLine(outputPath);
+                // Perform the conversion
+                Aspose.Html.Converters.Converter.ConvertEPUB(epubStream, options, outputPath);
             }
-            catch (Exception ex)
-            {
-                Console.WriteLine("An error occurred during conversion:");
-                Console.WriteLine(ex.Message);
-            }
+
+            Console.WriteLine("EPUB has been successfully converted to PNG.");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error during conversion: {ex.Message}");
         }
     }
 }

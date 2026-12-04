@@ -1,35 +1,30 @@
 // Convert an EPUB file to PDF specifying the output path using Path.Combine for platform‑independent paths.
 
-using System;
-using System.IO;
-
-class Program
+namespace Example
 {
-    static void Main()
+    class Program
     {
-        try
+        static void Main()
         {
-            string inputPath = System.IO.Path.Combine("Data", "sample.epub");
-            string outputPath = System.IO.Path.Combine("Output", "sample.pdf");
-
-            // Ensure output directory exists
-            string outputDir = System.IO.Path.GetDirectoryName(outputPath);
-            if (!string.IsNullOrEmpty(outputDir))
+            try
             {
-                Directory.CreateDirectory(outputDir);
-            }
+                string sourcePath = "sample.epub";
+                string outputDir = "output";
+                System.IO.Directory.CreateDirectory(outputDir);
+                string outputPath = System.IO.Path.Combine(outputDir, "output.pdf");
 
-            using (System.IO.Stream stream = System.IO.File.OpenRead(inputPath))
+                using (System.IO.Stream stream = System.IO.File.OpenRead(sourcePath))
+                {
+                    Aspose.Html.Saving.PdfSaveOptions options = new Aspose.Html.Saving.PdfSaveOptions();
+                    Aspose.Html.Converters.Converter.ConvertEPUB(stream, options, outputPath);
+                }
+
+                System.Console.WriteLine("EPUB to PDF conversion completed successfully.");
+            }
+            catch (System.Exception ex)
             {
-                Aspose.Html.Saving.PdfSaveOptions options = new Aspose.Html.Saving.PdfSaveOptions();
-                Aspose.Html.Converters.Converter.ConvertEPUB(stream, options, outputPath);
+                System.Console.WriteLine("Error: " + ex.Message);
             }
-
-            Console.WriteLine("EPUB successfully converted to PDF.");
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine("Conversion failed: " + ex.Message);
         }
     }
 }

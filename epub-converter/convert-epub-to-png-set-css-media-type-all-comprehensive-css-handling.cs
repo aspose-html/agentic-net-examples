@@ -3,8 +3,8 @@
 using System;
 using System.IO;
 using Aspose.Html.Saving;
-using Aspose.Html.Rendering;
 using Aspose.Html.Converters;
+using Aspose.Html.Rendering;
 
 class Program
 {
@@ -13,31 +13,33 @@ class Program
         try
         {
             string dataDir = "Data";
-            Directory.CreateDirectory(dataDir);
-            string epubPath = Path.Combine(dataDir, "sample.epub");
+            string inputPath = Path.Combine(dataDir, "sample.epub");
+            string outputPath = Path.Combine(dataDir, "output.png");
 
-            // Create a minimal EPUB file if it does not exist
-            if (!File.Exists(epubPath))
+            // Ensure the data directory exists
+            if (!Directory.Exists(dataDir))
             {
-                File.WriteAllBytes(epubPath, new byte[0]);
+                Directory.CreateDirectory(dataDir);
             }
 
-            string outputDir = "Output";
-            Directory.CreateDirectory(outputDir);
-            string outputPath = Path.Combine(outputDir, "output.png");
-
-            using (Stream stream = File.OpenRead(epubPath))
+            // Open the EPUB file stream
+            using (Stream stream = File.OpenRead(inputPath))
             {
+                // Configure image save options with comprehensive CSS handling
                 ImageSaveOptions options = new ImageSaveOptions();
-                options.Css.MediaType = MediaType.Print; // comprehensive CSS handling using a supported media type
+                options.Css.MediaType = MediaType.Print; // Fallback to Print as 'All' is not available
+                options.HorizontalResolution = 300;
+                options.VerticalResolution = 300;
+
+                // Convert EPUB to PNG
                 Aspose.Html.Converters.Converter.ConvertEPUB(stream, options, outputPath);
             }
 
-            Console.WriteLine("EPUB conversion completed. Output saved to: " + outputPath);
+            Console.WriteLine("EPUB conversion to PNG completed successfully.");
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Error during conversion: " + ex.Message);
+            Console.WriteLine("Error: " + ex.Message);
         }
     }
 }

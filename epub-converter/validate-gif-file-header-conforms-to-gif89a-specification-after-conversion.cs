@@ -3,6 +3,10 @@
 using System;
 using System.IO;
 using System.Text;
+using Aspose.Html;
+using Aspose.Html.Saving;
+using Aspose.Html.Rendering.Image;
+using Aspose.Html.Converters;
 
 class Program
 {
@@ -10,17 +14,27 @@ class Program
     {
         try
         {
-            // Sample HTML content
-            string htmlContent = "<html><body><h1>Hello, GIF!</h1></body></html>";
-
-            // Load HTML from string
-            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
-
-            // Set GIF image save options
-            Aspose.Html.Saving.ImageSaveOptions options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Gif);
-
-            // Output file path
+            // Define file paths
+            string htmlPath = "sample.html";
             string outputPath = "output.gif";
+
+            // Create a minimal HTML file with a canvas drawing
+            string htmlContent = "<!DOCTYPE html><html><body>" +
+                                 "<canvas id='c' width='100' height='100'></canvas>" +
+                                 "<script>" +
+                                 "var canvas = document.getElementById('c');" +
+                                 "var ctx = canvas.getContext('2d');" +
+                                 "ctx.fillStyle = 'red';" +
+                                 "ctx.fillRect(10, 10, 80, 80);" +
+                                 "</script>" +
+                                 "</body></html>";
+            File.WriteAllText(htmlPath, htmlContent);
+
+            // Load the HTML document
+            HTMLDocument document = new HTMLDocument(htmlPath);
+
+            // Set up GIF conversion options
+            ImageSaveOptions options = new ImageSaveOptions(ImageFormat.Gif);
 
             // Convert HTML to GIF
             Aspose.Html.Converters.Converter.ConvertHTML(document, options, outputPath);
@@ -28,17 +42,22 @@ class Program
             // Validate GIF header (should be "GIF89a")
             using (FileStream stream = File.OpenRead(outputPath))
             {
-                byte[] headerBytes = new byte[6];
-                int bytesRead = stream.Read(headerBytes, 0, headerBytes.Length);
-                string header = Encoding.ASCII.GetString(headerBytes, 0, bytesRead);
+                byte[] header = new byte[6];
+                int bytesRead = stream.Read(header, 0, header.Length);
+                if (bytesRead < header.Length)
+                {
+                    Console.WriteLine("Failed to read GIF header.");
+                    return;
+                }
 
-                if (header == "GIF89a")
+                string headerString = Encoding.ASCII.GetString(header);
+                if (headerString == "GIF89a")
                 {
                     Console.WriteLine("GIF header is valid (GIF89a).");
                 }
                 else
                 {
-                    Console.WriteLine($"Invalid GIF header: \"{header}\"");
+                    Console.WriteLine($"Invalid GIF header: \"{headerString}\"");
                 }
             }
         }

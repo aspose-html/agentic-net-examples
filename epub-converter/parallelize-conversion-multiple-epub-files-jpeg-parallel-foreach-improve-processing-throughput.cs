@@ -5,11 +5,8 @@ using System.IO;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Aspose.Html.IO;
-using Aspose.Html.Saving;
-using Aspose.Html.Rendering.Image;
-using Aspose.Html.Converters;
 
-class MemoryStreamProvider : ICreateStreamProvider, IDisposable
+class MemoryStreamProvider : Aspose.Html.IO.ICreateStreamProvider
 {
     private readonly List<MemoryStream> _streams = new List<MemoryStream>();
 
@@ -31,7 +28,7 @@ class MemoryStreamProvider : ICreateStreamProvider, IDisposable
 
     public void ReleaseStream(Stream stream)
     {
-        // No action needed; streams are retained for later use.
+        // No action needed; streams are kept for later use.
     }
 
     public void Dispose()
@@ -50,49 +47,59 @@ class Program
     {
         try
         {
-            string inputDir = "InputEpubs";
-            string outputDir = "OutputJpegs";
+            string inputDir = Path.Combine(Directory.GetCurrentDirectory(), "InputEpubs");
+            string outputDir = Path.Combine(Directory.GetCurrentDirectory(), "OutputJpegs");
 
             Directory.CreateDirectory(inputDir);
             Directory.CreateDirectory(outputDir);
 
-            // Example EPUB files; ensure these files exist in the InputEpubs folder.
-            string[] epubFiles = Directory.GetFiles(inputDir, "*.epub");
+            // Example: create a minimal EPUB file if none exist (placeholder, not a real EPUB)
+            // In real scenarios, place actual .epub files in the InputEpubs folder.
+            if (Directory.GetFiles(inputDir, "*.epub").Length == 0)
+            {
+                string sampleEpubPath = Path.Combine(inputDir, "sample.epub");
+                File.WriteAllBytes(sampleEpubPath, new byte[0]); // placeholder empty file
+            }
+
+            var epubFiles = Directory.GetFiles(inputDir, "*.epub");
 
             Parallel.ForEach(epubFiles, epubPath =>
             {
                 try
                 {
                     using (FileStream epubStream = File.OpenRead(epubPath))
+                    using (var provider = new MemoryStreamProvider())
                     {
-                        var options = new ImageSaveOptions(ImageFormat.Jpeg);
-                        using (var provider = new MemoryStreamProvider())
-                        {
-                            Aspose.Html.Converters.Converter.ConvertEPUB(epubStream, options, provider);
+                        var options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Jpeg);
 
-                            string baseName = Path.GetFileNameWithoutExtension(epubPath);
-                            for (int i = 0; i < provider.Streams.Count; i++)
+                        Aspose.Html.Converters.Converter.ConvertEPUB(epubStream, options, provider);
+
+                        for (int i = 0; i < provider.Streams.Count; i++)
+                        {
+                            var pageStream = provider.Streams[i];
+                            pageStream.Position = 0;
+
+                            string outputFileName = $"{Path.GetFileNameWithoutExtension(epubPath)}_page{i + 1}.jpg";
+                            string outputPath = Path.Combine(outputDir, outputFileName);
+
+                            using (FileStream fileStream = File.Create(outputPath))
                             {
-                                MemoryStream ms = provider.Streams[i];
-                                ms.Position = 0;
-                                string outputPath = Path.Combine(outputDir, $"{baseName}_page{i + 1}.jpg");
-                                using (FileStream outFile = File.Create(outputPath))
-                                {
-                                    ms.CopyTo(outFile);
-                                }
+                                pageStream.CopyTo(fileStream);
                             }
                         }
                     }
+
+                    Console.WriteLine($"Converted '{Path.GetFileName(epubPath)}' successfully.");
                 }
                 catch (Exception ex)
                 {
-                    Console.WriteLine($"Error processing '{epubPath}': {ex.Message}");
+                    Console.WriteLine($"Error processing '{Path.GetFileName(epubPath)}': {ex.Message}");
                 }
             });
         }
-        catch (Exception ex)
+        catch (Exception e)
         {
-            Console.WriteLine($"Unexpected error: {ex.Message}");
+            Console.WriteLine($"Fatal error: {e.Message}");
         }
     }
 }

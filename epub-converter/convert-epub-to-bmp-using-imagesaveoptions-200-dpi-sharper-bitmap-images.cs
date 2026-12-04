@@ -1,6 +1,7 @@
 // Convert EPUB to BMP using ImageSaveOptions to specify 200 DPI, producing sharper bitmap images.
 
 using System;
+using System.IO;
 
 class Program
 {
@@ -11,9 +12,10 @@ class Program
             string inputPath = "sample.epub";
             string outputPath = "output.bmp";
 
-            if (!System.IO.File.Exists(inputPath))
+            if (!File.Exists(inputPath))
             {
-                System.IO.File.WriteAllBytes(inputPath, new byte[0]);
+                // Create a placeholder EPUB file if it does not exist
+                File.WriteAllBytes(inputPath, new byte[0]);
             }
 
             using (System.IO.Stream stream = System.IO.File.OpenRead(inputPath))
@@ -21,15 +23,16 @@ class Program
                 Aspose.Html.Saving.ImageSaveOptions options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Bmp);
                 options.HorizontalResolution = 200;
                 options.VerticalResolution = 200;
+                options.UseAntialiasing = true;
 
                 Aspose.Html.Converters.Converter.ConvertEPUB(stream, options, outputPath);
             }
 
-            System.Console.WriteLine("EPUB converted to BMP successfully.");
+            Console.WriteLine("EPUB conversion to BMP completed successfully.");
         }
-        catch (System.Exception ex)
+        catch (Exception ex)
         {
-            System.Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

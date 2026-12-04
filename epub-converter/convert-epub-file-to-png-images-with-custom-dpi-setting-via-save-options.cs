@@ -5,44 +5,44 @@ using System.IO;
 
 class Program
 {
-    static void Main()
+    static void Main(string[] args)
     {
         try
         {
-            // Define input EPUB file and output PNG path
-            string dataDir = "Data";
-            string outputDir = "Output";
-            Directory.CreateDirectory(dataDir);
-            Directory.CreateDirectory(outputDir);
+            // Define input EPUB file and output directory
+            string inputPath = "sample.epub";
+            string outputDir = "output_images";
 
-            string epubPath = Path.Combine(dataDir, "sample.epub");
-            string outputPath = Path.Combine(outputDir, "page.png");
-
-            // Ensure the EPUB file exists (placeholder for the example)
-            if (!File.Exists(epubPath))
+            // Ensure the output directory exists
+            if (!Directory.Exists(outputDir))
             {
-                Console.WriteLine($"EPUB file not found at '{epubPath}'. Please place a valid .epub file there.");
+                Directory.CreateDirectory(outputDir);
+            }
+
+            // Verify the input file exists
+            if (!File.Exists(inputPath))
+            {
+                Console.WriteLine($"Input EPUB file not found: {inputPath}");
                 return;
             }
 
             // Open the EPUB file stream
-            using (FileStream stream = File.OpenRead(epubPath))
+            using (FileStream stream = File.OpenRead(inputPath))
             {
                 // Configure image save options with custom DPI
-                var options = new Aspose.Html.Saving.ImageSaveOptions();
+                Aspose.Html.Saving.ImageSaveOptions options = new Aspose.Html.Saving.ImageSaveOptions();
                 options.HorizontalResolution = 300; // DPI horizontally
                 options.VerticalResolution = 300;   // DPI vertically
 
-                // Convert EPUB to PNG images
-                Aspose.Html.Converters.Converter.ConvertEPUB(stream, options, outputPath);
+                // Convert EPUB to PNG images (one image per page) into the output directory
+                Aspose.Html.Converters.Converter.ConvertEPUB(stream, options, outputDir);
             }
 
-            Console.WriteLine($"Conversion completed. PNG files are saved to '{outputDir}'.");
+            Console.WriteLine("EPUB conversion to PNG completed successfully.");
         }
         catch (Exception ex)
         {
-            Console.WriteLine("An error occurred during conversion:");
-            Console.WriteLine(ex.Message);
+            Console.WriteLine($"Error during conversion: {ex.Message}");
         }
     }
 }

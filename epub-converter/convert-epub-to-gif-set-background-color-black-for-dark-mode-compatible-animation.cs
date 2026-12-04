@@ -1,5 +1,8 @@
 // Convert EPUB to GIF and set ImageSaveOptions.BackgroundColor to black for dark‑mode compatible animation.
 
+using System;
+using System.IO;
+
 class Program
 {
     static void Main()
@@ -7,21 +10,22 @@ class Program
         try
         {
             string inputPath = "sample.epub";
-            string outputPath = "output.gif";
+            string outputDir = "output";
+            Directory.CreateDirectory(outputDir);
+            string outputPath = Path.Combine(outputDir, "animation.gif");
 
-            using (System.IO.FileStream stream = System.IO.File.OpenRead(inputPath))
+            using (FileStream stream = File.OpenRead(inputPath))
             {
                 var options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Gif);
                 options.BackgroundColor = System.Drawing.Color.Black;
-
                 Aspose.Html.Converters.Converter.ConvertEPUB(stream, options, outputPath);
             }
 
-            System.Console.WriteLine("Conversion completed successfully.");
+            Console.WriteLine($"EPUB converted to GIF successfully: {outputPath}");
         }
-        catch (System.Exception ex)
+        catch (Exception ex)
         {
-            System.Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

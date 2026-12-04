@@ -7,25 +7,25 @@ using Aspose.Html.IO;
 using Aspose.Html.Saving;
 using Aspose.Html.Converters;
 
-class CustomStreamProvider : Aspose.Html.IO.ICreateStreamProvider, IDisposable
+class CustomStreamProvider : ICreateStreamProvider, IDisposable
 {
-    public System.Collections.Generic.List<System.IO.MemoryStream> Streams { get; } = new System.Collections.Generic.List<System.IO.MemoryStream>();
+    public List<MemoryStream> Streams { get; } = new List<MemoryStream>();
 
-    public System.IO.Stream GetStream(string name, string extension)
+    public Stream GetStream(string name, string extension)
     {
-        var ms = new System.IO.MemoryStream();
+        MemoryStream ms = new MemoryStream();
         Streams.Add(ms);
         return ms;
     }
 
-    public System.IO.Stream GetStream(string name, string extension, int page)
+    public Stream GetStream(string name, string extension, int page)
     {
-        var ms = new System.IO.MemoryStream();
+        MemoryStream ms = new MemoryStream();
         Streams.Add(ms);
         return ms;
     }
 
-    public void ReleaseStream(System.IO.Stream stream)
+    public void ReleaseStream(Stream stream)
     {
         if (stream != null)
         {
@@ -35,7 +35,7 @@ class CustomStreamProvider : Aspose.Html.IO.ICreateStreamProvider, IDisposable
 
     public void Dispose()
     {
-        foreach (var ms in Streams)
+        foreach (MemoryStream ms in Streams)
         {
             ms.Dispose();
         }
@@ -50,49 +50,42 @@ class Program
         {
             string inputDir = "InputEpubs";
             string outputDir = "OutputXps";
-            System.IO.Directory.CreateDirectory(outputDir);
-            string[] files = System.IO.Directory.GetFiles(inputDir, "*.epub");
+            Directory.CreateDirectory(outputDir);
+            string[] files = Directory.GetFiles(inputDir, "*.epub");
             foreach (string inputPath in files)
             {
                 try
                 {
-                    System.IO.Stream inputStream = null;
-                    CustomStreamProvider streamProvider = null;
-                    try
+                    using (Stream stream = File.OpenRead(inputPath))
                     {
-                        inputStream = System.IO.File.OpenRead(inputPath);
-                        streamProvider = new CustomStreamProvider();
-                        Aspose.Html.Saving.XpsSaveOptions options = new Aspose.Html.Saving.XpsSaveOptions();
-                        Aspose.Html.Converters.Converter.ConvertEPUB(inputStream, options, streamProvider);
-                        System.IO.MemoryStream resultStream = streamProvider.Streams[0];
-                        resultStream.Position = 0;
-                        string outputPath = System.IO.Path.Combine(outputDir, System.IO.Path.GetFileNameWithoutExtension(inputPath) + ".xps");
-                        using (System.IO.Stream output = System.IO.File.Create(outputPath))
+                        CustomStreamProvider provider = new CustomStreamProvider();
+                        XpsSaveOptions options = new XpsSaveOptions();
+                        try
                         {
-                            resultStream.CopyTo(output);
+                            Aspose.Html.Converters.Converter.ConvertEPUB(stream, options, provider);
+                            MemoryStream resultStream = provider.Streams[0];
+                            resultStream.Position = 0;
+                            string outputPath = Path.Combine(outputDir, Path.GetFileNameWithoutExtension(inputPath) + ".xps");
+                            using (Stream output = File.Create(outputPath))
+                            {
+                                resultStream.CopyTo(output);
+                            }
                         }
-                    }
-                    finally
-                    {
-                        if (inputStream != null)
+                        finally
                         {
-                            inputStream.Dispose();
-                        }
-                        if (streamProvider != null)
-                        {
-                            streamProvider.Dispose();
+                            provider.Dispose();
                         }
                     }
                 }
-                catch (System.Exception ex)
+                catch (Exception ex)
                 {
-                    System.Console.WriteLine("Error processing " + System.IO.Path.GetFileName(inputPath) + ": " + ex.Message);
+                    Console.WriteLine("Error processing " + Path.GetFileName(inputPath) + ": " + ex.Message);
                 }
             }
         }
-        catch (System.Exception ex)
+        catch (Exception ex)
         {
-            System.Console.WriteLine("Fatal error: " + ex.Message);
+            Console.WriteLine("Fatal error: " + ex.Message);
         }
     }
 }

@@ -1,7 +1,6 @@
 // Set ImageSaveOptions.CompressionLevel to optimize GIF file size without sacrificing visual quality significantly.
 
 using System;
-using System.IO;
 
 class Program
 {
@@ -14,15 +13,17 @@ class Program
             string outputPath = "output.gif";
 
             // Create a minimal HTML file if it does not exist
-            if (!File.Exists(htmlPath))
+            if (!System.IO.File.Exists(htmlPath))
             {
-                File.WriteAllText(htmlPath, "<html><body><h1>Sample GIF Conversion</h1></body></html>");
+                string htmlContent = "<!DOCTYPE html><html><head><title>Sample</title></head><body><h1>Hello, Aspose.HTML!</h1></body></html>";
+                System.IO.File.WriteAllText(htmlPath, htmlContent);
             }
 
             // Configure image save options for GIF
             Aspose.Html.Saving.ImageSaveOptions options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Gif);
             options.HorizontalResolution = 96;
             options.VerticalResolution = 96;
+            options.UseAntialiasing = true; // optional, improves visual quality
 
             // Load the HTML document
             Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlPath);
@@ -30,11 +31,11 @@ class Program
             // Convert HTML to GIF
             Aspose.Html.Converters.Converter.ConvertHTML(document, options, outputPath);
 
-            Console.WriteLine("GIF conversion completed successfully.");
+            System.Console.WriteLine("GIF conversion completed successfully.");
         }
-        catch (Exception ex)
+        catch (System.Exception ex)
         {
-            Console.WriteLine(ex.Message);
+            System.Console.WriteLine(ex.Message);
         }
     }
 }

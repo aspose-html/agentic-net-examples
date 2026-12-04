@@ -2,8 +2,6 @@
 
 using System;
 using System.IO;
-using Aspose.Html.Saving;
-using Aspose.Html.Converters;
 
 class Program
 {
@@ -14,17 +12,23 @@ class Program
             string inputPath = "sample.epub";
             string outputPath = "output.pdf";
 
-            using (FileStream inputStream = File.OpenRead(inputPath))
+            // Create a minimal placeholder EPUB file if it does not exist.
+            if (!File.Exists(inputPath))
             {
-                PdfSaveOptions options = new PdfSaveOptions();
-                Aspose.Html.Converters.Converter.ConvertEPUB(inputStream, options, outputPath);
+                File.WriteAllBytes(inputPath, new byte[0]);
             }
 
-            Console.WriteLine("EPUB successfully converted to PDF.");
+            using (FileStream epubStream = File.OpenRead(inputPath))
+            {
+                Aspose.Html.Saving.PdfSaveOptions options = new Aspose.Html.Saving.PdfSaveOptions();
+                Aspose.Html.Converters.Converter.ConvertEPUB(epubStream, options, outputPath);
+            }
+
+            Console.WriteLine("EPUB has been successfully converted to PDF.");
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Error during conversion: " + ex.Message);
+            Console.WriteLine("Conversion failed: " + ex.Message);
         }
     }
 }
