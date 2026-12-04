@@ -2,15 +2,20 @@
 
 using System;
 using System.IO;
-using Aspose.Html;
 using Aspose.Html.Net;
-using Aspose.Html.Services;
 
-class CustomUserAgentHandler : Aspose.Html.Net.MessageHandler
+class UserAgentHandler : Aspose.Html.Net.MessageHandler
 {
+    private readonly string _userAgent;
+
+    public UserAgentHandler(string userAgent)
+    {
+        _userAgent = userAgent;
+    }
+
     public override void Invoke(Aspose.Html.Net.INetworkOperationContext context)
     {
-        context.Request.Headers["User-Agent"] = "MyCustomAgent/1.0";
+        context.Request.Headers["User-Agent"] = _userAgent;
         Next(context);
     }
 }
@@ -22,31 +27,35 @@ class Program
         try
         {
             string url = "https://example.com";
-            string defaultOutput = "default.html";
-            string customOutput = "custom.html";
+            string outputPath1 = "output_default.html";
+            string outputPath2 = "output_custom.html";
 
             // Load with default user agent
-            using (Aspose.Html.HTMLDocument defaultDoc = new Aspose.Html.HTMLDocument(url))
+            using (Aspose.Html.Configuration configDefault = new Aspose.Html.Configuration())
             {
-                defaultDoc.Save(defaultOutput);
+                using (Aspose.Html.HTMLDocument docDefault = new Aspose.Html.HTMLDocument(url, configDefault))
+                {
+                    docDefault.Save(outputPath1);
+                }
             }
 
             // Load with custom user agent
-            Aspose.Html.Configuration customConfig = new Aspose.Html.Configuration();
-            Aspose.Html.Services.INetworkService network = customConfig.GetService<Aspose.Html.Services.INetworkService>();
-            network.MessageHandlers.Add(new CustomUserAgentHandler());
-
-            using (Aspose.Html.HTMLDocument customDoc = new Aspose.Html.HTMLDocument(url, customConfig))
+            using (Aspose.Html.Configuration configCustom = new Aspose.Html.Configuration())
             {
-                customDoc.Save(customOutput);
+                Aspose.Html.Services.INetworkService network = configCustom.GetService<Aspose.Html.Services.INetworkService>();
+                network.MessageHandlers.Add(new UserAgentHandler("CustomAgent/1.0"));
+                using (Aspose.Html.HTMLDocument docCustom = new Aspose.Html.HTMLDocument(url, configCustom))
+                {
+                    docCustom.Save(outputPath2);
+                }
             }
 
-            // Compare output file sizes
-            long defaultSize = new FileInfo(defaultOutput).Length;
-            long customSize = new FileInfo(customOutput).Length;
+            // Compare outputs
+            string contentDefault = File.ReadAllText(outputPath1);
+            string contentCustom = File.ReadAllText(outputPath2);
 
-            Console.WriteLine($"Default output size: {defaultSize} bytes");
-            Console.WriteLine($"Custom User-Agent output size: {customSize} bytes");
+            bool areEqual = string.Equals(contentDefault, contentCustom, StringComparison.Ordinal);
+            Console.WriteLine("Outputs are {0}.", areEqual ? "identical" : "different");
         }
         catch (Exception ex)
         {

@@ -1,6 +1,8 @@
 // Create a document, add a meta description tag, and verify SEO metadata is present after save.
 
 using System;
+using System.IO;
+using System.Text;
 
 class Program
 {
@@ -8,57 +10,65 @@ class Program
     {
         try
         {
-            string htmlContent = "<!DOCTYPE html><html><head><title>Sample</title></head><body><p>Hello World</p></body></html>";
-            byte[] bytes = System.Text.Encoding.UTF8.GetBytes(htmlContent);
-            string baseUri = "about:blank";
+            // Input HTML content
+            string htmlContent = "<!DOCTYPE html><html><head></head><body><p>Hello, Aspose.HTML!</p></body></html>";
+            byte[] bytes = Encoding.UTF8.GetBytes(htmlContent);
             string outputPath = "output.html";
 
-            using (var inputStream = new System.IO.MemoryStream(bytes))
-            using (var document = new Aspose.Html.HTMLDocument(inputStream, baseUri))
+            // Load document from memory stream
+            using (var inputStream = new MemoryStream(bytes))
+            using (var document = new Aspose.Html.HTMLDocument(inputStream, "about:blank"))
             {
+                // Ensure meta description exists
                 var metaElements = document.GetElementsByTagName("meta");
-                bool found = false;
+                bool hasDescription = false;
                 foreach (Aspose.Html.Dom.Element meta in metaElements)
                 {
                     if (meta.GetAttribute("name") == "description")
                     {
-                        meta.SetAttribute("content", "This is a sample description.");
-                        found = true;
+                        hasDescription = true;
+                        break;
                     }
                 }
-                if (!found)
+
+                if (!hasDescription)
                 {
-                    Aspose.Html.Dom.Element meta = document.CreateElement("meta");
+                    // Create meta description element
+                    var meta = (Aspose.Html.Dom.Element)document.CreateElement("meta");
                     meta.SetAttribute("name", "description");
-                    meta.SetAttribute("content", "This is a sample description.");
-                    Aspose.Html.Dom.Element head = document.GetElementsByTagName("head")[0] as Aspose.Html.Dom.Element;
+                    meta.SetAttribute("content", "Sample page description for SEO.");
+
+                    // Append to <head>
+                    var head = document.GetElementsByTagName("head")[0] as Aspose.Html.Dom.Element;
                     head.AppendChild(meta);
                 }
 
+                // Save the modified document
                 document.Save(outputPath);
             }
 
+            // Reload the saved document to verify SEO metadata
             var savedDoc = new Aspose.Html.HTMLDocument(outputPath);
             var savedMetaElements = savedDoc.GetElementsByTagName("meta");
-            bool descriptionExists = false;
+            bool descriptionFound = false;
             foreach (Aspose.Html.Dom.Element meta in savedMetaElements)
             {
                 if (meta.GetAttribute("name") == "description")
                 {
-                    string content = meta.GetAttribute("content");
-                    Console.WriteLine("Meta description found: " + content);
-                    descriptionExists = true;
+                    descriptionFound = true;
+                    Console.WriteLine("Meta description found: " + meta.GetAttribute("content"));
                     break;
                 }
             }
-            if (!descriptionExists)
+
+            if (!descriptionFound)
             {
-                Console.WriteLine("Meta description not found.");
+                Console.WriteLine("Meta description tag was not found after saving.");
             }
         }
-        catch (System.Exception ex)
+        catch (Exception ex)
         {
-            Console.WriteLine(ex.Message);
+            Console.WriteLine("Error: " + ex.Message);
         }
     }
 }

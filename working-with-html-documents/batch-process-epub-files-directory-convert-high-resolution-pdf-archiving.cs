@@ -9,23 +9,26 @@ class Program
     {
         try
         {
-            string inputDir = "input_epubs";
-            string outputDir = "output_pdfs";
+            string inputDir = "InputEpubs";
+            string outputDir = "OutputPdfs";
 
-            Directory.CreateDirectory(inputDir);
-            Directory.CreateDirectory(outputDir);
+            if (!Directory.Exists(inputDir))
+                Directory.CreateDirectory(inputDir);
+            if (!Directory.Exists(outputDir))
+                Directory.CreateDirectory(outputDir);
 
-            string[] epubFiles = Directory.GetFiles(inputDir, "*.epub");
-            foreach (string epubPath in epubFiles)
+            foreach (string epubPath in Directory.GetFiles(inputDir, "*.epub"))
             {
-                string outputPath = Path.Combine(outputDir, Path.GetFileNameWithoutExtension(epubPath) + ".pdf");
                 using (FileStream stream = File.OpenRead(epubPath))
                 {
                     var options = new Aspose.Html.Saving.PdfSaveOptions();
-                    options.PageSetup.AnyPage = new Aspose.Html.Drawing.Page(new Aspose.Html.Drawing.Size(2480, 3508));
+                    options.HorizontalResolution = 300;
+                    options.VerticalResolution = 300;
+
+                    string outputPath = Path.Combine(outputDir, Path.GetFileNameWithoutExtension(epubPath) + ".pdf");
                     Aspose.Html.Converters.Converter.ConvertEPUB(stream, options, outputPath);
+                    Console.WriteLine($"Converted '{epubPath}' to '{outputPath}'.");
                 }
-                Console.WriteLine($"Converted '{epubPath}' to PDF at '{outputPath}'.");
             }
         }
         catch (Exception ex)

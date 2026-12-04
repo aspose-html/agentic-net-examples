@@ -14,13 +14,13 @@ class Program
 
             if (!File.Exists(inputPath))
             {
-                string sampleHtml = "<!DOCTYPE html><html><head><title>Sample</title></head><body><script>alert('test');</script><p>Hello World</p></body></html>";
+                string sampleHtml = "<!DOCTYPE html><html><head><title>Sample</title></head><body><h1>Hello</h1><script>alert('test');</script></body></html>";
                 File.WriteAllText(inputPath, sampleHtml);
             }
 
             Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(inputPath);
 
-            var scripts = document.GetElementsByTagName("script");
+            Aspose.Html.Collections.HTMLCollection scripts = document.GetElementsByTagName("script");
 
             for (int i = scripts.Length - 1; i >= 0; i--)
             {

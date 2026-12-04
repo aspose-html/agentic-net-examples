@@ -1,9 +1,6 @@
 // Load an HTML file, remove all comments, and write the cleaned document back to disk.
 
 using System;
-using System.IO;
-using Aspose.Html;
-using Aspose.Html.Dom;
 
 class Program
 {
@@ -14,17 +11,17 @@ class Program
             string inputPath = "input.html";
             string outputPath = "output.html";
 
-            if (!File.Exists(inputPath))
+            if (!System.IO.File.Exists(inputPath))
             {
-                File.WriteAllText(inputPath,
-                    "<!DOCTYPE html><html><!--Comment--><head><title>Test</title></head><body><p>Hello</p><!--Another comment--></body></html>");
+                string sampleHtml = "<!DOCTYPE html>\n<html>\n<head>\n<title>Sample</title>\n</head>\n<body>\n<!-- Sample comment -->\n<p>Hello, World!</p>\n<!-- Another comment -->\n</body>\n</html>";
+                System.IO.File.WriteAllText(inputPath, sampleHtml);
             }
 
-            HTMLDocument document = new HTMLDocument(inputPath);
+            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(inputPath);
             RemoveComments(document.DocumentElement);
             document.Save(outputPath);
 
-            Console.WriteLine("Comments removed and saved to " + outputPath);
+            Console.WriteLine("HTML cleaned and saved to: " + outputPath);
         }
         catch (Exception ex)
         {
@@ -32,12 +29,13 @@ class Program
         }
     }
 
-    static void RemoveComments(Node node)
+    static void RemoveComments(Aspose.Html.Dom.Node node)
     {
-        var child = node.FirstChild;
+        Aspose.Html.Dom.Node child = node.FirstChild;
         while (child != null)
         {
-            var next = child.NextSibling;
+            Aspose.Html.Dom.Node next = child.NextSibling;
+
             if (child.NodeName == "#comment")
             {
                 node.RemoveChild(child);
@@ -46,6 +44,7 @@ class Program
             {
                 RemoveComments(child);
             }
+
             child = next;
         }
     }

@@ -8,57 +8,46 @@ class Program
     {
         try
         {
-            string sourcePath = "source.html";
-            string targetPath = "target.html";
-            string outputPath = "result.html";
+            // Sample HTML contents
+            string sourceHtml = "<!DOCTYPE html><html><head><title>Source</title><style>body {color:red;}</style></head><body><p>Source document</p></body></html>";
+            string targetHtml = "<!DOCTYPE html><html><head><title>Target</title></head><body><p>Target document</p></body></html>";
 
-            // Create minimal sample files if they do not exist
-            if (!System.IO.File.Exists(sourcePath))
-            {
-                System.IO.File.WriteAllText(sourcePath,
-                    "<html><head><title>Source</title></head><body><p>Source body</p></body></html>");
-            }
-
-            if (!System.IO.File.Exists(targetPath))
-            {
-                System.IO.File.WriteAllText(targetPath,
-                    "<html><head><title>Target</title></head><body><p>Target body</p></body></html>");
-            }
-
-            // Load the source and target documents
-            Aspose.Html.HTMLDocument sourceDoc = new Aspose.Html.HTMLDocument(sourcePath);
-            Aspose.Html.HTMLDocument targetDoc = new Aspose.Html.HTMLDocument(targetPath);
+            // Load source and target documents from inline HTML
+            var sourceDoc = new Aspose.Html.HTMLDocument(sourceHtml, "about:blank");
+            var targetDoc = new Aspose.Html.HTMLDocument(targetHtml, "about:blank");
 
             // Get the <head> element from the source document
-            Aspose.Html.HTMLElement sourceHead = sourceDoc.QuerySelector("head") as Aspose.Html.HTMLElement;
+            var sourceHead = sourceDoc.QuerySelector("head") as Aspose.Html.HTMLElement;
             if (sourceHead == null)
-            {
-                Console.WriteLine("Source document does not contain a <head> element.");
-                return;
-            }
+                throw new InvalidOperationException("Source document does not contain a <head> element.");
 
             // Clone the source <head> (deep clone)
-            Aspose.Html.Dom.Node clonedNode = sourceHead.CloneNode(true);
-            Aspose.Html.HTMLElement clonedHead = clonedNode as Aspose.Html.HTMLElement;
+            var clonedHead = sourceHead.CloneNode(true) as Aspose.Html.HTMLElement;
+            if (clonedHead == null)
+                throw new InvalidOperationException("Failed to clone the <head> element.");
 
             // Get (or create) the <head> element in the target document
-            Aspose.Html.HTMLElement targetHead = targetDoc.QuerySelector("head") as Aspose.Html.HTMLElement;
+            var targetHead = targetDoc.QuerySelector("head") as Aspose.Html.HTMLElement;
             if (targetHead == null)
             {
                 targetHead = targetDoc.CreateElement("head") as Aspose.Html.HTMLElement;
                 targetDoc.DocumentElement.InsertBefore(targetHead, targetDoc.Body);
             }
 
-            // Prepend the cloned head to the target document's head
-            targetHead.InsertBefore(clonedHead, targetHead.FirstChild);
+            // Prepend the cloned head to the target head
+            if (targetHead.FirstChild != null)
+                targetHead.InsertBefore(clonedHead, targetHead.FirstChild);
+            else
+                targetHead.AppendChild(clonedHead);
 
             // Save the modified target document
+            string outputPath = "output.html";
             targetDoc.Save(outputPath);
-            Console.WriteLine($"Result saved to {outputPath}");
+            System.Console.WriteLine($"Modified document saved to '{outputPath}'.");
         }
         catch (System.Exception ex)
         {
-            Console.WriteLine(ex.Message);
+            System.Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

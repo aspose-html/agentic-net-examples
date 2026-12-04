@@ -4,6 +4,8 @@ using System;
 using System.IO;
 using System.Text;
 using Aspose.Html;
+using Aspose.Html.Dom;
+using Aspose.Html.Collections;
 
 class Program
 {
@@ -11,32 +13,32 @@ class Program
     {
         try
         {
-            string outputPath = "output.html";
-            string sourceHtml = "<!DOCTYPE html><html><head></head><body></body></html>";
+            // Sample HTML content
+            string htmlContent = "<!DOCTYPE html><html><head></head><body>Hello</body></html>";
 
-            using (var document = new Aspose.Html.HTMLDocument(sourceHtml, "about:blank"))
+            // Load HTML into document (inline content requires base URI)
+            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
+
+            // Create <meta charset="UTF-16"> element
+            Aspose.Html.Dom.Element meta = document.CreateElement("meta");
+            meta.SetAttribute("charset", "UTF-16");
+
+            // Append meta element to <head>
+            Aspose.Html.Collections.HTMLCollection headElements = document.GetElementsByTagName("head");
+            if (headElements.Length > 0)
             {
-                // Create meta charset tag for UTF-16
-                var meta = document.CreateElement("meta");
-                meta.SetAttribute("charset", "UTF-16");
-
-                // Append meta to <head>
-                var headElements = document.GetElementsByTagName("head");
-                if (headElements.Length > 0)
-                {
-                    var head = headElements[0];
-                    head.AppendChild(meta);
-                }
-
-                // Save document
-                document.Save(outputPath);
+                Aspose.Html.Dom.Element head = headElements[0] as Aspose.Html.Dom.Element;
+                head.AppendChild(meta);
             }
 
-            // Verify saved file contains UTF-16 charset meta tag
-            byte[] savedBytes = File.ReadAllBytes(outputPath);
-            string savedContent = Encoding.GetEncoding("UTF-16").GetString(savedBytes);
+            // Save document to file
+            string outputPath = "output.html";
+            document.Save(outputPath);
+
+            // Verify saved file encoding (UTF-16) and presence of meta tag
+            string savedContent = File.ReadAllText(outputPath, Encoding.Unicode);
             bool containsMeta = savedContent.Contains("charset=\"UTF-16\"");
-            Console.WriteLine("Meta charset UTF-16 present: " + containsMeta);
+            Console.WriteLine(containsMeta ? "UTF-16 encoding verified." : "Verification failed.");
         }
         catch (Exception ex)
         {

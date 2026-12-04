@@ -4,9 +4,6 @@ using System;
 using System.IO;
 using System.Collections.Generic;
 using Aspose.Html.IO;
-using Aspose.Html.Converters;
-using Aspose.Html.Saving;
-using Aspose.Html;
 
 class MyStreamProvider : Aspose.Html.IO.ICreateStreamProvider, IDisposable
 {
@@ -33,9 +30,9 @@ class MyStreamProvider : Aspose.Html.IO.ICreateStreamProvider, IDisposable
 
     public void Dispose()
     {
-        foreach (MemoryStream ms in Streams)
+        foreach (MemoryStream s in Streams)
         {
-            ms.Dispose();
+            s.Dispose();
         }
     }
 }
@@ -46,25 +43,31 @@ class Program
     {
         try
         {
-            string html = "<html><body><h1>Hello, PDF!</h1></body></html>";
+            // Sample HTML content
+            string html = "<html><body><h1>Hello, Aspose.HTML!</h1><p>This is a PDF generated from HTML.</p></body></html>";
             string baseUrl = "about:blank";
 
+            // Create HTML document from string content
             Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(html, baseUrl);
+
+            // Set PDF save options (default DPI is used automatically)
             Aspose.Html.Saving.PdfSaveOptions options = new Aspose.Html.Saving.PdfSaveOptions();
 
-            using (MyStreamProvider provider = new MyStreamProvider())
-            {
-                Aspose.Html.Converters.Converter.ConvertHTML(document, options, provider);
+            // Use custom stream provider to capture PDF in memory
+            MyStreamProvider provider = new MyStreamProvider();
 
-                MemoryStream pdfStream = provider.Streams[0];
-                pdfStream.Position = 0;
-                byte[] pdfBytes = pdfStream.ToArray();
+            // Convert HTML to PDF
+            Aspose.Html.Converters.Converter.ConvertHTML(document, options, provider);
 
-                // Example: write the PDF to a file
-                string outputPath = "output.pdf";
-                File.WriteAllBytes(outputPath, pdfBytes);
-                Console.WriteLine($"PDF generated successfully. Size: {pdfBytes.Length} bytes. Saved to '{outputPath}'.");
-            }
+            // Retrieve the generated PDF stream
+            MemoryStream pdfStream = provider.Streams[0];
+            pdfStream.Position = 0;
+            byte[] pdfBytes = pdfStream.ToArray();
+
+            // Write PDF to a file for demonstration purposes
+            string outputPath = "output.pdf";
+            File.WriteAllBytes(outputPath, pdfBytes);
+            Console.WriteLine($"PDF generated successfully. Saved to '{outputPath}'.");
         }
         catch (Exception ex)
         {

@@ -11,11 +11,11 @@ class Program
             double widthPixels = 800;
             double heightPixels = 600;
 
-            var widthLength = Aspose.Html.Drawing.Unit.FromPixels(widthPixels);
-            var heightLength = Aspose.Html.Drawing.Unit.FromPixels(heightPixels);
+            var widthUnit = Aspose.Html.Drawing.Unit.FromPixels(widthPixels);
+            var heightUnit = Aspose.Html.Drawing.Unit.FromPixels(heightPixels);
 
-            double widthInches = widthLength.GetValue(Aspose.Html.Drawing.UnitType.In);
-            double heightInches = heightLength.GetValue(Aspose.Html.Drawing.UnitType.In);
+            double widthInches = widthUnit.GetValue(Aspose.Html.Drawing.UnitType.In);
+            double heightInches = heightUnit.GetValue(Aspose.Html.Drawing.UnitType.In);
 
             Console.WriteLine($"Width in inches: {widthInches:F4}");
             Console.WriteLine($"Height in inches: {heightInches:F4}");

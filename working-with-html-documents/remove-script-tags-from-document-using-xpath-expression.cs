@@ -1,7 +1,6 @@
 // Remove all <script> tags from the document using an XPath expression.
 
 using System;
-using System.IO;
 
 class Program
 {
@@ -12,27 +11,48 @@ class Program
             string inputPath = "input.html";
             string outputPath = "output.html";
 
-            if (!File.Exists(inputPath))
+            // Create a minimal sample input file if it does not exist
+            if (!System.IO.File.Exists(inputPath))
             {
-                File.WriteAllText(inputPath, "<html><head><script src='test.js'></script></head><body><h1>Hello</h1><script>alert('hi');</script></body></html>");
+                string sampleHtml = @"<!DOCTYPE html>
+<html>
+<head>
+    <title>Sample</title>
+    <script src=""example.js""></script>
+</head>
+<body>
+    <h1>Hello World</h1>
+    <script>
+        console.log('Test');
+    </script>
+</body>
+</html>";
+                System.IO.File.WriteAllText(inputPath, sampleHtml);
             }
 
+            // Load document
             Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(inputPath);
 
-            Aspose.Html.Collections.HTMLCollection scripts = document.GetElementsByTagName("script");
+            // Evaluate XPath to select all <script> elements
+            Aspose.Html.Dom.XPath.IXPathResult xpathResult = document.Evaluate(
+                "//script",
+                document,
+                null,
+                Aspose.Html.Dom.XPath.XPathResultType.UnorderedNodeIterator,
+                null);
 
-            for (int i = scripts.Length - 1; i >= 0; i--)
+            // Remove each script element
+            Aspose.Html.Dom.Node node;
+            while ((node = xpathResult.IterateNext()) != null)
             {
-                var script = scripts[i];
-                if (script.ParentNode != null)
+                if (node.ParentNode != null)
                 {
-                    script.ParentNode.RemoveChild(script);
+                    node.ParentNode.RemoveChild(node);
                 }
             }
 
+            // Save the modified document
             document.Save(outputPath);
-
-            Console.WriteLine("Script tags removed. Output saved to " + outputPath);
         }
         catch (System.Exception ex)
         {

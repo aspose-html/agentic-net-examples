@@ -1,45 +1,39 @@
 // Generate PDF files from HTML templates, injecting dynamic data and using default unit conversion.
 
 using System;
-using System.IO;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
-            // Define HTML template with placeholder
+            // HTML template with a placeholder
             string template = "<html><body><h1>Hello, {{name}}!</h1></body></html>";
             // Inject dynamic data
-            string htmlContent = template.Replace("{{name}}", "John Doe");
-            // Base URI for the inline HTML
-            string baseUri = "about:blank";
+            string html = template.Replace("{{name}}", "World");
 
-            // Create HTML document from inline content
-            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, baseUri);
+            // Load HTML content (inline) with a base URI
+            var document = new Aspose.Html.HTMLDocument(html, "about:blank");
 
-            // Set PDF save options (default settings)
-            Aspose.Html.Saving.PdfSaveOptions pdfOptions = new Aspose.Html.Saving.PdfSaveOptions();
+            // Configure PDF rendering options
+            var options = new Aspose.Html.Saving.PdfSaveOptions();
+            // Set page size (default unit conversion, using pixel dimensions)
+            options.PageSetup.AnyPage = new Aspose.Html.Drawing.Page(new Aspose.Html.Drawing.Size(595, 842));
+            // Set background color
+            options.BackgroundColor = System.Drawing.Color.White;
 
-            // Define output PDF path
-            string outputPath = Path.Combine(Directory.GetCurrentDirectory(), "output.pdf");
-            // Ensure output directory exists
-            string outputDir = Path.GetDirectoryName(outputPath);
-            if (!Directory.Exists(outputDir))
-            {
-                Directory.CreateDirectory(outputDir);
-            }
+            // Output PDF file path
+            string outputPath = "output.pdf";
 
             // Convert HTML to PDF
-            Aspose.Html.Converters.Converter.ConvertHTML(document, pdfOptions, outputPath);
+            Aspose.Html.Converters.Converter.ConvertHTML(document, options, outputPath);
 
-            Console.WriteLine($"PDF successfully generated at: {outputPath}");
+            Console.WriteLine("PDF generated at: " + System.IO.Path.GetFullPath(outputPath));
         }
         catch (Exception ex)
         {
-            Console.WriteLine("An error occurred during PDF generation:");
-            Console.WriteLine(ex.Message);
+            Console.WriteLine("Error: " + ex.Message);
         }
     }
 }

@@ -1,55 +1,62 @@
 // Load an HTML file, extract all script source URLs, and write them to a text file.
 
 using System;
-using System.Collections.Generic;
 using System.IO;
-using Aspose.Html;
-using Aspose.Html.Collections;
-using Aspose.Html.Dom;
+using System.Collections.Generic;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
-            // Input and output file paths
+            // Define input and output paths
             string inputPath = "sample.html";
-            string outputPath = "script-src.txt";
+            string outputPath = "script_urls.txt";
 
-            // Create a minimal HTML file if it does not exist
+            // Create a minimal sample HTML file if it does not exist
             if (!File.Exists(inputPath))
             {
-                string sampleHtml = "<!DOCTYPE html><html><head><script src=\"script1.js\"></script></head><body><script src='script2.js'></script></body></html>";
+                string sampleHtml = @"<!DOCTYPE html>
+<html>
+<head>
+    <script src=""https://example.com/script1.js""></script>
+    <script src=""/local/script2.js""></script>
+    <script>console.log('inline script');</script>
+</head>
+<body>
+    <h1>Sample</h1>
+</body>
+</html>";
                 File.WriteAllText(inputPath, sampleHtml);
             }
 
             // Load the HTML document from file
-            HTMLDocument document = new HTMLDocument(inputPath);
+            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(inputPath);
 
             // Get all <script> elements
-            HTMLCollection scriptElements = document.GetElementsByTagName("script");
+            Aspose.Html.Collections.HTMLCollection scriptElements = document.GetElementsByTagName("script");
 
-            // Collect src attributes
-            List<string> srcList = new List<string>();
+            // Collect script src URLs
+            List<string> srcUrls = new List<string>();
             for (int i = 0; i < scriptElements.Length; i++)
             {
-                Element scriptElement = (Element)scriptElements[i];
+                Aspose.Html.Dom.Element scriptElement = (Aspose.Html.Dom.Element)scriptElements[i];
                 string src = scriptElement.GetAttribute("src");
                 if (!string.IsNullOrEmpty(src))
                 {
-                    srcList.Add(src);
+                    srcUrls.Add(src);
+                    Console.WriteLine(src);
                 }
             }
 
-            // Write the collected URLs to a text file
-            File.WriteAllLines(outputPath, srcList);
-
-            Console.WriteLine("Extracted script src URLs have been written to: " + outputPath);
+            // Write the URLs to the output text file
+            File.WriteAllLines(outputPath, srcUrls);
+            Console.WriteLine($"Script URLs have been written to '{outputPath}'.");
         }
         catch (Exception ex)
         {
-            Console.Error.WriteLine("Error: " + ex.Message);
+            Console.WriteLine("An error occurred: " + ex.Message);
         }
     }
 }

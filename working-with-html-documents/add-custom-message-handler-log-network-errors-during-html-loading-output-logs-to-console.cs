@@ -3,23 +3,19 @@
 using System;
 using System.Collections.Generic;
 using System.Net;
-using Aspose.Html;
-using Aspose.Html.Net;
-using Aspose.Html.Services;
 
-public sealed class NetworkLogHandler : Aspose.Html.Net.MessageHandler
+public sealed class LogMessageHandler : Aspose.Html.Net.MessageHandler
 {
-    private readonly List<string> _messages = new List<string>();
-    public IReadOnlyList<string> Messages => _messages.AsReadOnly();
+    private readonly System.Collections.Generic.List<string> _messages = new System.Collections.Generic.List<string>();
+    public System.Collections.Generic.IReadOnlyList<string> Messages => _messages.AsReadOnly();
 
     public override void Invoke(Aspose.Html.Net.INetworkOperationContext context)
     {
-        // Continue processing the request/response chain
+        if (context.Response.StatusCode != HttpStatusCode.OK)
+        {
+            _messages.Add(string.Format("Network error: {0} returned {1}", context.Request.RequestUri, context.Response.StatusCode));
+        }
         Next(context);
-
-        // Log the request URI and response status
-        string message = $"Request {context.Request.RequestUri} returned status {context.Response.StatusCode}";
-        _messages.Add(message);
     }
 }
 
@@ -29,24 +25,21 @@ public class Program
     {
         try
         {
-            // Create configuration and obtain the network service
-            Aspose.Html.Configuration configuration = new Aspose.Html.Configuration();
-            Aspose.Html.Services.INetworkService networkService = configuration.GetService<Aspose.Html.Services.INetworkService>();
-
-            // Add custom message handler to log network activity
-            NetworkLogHandler handler = new NetworkLogHandler();
-            networkService.MessageHandlers.Add(handler);
-
-            // Load an HTML document (example URL)
-            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument("https://example.com", configuration))
+            using (var configuration = new Aspose.Html.Configuration())
             {
-                // Document loaded; you can perform additional operations here if needed
-            }
+                var networkService = configuration.GetService<Aspose.Html.Services.INetworkService>();
+                var handler = new LogMessageHandler();
+                networkService.MessageHandlers.Add(handler);
 
-            // Output logged messages to console
-            foreach (string msg in handler.Messages)
-            {
-                Console.WriteLine(msg);
+                using (var document = new Aspose.Html.HTMLDocument("https://example.com", configuration))
+                {
+                    // Document loaded; no further processing needed for this example.
+                }
+
+                foreach (var message in handler.Messages)
+                {
+                    Console.WriteLine(message);
+                }
             }
         }
         catch (Exception ex)

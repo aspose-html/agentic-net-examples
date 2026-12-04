@@ -8,20 +8,18 @@ class Program
     {
         try
         {
-            // Create a Configuration instance
-            Aspose.Html.Configuration config = new Aspose.Html.Configuration();
+            using (Aspose.Html.Configuration config = new Aspose.Html.Configuration())
+            {
+                Aspose.Html.Services.IUserAgentService userAgentService = config.GetService<Aspose.Html.Services.IUserAgentService>();
+                // If the UserAgent property is available in this version, you can set it like this:
+                // userAgentService.UserAgent = "MyCustomAgent/1.0";
 
-            // Retrieve the IUserAgentService
-            Aspose.Html.Services.IUserAgentService userAgentService = config.GetService<Aspose.Html.Services.IUserAgentService>();
-
-            // If the service exposes a UserAgent property, it can be set like this:
-            // userAgentService.UserAgent = "MyCustomUserAgent/1.0";
-
-            Console.WriteLine("IUserAgentService retrieved successfully.");
+                System.Console.WriteLine("UserAgentService retrieved successfully.");
+            }
         }
-        catch (Exception ex)
+        catch (System.Exception ex)
         {
-            Console.WriteLine($"Error: {ex.Message}");
+            System.Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

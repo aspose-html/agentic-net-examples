@@ -2,8 +2,6 @@
 
 using System;
 using System.IO;
-using Aspose.Html.Saving;
-using Aspose.Html.Converters;
 
 class Program
 {
@@ -11,37 +9,53 @@ class Program
     {
         try
         {
-            // Define input MHTML and output PDF paths
+            // Define input and output paths
             string inputPath = Path.Combine(Directory.GetCurrentDirectory(), "sample.mhtml");
-            string outputPath = Path.Combine(Directory.GetCurrentDirectory(), "result.pdf");
+            string outputPath = Path.Combine(Directory.GetCurrentDirectory(), "output.pdf");
 
             // Create a minimal MHTML file if it does not exist
             if (!File.Exists(inputPath))
             {
-                string htmlContent = "<html><body><h1>Sample Document</h1></body></html>";
-                File.WriteAllText(inputPath, htmlContent);
+                string mhtmlContent = @"From: <Saved by Aspose>
+Subject: Sample MHTML
+Date: Thu, 1 Jan 1970 00:00:00 +0000
+MIME-Version: 1.0
+Content-Type: multipart/related; boundary=""----=_NextPart_000_0000""
+
+------=_NextPart_000_0000
+Content-Type: text/html; charset=""utf-8""
+Content-Transfer-Encoding: quoted-printable
+
+<html><body><h1>Hello, MHTML!</h1></body></html>
+
+------=_NextPart_000_0000--";
+                File.WriteAllText(inputPath, mhtmlContent);
             }
 
             // Open the MHTML file as a stream
             using (FileStream stream = File.OpenRead(inputPath))
             {
-                // Set PDF save options (flatten form fields as an example)
-                PdfSaveOptions options = new PdfSaveOptions
-                {
-                    FormFieldBehaviour = Aspose.Html.Rendering.Pdf.FormFieldBehaviour.Flattened
-                };
+                // Create renderer and PDF device with options
+                Aspose.Html.Rendering.MhtmlRenderer renderer = new Aspose.Html.Rendering.MhtmlRenderer();
 
-                // Convert MHTML to PDF
-                Aspose.Html.Converters.Converter.ConvertMHTML(stream, options, outputPath);
+                Aspose.Html.Saving.PdfSaveOptions pdfOptions = new Aspose.Html.Saving.PdfSaveOptions();
+                // Set page size (e.g., A4: 595x842 points)
+                pdfOptions.PageSetup.AnyPage = new Aspose.Html.Drawing.Page(new Aspose.Html.Drawing.Size(595, 842));
+                // Set background color
+                pdfOptions.BackgroundColor = System.Drawing.Color.AliceBlue;
+
+                Aspose.Html.Rendering.Pdf.PdfDevice pdfDevice = new Aspose.Html.Rendering.Pdf.PdfDevice(pdfOptions, outputPath);
+
+                // Render MHTML to PDF
+                renderer.Render(pdfDevice, stream);
             }
 
-            Console.WriteLine("MHTML has been successfully rendered to PDF at:");
-            Console.WriteLine(outputPath);
+            // Note: Adding a digital signature to a PDF is not supported by Aspose.HTML.
+            Console.WriteLine("MHTML has been rendered to PDF successfully.");
         }
         catch (Exception ex)
         {
-            Console.WriteLine("An error occurred:");
-            Console.WriteLine(ex.Message);
+            Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

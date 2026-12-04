@@ -1,11 +1,13 @@
 // Perform asynchronous HTML document creation from a URL, and write the resulting content to a file.
 
 using System;
+using System.IO;
 using System.Threading;
+using Aspose.Html;
 
 class Program
 {
-    static void Main()
+    static void Main(string[] args)
     {
         try
         {
@@ -13,7 +15,7 @@ class Program
             string outputPath = "output.html";
 
             using (AutoResetEvent resetEvent = new AutoResetEvent(false))
-            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument())
+            using (HTMLDocument document = new HTMLDocument())
             {
                 string htmlResult = string.Empty;
                 document.OnReadyStateChange += (sender, e) =>
@@ -27,13 +29,13 @@ class Program
                 document.Navigate(url);
                 resetEvent.WaitOne();
 
-                document.Save(outputPath);
-                Console.WriteLine("HTML content saved to: " + outputPath);
+                File.WriteAllText(outputPath, htmlResult);
+                Console.WriteLine($"HTML content saved to: {outputPath}");
             }
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine(ex.Message);
         }
     }
 }

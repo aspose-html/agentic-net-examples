@@ -1,18 +1,20 @@
 // Batch process HTML files, remove all script tags, and generate sanitized versions for safe distribution.
 
 using System;
+using System.IO;
+using Aspose.Html;
 
 class Program
 {
-    static void Main()
+    static void Main(string[] args)
     {
         try
         {
             string inputFolder = "InputHtml";
             string outputFolder = "SanitizedHtml";
-            System.IO.Directory.CreateDirectory(outputFolder);
+            Directory.CreateDirectory(outputFolder);
 
-            foreach (string htmlPath in System.IO.Directory.GetFiles(inputFolder, "*.html"))
+            foreach (string htmlPath in Directory.GetFiles(inputFolder, "*.html"))
             {
                 using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlPath))
                 {
@@ -26,14 +28,14 @@ class Program
                         }
                     }
 
-                    string outputPath = System.IO.Path.Combine(outputFolder, System.IO.Path.GetFileName(htmlPath));
+                    string outputPath = Path.Combine(outputFolder, Path.GetFileNameWithoutExtension(htmlPath) + "_sanitized.html");
                     document.Save(outputPath);
                 }
             }
         }
-        catch (System.Exception ex)
+        catch (Exception ex)
         {
-            System.Console.WriteLine(ex.Message);
+            Console.WriteLine(ex.Message);
         }
     }
 }

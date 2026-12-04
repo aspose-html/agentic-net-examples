@@ -2,8 +2,8 @@
 
 using System;
 using System.IO;
-using Aspose.Html;
-using Aspose.Html.Rendering.Pdf;
+using Aspose.Html.Converters;
+using Aspose.Html.Saving;
 using Aspose.Html.Drawing;
 
 class Program
@@ -12,9 +12,10 @@ class Program
     {
         try
         {
-            // Define pixel dimensions
+            // Predefined pixel values
             double widthPixels = 800;
             double heightPixels = 600;
+
             const double ppi = 96.0;
 
             // Convert to inches
@@ -25,33 +26,42 @@ class Program
             double widthCentimeters = widthInches * 2.54;
             double heightCentimeters = heightInches * 2.54;
 
-            // Output conversion results
+            // Convert to millimeters
+            double widthMillimeters = widthCentimeters * 10.0;
+            double heightMillimeters = heightCentimeters * 10.0;
+
+            // Convert to points
+            double widthPoints = widthInches * 72.0;
+            double heightPoints = heightInches * 72.0;
+
+            // Convert to picas
+            double widthPicas = widthInches * 6.0;
+            double heightPicas = heightInches * 6.0;
+
+            // Output results
             Console.WriteLine($"Width: {widthPixels} px = {widthCentimeters:F2} cm");
             Console.WriteLine($"Height: {heightPixels} px = {heightCentimeters:F2} cm");
+            Console.WriteLine($"Width: {widthMillimeters:F2} mm, Height: {heightMillimeters:F2} mm");
+            Console.WriteLine($"Width: {widthPoints:F2} pt, Height: {heightPoints:F2} pt");
+            Console.WriteLine($"Width: {widthPicas:F2} pc, Height: {heightPicas:F2} pc");
 
-            // Prepare a simple HTML content
-            string htmlContent = "<!DOCTYPE html><html><head><title>Sample</title></head><body><h1>Hello, PDF!</h1></body></html>";
-            string htmlPath = "sample.html";
-            File.WriteAllText(htmlPath, htmlContent);
+            // Prepare a simple HTML file for PDF conversion
+            string htmlContent = "<html><body><h1>Print‑Ready PDF</h1><p>Generated from pixel dimensions.</p></body></html>";
+            string inputHtmlPath = "sample.html";
+            string outputPdfPath = "output.pdf";
+            File.WriteAllText(inputHtmlPath, htmlContent);
 
-            // Load HTML document
-            var document = new Aspose.Html.HTMLDocument(htmlPath);
+            // Configure PDF rendering options with page size based on centimeters
+            PdfSaveOptions pdfOptions = new PdfSaveOptions();
+            pdfOptions.PageSetup.AnyPage = new Page(
+                new Size(
+                    Length.FromCentimeters(widthCentimeters),
+                    Length.FromCentimeters(heightCentimeters)));
 
-            // Configure PDF rendering options with page size based on converted dimensions
-            var pdfOptions = new Aspose.Html.Rendering.Pdf.PdfRenderingOptions();
-            pdfOptions.PageSetup.AnyPage = new Aspose.Html.Drawing.Page(
-                new Aspose.Html.Drawing.Size(
-                    Aspose.Html.Drawing.Length.FromCentimeters(widthCentimeters),
-                    Aspose.Html.Drawing.Length.FromCentimeters(heightCentimeters)));
+            // Convert HTML to PDF
+            Aspose.Html.Converters.Converter.ConvertHTML(inputHtmlPath, pdfOptions, outputPdfPath);
 
-            // Render to PDF
-            string outputPdf = "output.pdf";
-            using (var device = new Aspose.Html.Rendering.Pdf.PdfDevice(pdfOptions, outputPdf))
-            {
-                document.RenderTo(device);
-            }
-
-            Console.WriteLine($"PDF generated at: {Path.GetFullPath(outputPdf)}");
+            Console.WriteLine($"PDF generated at: {Path.GetFullPath(outputPdfPath)}");
         }
         catch (Exception ex)
         {

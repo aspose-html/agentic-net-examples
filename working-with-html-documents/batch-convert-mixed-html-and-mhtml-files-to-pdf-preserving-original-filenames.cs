@@ -10,57 +10,56 @@ class Program
         try
         {
             string inputDir = "InputFiles";
-            string outputDir = "OutputFiles";
+            string outputDir = "OutputPdf";
 
             Directory.CreateDirectory(inputDir);
             Directory.CreateDirectory(outputDir);
 
-            // Create a sample HTML file if it does not exist
+            // Create sample HTML file if none exist
             string sampleHtmlPath = Path.Combine(inputDir, "sample.html");
             if (!File.Exists(sampleHtmlPath))
             {
                 File.WriteAllText(sampleHtmlPath, "<html><body><h1>Sample HTML</h1></body></html>");
             }
 
-            // Create a sample MHTML file if it does not exist (minimal placeholder)
+            // Create sample MHTML file if none exist
             string sampleMhtmlPath = Path.Combine(inputDir, "sample.mhtml");
             if (!File.Exists(sampleMhtmlPath))
             {
-                string mhtmlContent = "From: <Saved by WebKit>\nSubject: Sample MHTML\nDate: Thu, 1 Jan 1970 00:00:00 GMT\nMIME-Version: 1.0\nContent-Type: multipart/related; boundary=\"----=_NextPart_000_0000\"\n\n------=_NextPart_000_0000\nContent-Type: text/html; charset=\"utf-8\"\nContent-Transfer-Encoding: quoted-printable\n\n<html><body><h1>Sample MHTML</h1></body></html>\n------=_NextPart_000_0000--";
+                string mhtmlContent = "From: <Saved by WebKit>\r\nSubject: \r\nDate: \r\nMIME-Version: 1.0\r\nContent-Type: multipart/related; boundary=\"----=_NextPart_000_0000\"\r\n\r\n------=_NextPart_000_0000\r\nContent-Type: text/html; charset=\"utf-8\"\r\nContent-Transfer-Encoding: quoted-printable\r\n\r\n<html><body><h1>Sample MHTML</h1></body></html>\r\n------=_NextPart_000_0000--";
                 File.WriteAllText(sampleMhtmlPath, mhtmlContent);
             }
 
             string[] files = Directory.GetFiles(inputDir);
             foreach (string filePath in files)
             {
-                string extension = Path.GetExtension(filePath).ToLowerInvariant();
+                string ext = Path.GetExtension(filePath).ToLowerInvariant();
+                if (ext != ".html" && ext != ".htm" && ext != ".mhtml")
+                    continue;
+
                 string outputPath = Path.Combine(outputDir, Path.GetFileNameWithoutExtension(filePath) + ".pdf");
 
-                if (extension == ".html" || extension == ".htm")
+                using (FileStream stream = File.OpenRead(filePath))
                 {
-                    Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(filePath);
-                    Aspose.Html.Saving.PdfSaveOptions options = new Aspose.Html.Saving.PdfSaveOptions();
-                    Aspose.Html.Converters.Converter.ConvertHTML(document, options, outputPath);
-                }
-                else if (extension == ".mhtml" || extension == ".mht")
-                {
-                    using (FileStream stream = File.OpenRead(filePath))
+                    var pdfOptions = new Aspose.Html.Saving.PdfSaveOptions();
+
+                    if (ext == ".mhtml")
                     {
-                        Aspose.Html.Saving.PdfSaveOptions options = new Aspose.Html.Saving.PdfSaveOptions();
-                        Aspose.Html.Converters.Converter.ConvertMHTML(stream, options, outputPath);
+                        Aspose.Html.Converters.Converter.ConvertMHTML(stream, pdfOptions, outputPath);
+                    }
+                    else
+                    {
+                        var document = new Aspose.Html.HTMLDocument(stream, "about:blank");
+                        Aspose.Html.Converters.Converter.ConvertHTML(document, pdfOptions, outputPath);
                     }
                 }
-                else
-                {
-                    Console.WriteLine($"Skipping unsupported file: {filePath}");
-                }
-            }
 
-            Console.WriteLine("Batch conversion completed.");
+                Console.WriteLine($"Converted '{Path.GetFileName(filePath)}' to PDF.");
+            }
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

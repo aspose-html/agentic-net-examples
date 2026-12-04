@@ -1,12 +1,6 @@
 // Render HTML to XPS format with embedded fonts by registering custom font folder first.
 
 using System;
-using System.IO;
-using Aspose.Html;
-using Aspose.Html;
-using Aspose.Html.Services;
-using Aspose.Html.Saving;
-using Aspose.Html.Converters;
 
 class Program
 {
@@ -14,39 +8,40 @@ class Program
     {
         try
         {
-            // Prepare sample HTML file
-            string currentDir = Directory.GetCurrentDirectory();
-            string htmlPath = Path.Combine(currentDir, "sample.html");
-            string htmlContent = "<!DOCTYPE html><html><head><meta charset=\"UTF-8\"><title>Sample</title></head><body><p style=\"font-family: 'CustomFont'; font-size:24px;\">Hello, Aspose HTML with custom font!</p></body></html>";
-            File.WriteAllText(htmlPath, htmlContent);
+            // Prepare folders and file paths
+            string currentDir = System.IO.Directory.GetCurrentDirectory();
+            string outputDir = System.IO.Path.Combine(currentDir, "output");
+            System.IO.Directory.CreateDirectory(outputDir);
 
-            // Prepare custom fonts folder (ensure it exists)
-            string fontsFolder = Path.Combine(currentDir, "fonts");
-            Directory.CreateDirectory(fontsFolder);
-            // Note: Add your custom font files to the 'fonts' folder as needed.
+            string fontsFolder = System.IO.Path.Combine(outputDir, "fonts");
+            System.IO.Directory.CreateDirectory(fontsFolder);
 
-            // Configure Aspose.HTML with custom fonts lookup folder
+            string htmlPath = System.IO.Path.Combine(outputDir, "sample.html");
+            string xpsPath = System.IO.Path.Combine(outputDir, "output.xps");
+
+            // Create a simple HTML that references a custom font (font file can be placed in the fonts folder)
+            string htmlContent = "<!DOCTYPE html><html><head><style>@font-face{font-family:'CustomFont';src:url('fonts/CustomFont.ttf');}body{font-family:'CustomFont',sans-serif;}</style></head><body><h1>Hello, XPS with embedded fonts!</h1></body></html>";
+            System.IO.File.WriteAllText(htmlPath, htmlContent);
+
+            // Configure Aspose.HTML and register the custom fonts folder
             Aspose.Html.Configuration configuration = new Aspose.Html.Configuration();
             Aspose.Html.Services.IUserAgentService userAgentService = (Aspose.Html.Services.IUserAgentService)configuration.GetService(typeof(Aspose.Html.Services.IUserAgentService));
             userAgentService.FontsSettings.SetFontsLookupFolder(fontsFolder, true);
 
-            // Load HTML document with the configuration
+            // Load the HTML document with the configuration
             Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlPath, configuration);
 
             // Set XPS save options
             Aspose.Html.Saving.XpsSaveOptions options = new Aspose.Html.Saving.XpsSaveOptions();
 
-            // Define output XPS file path
-            string outputPath = Path.Combine(currentDir, "output.xps");
+            // Convert HTML to XPS
+            Aspose.Html.Converters.Converter.ConvertHTML(document, options, xpsPath);
 
-            // Convert HTML to XPS with embedded fonts
-            Aspose.Html.Converters.Converter.ConvertHTML(document, options, outputPath);
-
-            Console.WriteLine("Conversion completed successfully. Output saved to: " + outputPath);
+            Console.WriteLine("Conversion completed successfully: " + xpsPath);
         }
         catch (Exception ex)
         {
-            Console.WriteLine("An error occurred: " + ex.Message);
+            Console.WriteLine("Error: " + ex.Message);
         }
     }
 }

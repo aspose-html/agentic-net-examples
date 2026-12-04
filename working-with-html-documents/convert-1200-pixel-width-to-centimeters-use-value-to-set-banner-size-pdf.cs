@@ -12,44 +12,41 @@ class Program
             double widthPixels = 1200;
             const double ppi = 96.0;
 
-            // Convert to centimeters
+            // Convert to inches
             double widthInches = widthPixels / ppi;
+
+            // Convert to centimeters
             double widthCentimeters = widthInches * 2.54;
 
-            // Create simple HTML with a banner of the calculated width
-            string htmlContent = $"<html><body><div style='width:{widthCentimeters:F2}cm;height:5cm;background-color:#4CAF50;'>Banner</div></body></html>";
+            // Define banner height in centimeters (example value)
+            double heightCentimeters = 5.0;
 
-            // Load HTML document from string (use two‑argument constructor)
-            var document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
-
-            // Define page margins (1 cm on each side)
-            var margin = new Aspose.Html.Drawing.Margin(
-                Aspose.Html.Drawing.Length.FromCentimeters(1),
-                Aspose.Html.Drawing.Length.FromCentimeters(1),
-                Aspose.Html.Drawing.Length.FromCentimeters(1),
-                Aspose.Html.Drawing.Length.FromCentimeters(1));
-
-            // Set up PDF rendering options with page size matching the banner width
+            // Set up PDF rendering options with custom page size
             var pdfOptions = new Aspose.Html.Rendering.Pdf.PdfRenderingOptions();
             pdfOptions.PageSetup.AnyPage = new Aspose.Html.Drawing.Page(
                 new Aspose.Html.Drawing.Size(
                     Aspose.Html.Drawing.Length.FromCentimeters(widthCentimeters),
-                    Aspose.Html.Drawing.Length.FromCentimeters(5)), // banner height
-                margin);
+                    Aspose.Html.Drawing.Length.FromCentimeters(heightCentimeters)
+                )
+            );
+
+            // Simple HTML content for the banner
+            string htmlContent = "<html><body><h1>Banner</h1></body></html>";
+
+            // Load HTML from string (inline content)
+            var document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
 
             // Render to PDF file
-            string outputPath = "banner.pdf";
-            using (var device = new Aspose.Html.Rendering.Pdf.PdfDevice(pdfOptions, outputPath))
+            using (var pdfDevice = new Aspose.Html.Rendering.Pdf.PdfDevice(pdfOptions, "banner.pdf"))
             {
-                document.RenderTo(device);
+                document.RenderTo(pdfDevice);
             }
 
-            Console.WriteLine($"Width in centimeters: {widthCentimeters:F2} cm");
-            Console.WriteLine($"PDF saved to: {outputPath}");
+            System.Console.WriteLine($"Banner PDF created with width: {widthCentimeters:F2} cm");
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error: {ex.Message}");
+            System.Console.WriteLine("Error: " + ex.Message);
         }
     }
 }

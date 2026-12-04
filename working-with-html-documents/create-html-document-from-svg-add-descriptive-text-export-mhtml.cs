@@ -2,36 +2,41 @@
 
 using System;
 using System.IO;
-using Aspose.Html;
-using Aspose.Html.Saving;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
-            // Define SVG content
-            string svgContent = "<svg width=\"200\" height=\"200\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"100\" cy=\"100\" r=\"80\" fill=\"lightblue\" stroke=\"navy\" stroke-width=\"4\"/></svg>";
-            // Save SVG to a temporary file (optional, demonstrates file creation)
-            string tempSvgPath = "sample.svg";
-            File.WriteAllText(tempSvgPath, svgContent);
+            // Define paths
+            string svgPath = "sample.svg";
+            string outputPath = "output.mhtml";
 
-            // Create HTML that includes the SVG markup and descriptive text
-            string htmlContent = $"<html><body><h1>SVG Example</h1>{svgContent}<p>This is a description of the SVG image.</p></body></html>";
+            // Create a minimal SVG file if it does not exist
+            if (!File.Exists(svgPath))
+            {
+                string minimalSvg = @"<svg width=""200"" height=""200"" xmlns=""http://www.w3.org/2000/svg""><circle cx=""100"" cy=""100"" r=""80"" fill=""green"" /></svg>";
+                File.WriteAllText(svgPath, minimalSvg);
+            }
 
-            // Base URI required for inline HTML content
+            // Read SVG content
+            string svgContent = File.ReadAllText(svgPath);
+
+            // Build HTML content that includes the SVG and descriptive text
+            string htmlContent = $"<html><body><h1>Sample SVG Image</h1>{svgContent}<p>This SVG illustrates a simple green circle.</p></body></html>";
+
+            // Create HTML document from the inline HTML string
             Aspose.Html.Url baseUri = new Aspose.Html.Url("about:blank");
-
-            // Load HTML document from the string content
             Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, baseUri);
 
-            // Export the document to MHTML
-            string outputPath = "output.mhtml";
-            Aspose.Html.Saving.MHTMLSaveOptions mhtmlOptions = new Aspose.Html.Saving.MHTMLSaveOptions();
-            document.Save(outputPath, mhtmlOptions);
+            // Set up MHTML save options
+            Aspose.Html.Saving.MHTMLSaveOptions options = new Aspose.Html.Saving.MHTMLSaveOptions();
 
-            Console.WriteLine("MHTML file created successfully at: " + Path.GetFullPath(outputPath));
+            // Convert HTML document to MHTML
+            Aspose.Html.Converters.Converter.ConvertHTML(document, options, outputPath);
+
+            Console.WriteLine($"MHTML file saved to: {Path.GetFullPath(outputPath)}");
         }
         catch (Exception ex)
         {

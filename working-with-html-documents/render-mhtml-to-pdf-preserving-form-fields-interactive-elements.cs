@@ -1,28 +1,29 @@
 // Render an MHTML file to PDF while preserving form fields and interactive elements.
 
 using System;
-using System.IO;
 
-public class Program
+class Program
 {
-    public static void Main()
+    static void Main()
     {
         try
         {
+            // Path to the source MHTML file
             string sourcePath = "sample.mhtml";
-            string resultPath = "sample.pdf";
+            // Path for the resulting PDF file
+            string resultPath = "output.pdf";
 
-            using (Stream stream = File.OpenRead(sourcePath))
-            {
-                Aspose.Html.Saving.PdfSaveOptions options = new Aspose.Html.Saving.PdfSaveOptions();
-                Aspose.Html.Converters.Converter.ConvertMHTML(stream, options, resultPath);
-            }
+            // Create PDF save options (default preserves form fields)
+            Aspose.Html.Saving.PdfSaveOptions options = new Aspose.Html.Saving.PdfSaveOptions();
 
-            Console.WriteLine("MHTML has been successfully converted to PDF: " + resultPath);
+            // Convert MHTML to PDF
+            Aspose.Html.Converters.Converter.ConvertMHTML(sourcePath, options, resultPath);
+
+            System.Console.WriteLine("MHTML has been successfully converted to PDF.");
         }
-        catch (Exception ex)
+        catch (System.Exception ex)
         {
-            Console.WriteLine("Error during conversion: " + ex.Message);
+            System.Console.WriteLine("Error: " + ex.Message);
         }
     }
 }

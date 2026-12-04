@@ -2,7 +2,6 @@
 
 using System;
 using System.IO;
-using Aspose.Html;
 
 class Program
 {
@@ -14,7 +13,8 @@ class Program
 
             if (!File.Exists(inputPath))
             {
-                File.WriteAllText(inputPath, "<!DOCTYPE html><html><head><title>Sample</title></head><body><p>Hello, Aspose!</p></body></html>");
+                string sampleContent = "<!DOCTYPE html><html><head><title>Sample</title></head><body><p>Hello, Aspose!</p></body></html>";
+                File.WriteAllText(inputPath, sampleContent);
             }
 
             using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(inputPath))
@@ -26,7 +26,7 @@ class Program
         }
         catch (Exception ex)
         {
-            Console.WriteLine(ex.Message);
+            Console.WriteLine("Error: " + ex.Message);
         }
     }
 }

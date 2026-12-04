@@ -1,76 +1,33 @@
 // Render an EPUB document to PNG images, one image per page, preserving original dimensions.
 
 using System;
+using System.IO;
+using System.Collections.Generic;
+using Aspose.Html.IO;
 
-class Program
+public class MemoryStreamProvider : Aspose.Html.IO.ICreateStreamProvider, IDisposable
 {
-    static void Main()
+    private readonly List<MemoryStream> _streams = new List<MemoryStream>();
+
+    public IReadOnlyList<MemoryStream> Streams => _streams;
+
+    public Stream GetStream(string name, string extension)
     {
-        try
-        {
-            // Input EPUB file path (replace with a valid path)
-            string inputPath = "sample.epub";
-
-            // Open EPUB file stream
-            System.IO.Stream inputStream = System.IO.File.OpenRead(inputPath);
-
-            // Configure image save options (PNG by default)
-            Aspose.Html.Saving.ImageSaveOptions options = new Aspose.Html.Saving.ImageSaveOptions();
-            options.UseAntialiasing = true;
-            options.BackgroundColor = System.Drawing.Color.White;
-
-            // Create a custom stream provider to capture each page as a separate image
-            MemoryStreamProvider provider = new MemoryStreamProvider();
-
-            // Convert EPUB to images using the provider
-            Aspose.Html.Converters.Converter.ConvertEPUB(inputStream, options, provider);
-
-            // Save each generated image stream to a PNG file
-            int pageIndex = 0;
-            foreach (var ms in provider.Streams)
-            {
-                ms.Position = 0;
-                string outputFile = $"page_{pageIndex}.png";
-                using (System.IO.FileStream fileStream = new System.IO.FileStream(outputFile, System.IO.FileMode.Create, System.IO.FileAccess.Write))
-                {
-                    ms.CopyTo(fileStream);
-                }
-                pageIndex++;
-            }
-
-            System.Console.WriteLine("EPUB conversion completed successfully.");
-        }
-        catch (System.Exception ex)
-        {
-            System.Console.WriteLine("Error: " + ex.Message);
-        }
-    }
-}
-
-// Custom provider that stores each page's image in a MemoryStream
-class MemoryStreamProvider : Aspose.Html.IO.ICreateStreamProvider, System.IDisposable
-{
-    private System.Collections.Generic.List<System.IO.MemoryStream> _streams = new System.Collections.Generic.List<System.IO.MemoryStream>();
-
-    public System.Collections.Generic.IReadOnlyList<System.IO.MemoryStream> Streams => _streams;
-
-    public System.IO.Stream GetStream(string name, string extension)
-    {
-        var ms = new System.IO.MemoryStream();
+        var ms = new MemoryStream();
         _streams.Add(ms);
         return ms;
     }
 
-    public System.IO.Stream GetStream(string name, string extension, int page)
+    public Stream GetStream(string name, string extension, int page)
     {
-        var ms = new System.IO.MemoryStream();
+        var ms = new MemoryStream();
         _streams.Add(ms);
         return ms;
     }
 
-    public void ReleaseStream(System.IO.Stream stream)
+    public void ReleaseStream(Stream stream)
     {
-        // No action needed for in-memory streams
+        // No action needed; streams are retained for later use.
     }
 
     public void Dispose()
@@ -80,5 +37,52 @@ class MemoryStreamProvider : Aspose.Html.IO.ICreateStreamProvider, System.IDispo
             ms.Dispose();
         }
         _streams.Clear();
+    }
+}
+
+public class Program
+{
+    public static void Main()
+    {
+        try
+        {
+            string inputPath = "sample.epub";
+            string outputDir = "output";
+
+            if (!Directory.Exists(outputDir))
+            {
+                Directory.CreateDirectory(outputDir);
+            }
+
+            using (Stream inputStream = File.OpenRead(inputPath))
+            {
+                var options = new Aspose.Html.Saving.ImageSaveOptions();
+                options.UseAntialiasing = true;
+                options.BackgroundColor = System.Drawing.Color.White;
+
+                var provider = new MemoryStreamProvider();
+
+                Aspose.Html.Converters.Converter.ConvertEPUB(inputStream, options, provider);
+
+                for (int i = 0; i < provider.Streams.Count; i++)
+                {
+                    var ms = provider.Streams[i];
+                    ms.Position = 0;
+                    string outputPath = Path.Combine(outputDir, $"page_{i + 1}.png");
+                    using (var fileStream = File.Create(outputPath))
+                    {
+                        ms.CopyTo(fileStream);
+                    }
+                }
+
+                provider.Dispose();
+            }
+
+            Console.WriteLine("EPUB conversion to PNG completed successfully.");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("Error: " + ex.Message);
+        }
     }
 }

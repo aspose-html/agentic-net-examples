@@ -9,17 +9,18 @@ class Program
         try
         {
             string outputPath = "output.html";
-            Aspose.Html.HTMLDocument doc = new Aspose.Html.HTMLDocument();
-            Aspose.Html.HTMLParagraphElement p = (Aspose.Html.HTMLParagraphElement)doc.CreateElement("p");
-            Aspose.Html.Dom.Text txt = doc.CreateTextNode("This is a paragraph.");
-            p.AppendChild(txt);
-            doc.Body.AppendChild(p);
+            var doc = new Aspose.Html.HTMLDocument();
+            var body = doc.Body;
+            var paragraph = (Aspose.Html.HTMLParagraphElement)doc.CreateElement("p");
+            var textNode = doc.CreateTextNode("Hello, Aspose.HTML!");
+            paragraph.AppendChild(textNode);
+            body.AppendChild(paragraph);
             doc.Save(outputPath);
-            Console.WriteLine("HTML document saved to " + outputPath);
+            Console.WriteLine($"HTML document saved to {outputPath}");
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

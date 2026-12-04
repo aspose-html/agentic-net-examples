@@ -2,23 +2,29 @@
 
 using System;
 
-class Program
+namespace Example
 {
-    static void Main()
+    class Program
     {
-        try
+        static void Main()
         {
-            string htmlContent = "<!DOCTYPE html><html><head><title>Sample</title></head><body><p>First paragraph</p><p>Second paragraph</p></body></html>";
-            var document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
-            var firstParagraph = document.QuerySelector("p:first-of-type");
-            firstParagraph.SetAttribute("style", "color:rgb(50,150,200); background-color:#e1f0fe;");
-            string outputPath = "output.html";
-            document.Save(outputPath);
-            Console.WriteLine($"HTML document saved to '{outputPath}'.");
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"Error: {ex.Message}");
+            try
+            {
+                string htmlContent = "<!DOCTYPE html><html><head><title>Sample</title></head><body><p>First paragraph</p><p>Second paragraph</p></body></html>";
+                var document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
+                var element = document.QuerySelector("p:first-of-type");
+                if (element != null)
+                {
+                    element.SetAttribute("style", "color:rgb(50,150,200); background-color:#e1f0fe;");
+                }
+                string outputPath = "output.html";
+                document.Save(outputPath);
+                System.Console.WriteLine("Document saved to " + outputPath);
+            }
+            catch (System.Exception ex)
+            {
+                System.Console.WriteLine("Error: " + ex.Message);
+            }
         }
     }
 }

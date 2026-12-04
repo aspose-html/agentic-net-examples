@@ -1,9 +1,6 @@
 // Render an EPUB document to PDF, preserving chapter hierarchy and table of contents.
 
 using System;
-using System.IO;
-using Aspose.Html.Saving;
-using Aspose.Html.Converters;
 
 class Program
 {
@@ -12,21 +9,21 @@ class Program
         try
         {
             string inputPath = "sample.epub";
-            string outputDirectory = "output";
-            Directory.CreateDirectory(outputDirectory);
-            string outputPath = Path.Combine(outputDirectory, "result.pdf");
+            string outputDir = "output";
+            System.IO.Directory.CreateDirectory(outputDir);
+            string outputPath = System.IO.Path.Combine(outputDir, "sample.pdf");
 
-            using (Stream epubStream = File.OpenRead(inputPath))
+            using (System.IO.Stream stream = System.IO.File.OpenRead(inputPath))
             {
-                PdfSaveOptions options = new PdfSaveOptions();
-                Aspose.Html.Converters.Converter.ConvertEPUB(epubStream, options, outputPath);
+                Aspose.Html.Saving.PdfSaveOptions options = new Aspose.Html.Saving.PdfSaveOptions();
+                Aspose.Html.Converters.Converter.ConvertEPUB(stream, options, outputPath);
             }
 
-            Console.WriteLine("EPUB has been successfully converted to PDF: " + outputPath);
+            System.Console.WriteLine("EPUB converted to PDF successfully: " + outputPath);
         }
-        catch (Exception ex)
+        catch (System.Exception ex)
         {
-            Console.WriteLine("An error occurred: " + ex.Message);
+            System.Console.WriteLine("Conversion failed: " + ex.Message);
         }
     }
 }

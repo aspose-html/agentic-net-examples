@@ -1,34 +1,42 @@
 // Load an HTML file, compress its whitespace, and write the minified version to disk.
 
-namespace AsposeHtmlMinifyExample
+using System;
+using System.IO;
+using System.Text.RegularExpressions;
+
+class Program
 {
-    class Program
+    static void Main()
     {
-        static void Main()
+        try
         {
-            try
+            string inputPath = "input.html";
+            string outputPath = "output.min.html";
+
+            // Create a sample input file if it does not exist
+            if (!File.Exists(inputPath))
             {
-                string inputPath = "input.html";
-                string outputPath = "output.min.html";
-
-                if (!System.IO.File.Exists(inputPath))
-                {
-                    string sampleHtml = "<!DOCTYPE html><html><head><title>Sample</title></head><body><h1>Hello World</h1>   <p>   This is a   sample.</p></body></html>";
-                    System.IO.File.WriteAllText(inputPath, sampleHtml);
-                }
-
-                Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(inputPath);
-
-                Aspose.Html.Saving.HTMLSaveOptions options = new Aspose.Html.Saving.HTMLSaveOptions();
-
-                document.Save(outputPath, options);
-
-                System.Console.WriteLine("HTML saved to: " + outputPath);
+                string sample = "<!DOCTYPE html>\n<html>\n<head>\n    <title>Sample</title>\n</head>\n<body>\n    <h1>   Hello   World   </h1>\n    <p>This   is   a   sample   paragraph.</p>\n</body>\n</html>";
+                File.WriteAllText(inputPath, sample);
             }
-            catch (System.Exception ex)
-            {
-                System.Console.WriteLine(ex.Message);
-            }
+
+            // Load the HTML file using Aspose.HTML
+            var document = new Aspose.Html.HTMLDocument(inputPath);
+
+            // Read the original HTML content
+            string htmlContent = File.ReadAllText(inputPath);
+
+            // Compress whitespace: replace sequences of whitespace with a single space and trim
+            string minified = Regex.Replace(htmlContent, @"\s+", " ").Trim();
+
+            // Write the minified HTML to disk
+            File.WriteAllText(outputPath, minified);
+
+            Console.WriteLine($"Minified HTML saved to: {outputPath}");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(ex.Message);
         }
     }
 }

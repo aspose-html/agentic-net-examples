@@ -1,6 +1,11 @@
 // Convert pixel dimensions to centimeters and use them to define table cell sizes in PDF output.
 
 using System;
+using System.IO;
+using Aspose.Html;
+using Aspose.Html.Rendering;
+using Aspose.Html.Rendering.Pdf;
+using Aspose.Html.Drawing;
 
 class Program
 {
@@ -9,37 +14,34 @@ class Program
         try
         {
             // Define pixel dimensions
-            double columnWidthPixels = 200.0;
-            double rowHeightPixels = 100.0;
+            double widthPixels = 200;
+            double heightPixels = 100;
             const double ppi = 96.0;
 
+            // Convert to inches
+            double widthInches = widthPixels / ppi;
+            double heightInches = heightPixels / ppi;
+
             // Convert to centimeters
-            double columnWidthCentimeters = columnWidthPixels / ppi * 2.54;
-            double rowHeightCentimeters = rowHeightPixels / ppi * 2.54;
+            double widthCentimeters = widthInches * 2.54;
+            double heightCentimeters = heightInches * 2.54;
 
             // Output conversion results
-            Console.WriteLine($"Column width: {columnWidthPixels}px = {columnWidthCentimeters:F2} cm");
-            Console.WriteLine($"Row height: {rowHeightPixels}px = {rowHeightCentimeters:F2} cm");
+            Console.WriteLine($"Width: {widthPixels}px = {widthCentimeters:F2} cm");
+            Console.WriteLine($"Height: {heightPixels}px = {heightCentimeters:F2} cm");
 
-            // Build HTML with a table using the converted sizes
+            // Build HTML with a table cell sized using the converted centimeters
             string htmlContent = $@"
-<!DOCTYPE html>
 <html>
 <head>
-    <meta charset='utf-8'>
-    <title>Table with Converted Sizes</title>
     <style>
         table {{ border-collapse: collapse; }}
-        td {{ border: 1px solid #000; text-align: center; }}
+        td {{ border: 1px solid #000; width: {widthCentimeters:F2}cm; height: {heightCentimeters:F2}cm; text-align: center; vertical-align: middle; }}
     </style>
 </head>
 <body>
     <table>
-        <tr>
-            <td style='width:{columnWidthCentimeters:F2}cm;height:{rowHeightCentimeters:F2}cm;'>
-                Cell Content
-            </td>
-        </tr>
+        <tr><td>Cell</td></tr>
     </table>
 </body>
 </html>";
@@ -47,30 +49,25 @@ class Program
             // Load HTML document from string
             var document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
 
-            // Set up PDF rendering options
-            var margin = new Aspose.Html.Drawing.Margin(
-                Aspose.Html.Drawing.Length.FromInches(1),
-                Aspose.Html.Drawing.Length.FromInches(1),
-                Aspose.Html.Drawing.Length.FromInches(1),
-                Aspose.Html.Drawing.Length.FromInches(1));
-
-            var options = new Aspose.Html.Rendering.Pdf.PdfRenderingOptions();
-            options.PageSetup.AnyPage = new Aspose.Html.Drawing.Page(
-                new Aspose.Html.Drawing.Size(
-                    Aspose.Html.Drawing.Length.FromInches(8.5),
-                    Aspose.Html.Drawing.Length.FromInches(11)),
-                margin);
+            // Set up PDF rendering options with a simple page setup
+            var pdfOptions = new Aspose.Html.Rendering.Pdf.PdfRenderingOptions();
+            var pageSize = new Aspose.Html.Drawing.Size(
+                Aspose.Html.Drawing.Length.FromInches(8),
+                Aspose.Html.Drawing.Length.FromInches(11));
+            var pageMargin = new Aspose.Html.Drawing.Margin(
+                Aspose.Html.Drawing.Unit.FromInches(0.5));
+            pdfOptions.PageSetup.AnyPage = new Aspose.Html.Drawing.Page(pageSize, pageMargin);
 
             // Define output PDF path
-            string outputPath = "TableOutput.pdf";
+            string outputPath = Path.Combine(Directory.GetCurrentDirectory(), "TableCellSize.pdf");
 
-            // Render to PDF
-            using (var device = new Aspose.Html.Rendering.Pdf.PdfDevice(options, outputPath))
+            // Render HTML to PDF
+            using (var pdfDevice = new Aspose.Html.Rendering.Pdf.PdfDevice(pdfOptions, outputPath))
             {
-                document.RenderTo(device);
+                new Aspose.Html.Rendering.HtmlRenderer().Render(pdfDevice, document);
             }
 
-            Console.WriteLine($"PDF generated successfully at: {outputPath}");
+            Console.WriteLine($"PDF generated at: {outputPath}");
         }
         catch (Exception ex)
         {

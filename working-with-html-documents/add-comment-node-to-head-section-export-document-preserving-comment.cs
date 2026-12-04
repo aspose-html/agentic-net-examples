@@ -12,37 +12,46 @@ class Program
     {
         try
         {
-            string inputPath = "sample.html";
+            string inputPath = "input.html";
             string outputPath = "output.html";
 
-            // Create a minimal HTML file if it does not exist
+            // Create a minimal sample HTML file if it does not exist
             if (!File.Exists(inputPath))
             {
-                File.WriteAllText(inputPath, "<!DOCTYPE html><html><head><title>Sample</title></head><body><p>Hello World</p></body></html>");
+                string sampleHtml = "<!DOCTYPE html><html><head><title>Sample</title></head><body><p>Hello World</p></body></html>";
+                File.WriteAllText(inputPath, sampleHtml);
             }
 
             // Load the HTML document
-            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(inputPath);
+            HTMLDocument document = new HTMLDocument(inputPath);
 
-            // Retrieve the <head> element
-            HTMLCollection headCollection = document.DocumentElement.GetElementsByTagName("head");
-            if (headCollection.Length == 0)
+            // Locate the <head> element
+            HTMLCollection heads = document.GetElementsByTagName("head");
+            if (heads.Length > 0)
             {
-                throw new InvalidOperationException("The document does not contain a <head> element.");
+                HTMLElement head = (HTMLElement)heads[0];
+
+                // Create a comment node
+                Node commentNode = document.CreateComment("Added comment");
+
+                // Insert the comment as the first child of <head>
+                if (head.FirstChild != null)
+                {
+                    head.InsertBefore(commentNode, head.FirstChild);
+                }
+                else
+                {
+                    head.AppendChild(commentNode);
+                }
             }
-            Aspose.Html.HTMLElement head = (Aspose.Html.HTMLElement)headCollection[0];
 
-            // Create a comment node and add it to the head
-            Aspose.Html.Dom.Comment commentNode = document.CreateComment(" This is a comment added to the head ");
-            head.AppendChild(commentNode);
-
-            // Save the modified document preserving the comment
+            // Save the modified document, preserving the comment
             document.Save(outputPath);
-            Console.WriteLine($"Document saved to '{outputPath}' with comment preserved.");
+            Console.WriteLine("Document saved to: " + outputPath);
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error: {ex.Message}");
+            Console.WriteLine("Error: " + ex.Message);
         }
     }
 }

@@ -8,45 +8,40 @@ class Program
     {
         try
         {
-            // Create configuration and enable script execution
-            Aspose.Html.Configuration config = new Aspose.Html.Configuration();
+            // Create configuration and enable script sandboxing
+            var config = new Aspose.Html.Configuration();
             config.Security |= Aspose.Html.Sandbox.Scripts;
 
-            // Set JavaScript timeout as a resource limit proxy
+            // Optional: limit JavaScript execution time
             var runtime = config.GetService<Aspose.Html.Services.IRuntimeService>();
             if (runtime != null)
             {
-                runtime.JavaScriptTimeout = System.TimeSpan.FromSeconds(5);
+                runtime.JavaScriptTimeout = TimeSpan.FromSeconds(5);
             }
 
-            // Sample HTML with many script blocks
-            string htmlContent = "<!DOCTYPE html><html><head><title>Test</title></head><body>";
-            for (int i = 0; i < 100; i++)
-            {
-                htmlContent += "<script>var arr = []; for (var j=0;j<1000;j++) {arr.push(j);} console.log('script " + i + "');</script>";
-            }
-            htmlContent += "</body></html>";
+            // Sample HTML with intensive scripts
+            string html = "<!DOCTYPE html><html><head>" +
+                          "<script>for(let i=0;i<1000000;i++){};</script>" +
+                          "<script>for(let i=0;i<1000000;i++){};</script>" +
+                          "</head><body><h1>Script‑Intensive Test</h1></body></html>";
 
-            // Record memory usage before loading
-            long memBefore = System.Diagnostics.Process.GetCurrentProcess().PrivateMemorySize64;
+            // Measure memory before loading
+            long memoryBefore = GC.GetTotalMemory(true);
 
-            // Load the document with the configured sandbox
-            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank", config))
+            // Load the document with sandbox configuration
+            using (var document = new Aspose.Html.HTMLDocument(html, "about:blank", config))
             {
-                // Access document content to ensure processing
                 string text = document.DocumentElement != null ? document.DocumentElement.TextContent : string.Empty;
-                System.Console.WriteLine("Document text length: " + text.Length);
+                Console.WriteLine(text);
             }
 
-            // Record memory usage after loading
-            long memAfter = System.Diagnostics.Process.GetCurrentProcess().PrivateMemorySize64;
-            System.Console.WriteLine("Memory before: " + memBefore);
-            System.Console.WriteLine("Memory after: " + memAfter);
-            System.Console.WriteLine("Memory delta: " + (memAfter - memBefore));
+            // Measure memory after loading
+            long memoryAfter = GC.GetTotalMemory(true);
+            Console.WriteLine($"Memory used: {memoryAfter - memoryBefore} bytes");
         }
-        catch (System.Exception ex)
+        catch (Exception ex)
         {
-            System.Console.WriteLine(ex.Message);
+            Console.WriteLine(ex.Message);
         }
     }
 }

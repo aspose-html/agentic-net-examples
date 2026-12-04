@@ -2,8 +2,7 @@
 
 using System;
 using System.IO;
-using Aspose.Html.Converters;
-using Aspose.Html.Loading;
+using System.Text.Json;
 
 class Program
 {
@@ -11,53 +10,62 @@ class Program
     {
         try
         {
-            // Prepare JSON data file
-            string jsonPath = "data.json";
-            string jsonContent = @"[
-    { ""Name"": ""Alice"", ""Age"": 30 },
-    { ""Name"": ""Bob"", ""Age"": 25 },
-    { ""Name"": ""Charlie"", ""Age"": 28 }
-]";
-            File.WriteAllText(jsonPath, jsonContent);
+            // JSON data to be embedded in the table
+            string jsonData = "[{\"Name\":\"Alice\",\"Age\":30},{\"Name\":\"Bob\",\"Age\":25}]";
 
-            // Prepare HTML template file
-            string templatePath = "template.html";
-            string templateContent = @"
-<!DOCTYPE html>
-<html>
-<head>
-    <meta charset=""utf-8"" />
-    <title>Data Table</title>
-</head>
-<body>
-    <h1>People</h1>
-    <table border=""1"">
-        <thead>
-            <tr><th>Name</th><th>Age</th></tr>
-        </thead>
-        <tbody>
-            {{#each this}}
-            <tr><td>{{Name}}</td><td>{{Age}}</td></tr>
-            {{/each}}
-        </tbody>
-    </table>
-</body>
-</html>";
-            File.WriteAllText(templatePath, templateContent);
+            // Basic HTML skeleton
+            string htmlTemplate = "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>Data Table</title></head><body><h1>Data Table</h1></body></html>";
 
-            // Load JSON data as template data
-            TemplateData templateData = new TemplateData(jsonPath);
+            // Create an HTML document from the inline content
+            var document = new Aspose.Html.HTMLDocument(htmlTemplate, "about:blank");
 
-            // Load options (default)
-            TemplateLoadOptions loadOptions = new TemplateLoadOptions();
+            // Create table element
+            var table = (Aspose.Html.HTMLTableElement)document.CreateElement("table");
 
-            // Output HTML file
+            // Create table header
+            var thead = (Aspose.Html.HTMLTableSectionElement)document.CreateElement("thead");
+            var headerRow = (Aspose.Html.HTMLTableRowElement)document.CreateElement("tr");
+
+            var thName = (Aspose.Html.HTMLTableCellElement)document.CreateElement("th");
+            thName.TextContent = "Name";
+            var thAge = (Aspose.Html.HTMLTableCellElement)document.CreateElement("th");
+            thAge.TextContent = "Age";
+
+            headerRow.AppendChild(thName);
+            headerRow.AppendChild(thAge);
+            thead.AppendChild(headerRow);
+            table.AppendChild(thead);
+
+            // Create table body
+            var tbody = (Aspose.Html.HTMLTableSectionElement)document.CreateElement("tbody");
+
+            // Parse JSON and populate rows
+            using var jsonDoc = JsonDocument.Parse(jsonData);
+            foreach (var item in jsonDoc.RootElement.EnumerateArray())
+            {
+                var row = (Aspose.Html.HTMLTableRowElement)document.CreateElement("tr");
+
+                var tdName = (Aspose.Html.HTMLTableCellElement)document.CreateElement("td");
+                tdName.TextContent = item.GetProperty("Name").GetString();
+
+                var tdAge = (Aspose.Html.HTMLTableCellElement)document.CreateElement("td");
+                tdAge.TextContent = item.GetProperty("Age").GetInt32().ToString();
+
+                row.AppendChild(tdName);
+                row.AppendChild(tdAge);
+                tbody.AppendChild(row);
+            }
+
+            table.AppendChild(tbody);
+
+            // Append the table to the document body
+            document.Body.AppendChild(table);
+
+            // Save the resulting HTML to a file
             string outputPath = "output.html";
+            document.Save(outputPath);
 
-            // Perform template conversion
-            Aspose.Html.Converters.Converter.ConvertTemplate(templatePath, templateData, loadOptions, outputPath);
-
-            Console.WriteLine($"HTML document generated at: {Path.GetFullPath(outputPath)}");
+            Console.WriteLine($"HTML document with data table saved to '{Path.GetFullPath(outputPath)}'.");
         }
         catch (Exception ex)
         {

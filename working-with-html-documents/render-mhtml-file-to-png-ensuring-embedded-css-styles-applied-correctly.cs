@@ -1,69 +1,43 @@
 // Render an MHTML file to PNG, ensuring embedded CSS styles are applied correctly.
 
-using System;
-using System.IO;
-using Aspose.Html.Saving;
-using Aspose.Html.Rendering.Image;
-
-class Program
+namespace Example
 {
-    static void Main()
+    class Program
     {
-        try
+        static void Main()
         {
-            // Define input and output paths
-            string inputPath = "sample.mhtml";
-            string outputPath = "output.png";
-
-            // Create a minimal MHTML file with embedded CSS if it does not exist
-            if (!File.Exists(inputPath))
+            try
             {
-                string mhtmlContent = 
-@"From: <Saved by WebKit>
-Subject: Sample MHTML
-Date: Thu, 1 Jan 1970 00:00:00 +0000
-MIME-Version: 1.0
-Content-Type: multipart/related; boundary=""----=_NextPart_000_0000_01D6C0A0.12345678""
+                string inputPath = "sample.mhtml";
+                string outputPath = "output.png";
 
-------=_NextPart_000_0000_01D6C0A0.12345678
-Content-Type: text/html; charset=""utf-8""
+                if (!System.IO.File.Exists(inputPath))
+                {
+                    string mhtmlContent = "From: <saved by Aspose.HTML>\r\n" +
+                                          "Subject: Sample MHTML\r\n" +
+                                          "MIME-Version: 1.0\r\n" +
+                                          "Content-Type: multipart/related; boundary=\"----=_NextPart_000_0000\"\r\n\r\n" +
+                                          "------=_NextPart_000_0000\r\n" +
+                                          "Content-Type: text/html; charset=\"utf-8\"\r\n" +
+                                          "Content-Transfer-Encoding: quoted-printable\r\n\r\n" +
+                                          "<!DOCTYPE html><html><head><style>body{background-color:#ffcc00;}</style></head><body><h1>Hello MHTML</h1></body></html>\r\n" +
+                                          "------=_NextPart_000_0000--";
+                    System.IO.File.WriteAllText(inputPath, mhtmlContent);
+                }
 
-<html>
-<head>
-    <style>
-        body { background-color: lightblue; font-family: Arial; }
-        h1 { color: darkblue; }
-    </style>
-</head>
-<body>
-    <h1>Hello, MHTML!</h1>
-</body>
-</html>
+                using (System.IO.Stream stream = System.IO.File.OpenRead(inputPath))
+                {
+                    Aspose.Html.Saving.ImageSaveOptions options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Png);
+                    options.UseAntialiasing = true;
+                    Aspose.Html.Converters.Converter.ConvertMHTML(stream, options, outputPath);
+                }
 
-------=_NextPart_000_0000_01D6C0A0.12345678--";
-                File.WriteAllText(inputPath, mhtmlContent);
+                System.Console.WriteLine("Conversion completed. Output saved to " + outputPath);
             }
-
-            // Open the MHTML file as a stream
-            using (FileStream stream = File.OpenRead(inputPath))
+            catch (System.Exception ex)
             {
-                // Set up image save options for PNG format
-                ImageSaveOptions options = new ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Png);
-                // Optional: configure rendering properties if needed
-                // options.UseAntialiasing = true;
-                // options.HorizontalResolution = 96;
-                // options.VerticalResolution = 96;
-
-                // Convert MHTML to PNG
-                Aspose.Html.Converters.Converter.ConvertMHTML(stream, options, outputPath);
+                System.Console.WriteLine("Error: " + ex.Message);
             }
-
-            Console.WriteLine($"MHTML has been successfully rendered to PNG: {outputPath}");
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine("An error occurred during conversion:");
-            Console.WriteLine(ex.Message);
         }
     }
 }

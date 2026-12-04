@@ -1,31 +1,45 @@
 // Use QuerySelectorAll to retrieve all <div> elements and apply a blue background style.
 
 using System;
+using System.IO;
+using Aspose.Html;
+using Aspose.Html.Collections;
+using Aspose.Html.Dom;
+using Aspose.Html.Dom;
 
 class Program
 {
-    static void Main()
+    static void Main(string[] args)
     {
         try
         {
-            string html = "<!DOCTYPE html><html><head><title>Test</title></head><body><div>First</div><div>Second</div></body></html>";
-            var document = new Aspose.Html.HTMLDocument(html, "about:blank");
+            // Sample HTML content with div elements
+            string htmlContent = "<!DOCTYPE html><html><head><title>Sample</title></head><body><div>First</div><p>Paragraph</p><div>Second</div></body></html>";
+
+            // Load the HTML document from the inline string
+            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
+
+            // Retrieve all <div> elements
             Aspose.Html.Collections.NodeList elements = document.QuerySelectorAll("div");
+
+            // Apply blue background to each <div>
             for (int i = 0; i < elements.Length; i++)
             {
-                var element = elements[i] as Aspose.Html.HTMLElement;
+                Aspose.Html.HTMLElement element = elements[i] as Aspose.Html.HTMLElement;
                 if (element != null)
                 {
                     element.Style.BackgroundColor = "blue";
                 }
             }
-            string outputPath = "output.html";
+
+            // Save the modified document
+            string outputPath = Path.Combine(Directory.GetCurrentDirectory(), "output.html");
             document.Save(outputPath);
-            Console.WriteLine($"Document saved to {outputPath}");
+            System.Console.WriteLine("Document saved to: " + outputPath);
         }
-        catch (Exception ex)
+        catch (System.Exception ex)
         {
-            Console.WriteLine($"Error: {ex.Message}");
+            System.Console.WriteLine("Error: " + ex.Message);
         }
     }
 }

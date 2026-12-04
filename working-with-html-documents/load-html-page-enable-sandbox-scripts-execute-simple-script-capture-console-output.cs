@@ -1,32 +1,25 @@
 // Load an HTML page, enable sandbox scripts, execute a simple script, and capture console output.
 
-using System;
-using System.IO;
-
 class Program
 {
     static void Main()
     {
         try
         {
-            string htmlContent = "<!DOCTYPE html><html><head><title>Test</title></head><body><script>document.body.innerHTML = 'Script executed';</script></body></html>";
-            string tempFile = Path.Combine(Path.GetTempPath(), "sample.html");
-            File.WriteAllText(tempFile, htmlContent);
-
+            string htmlContent = "<!DOCTYPE html><html><head><script>console.log('Hello from script');</script></head><body><h1>Test</h1></body></html>";
+            string tempFile = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "sample.html");
+            System.IO.File.WriteAllText(tempFile, htmlContent);
             Aspose.Html.Configuration configuration = new Aspose.Html.Configuration();
             configuration.Security |= Aspose.Html.Sandbox.Scripts;
-
             using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(tempFile, configuration))
             {
-                var bodyCollection = document.GetElementsByTagName("body");
-                Aspose.Html.HTMLElement body = (Aspose.Html.HTMLElement)bodyCollection[0];
-                string output = body != null ? body.InnerHTML : string.Empty;
-                Console.WriteLine(output);
+                string output = document.DocumentElement != null ? document.DocumentElement.OuterHTML : string.Empty;
+                System.Console.WriteLine(output);
             }
         }
-        catch (Exception ex)
+        catch (System.Exception ex)
         {
-            Console.WriteLine(ex.Message);
+            System.Console.WriteLine(ex.Message);
         }
     }
 }

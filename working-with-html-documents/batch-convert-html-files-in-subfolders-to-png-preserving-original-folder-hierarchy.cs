@@ -2,19 +2,16 @@
 
 using System;
 using System.IO;
-using Aspose.Html;
-using Aspose.Html.Saving;
-using Aspose.Html.Rendering.Image;
-using Aspose.Html.Converters;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
-            string inputFolder = "input";
-            string outputFolder = "output";
+            // Input and output root folders
+            string inputFolder = "InputHtml";
+            string outputFolder = "OutputPng";
 
             // Ensure output root exists
             Directory.CreateDirectory(outputFolder);
@@ -22,30 +19,28 @@ class Program
             // Get all HTML files recursively
             foreach (string htmlPath in Directory.GetFiles(inputFolder, "*.html", SearchOption.AllDirectories))
             {
-                // Compute relative path and corresponding output PNG path
+                // Compute relative path to preserve hierarchy
                 string relativePath = Path.GetRelativePath(inputFolder, htmlPath);
-                string outputPath = Path.Combine(outputFolder, Path.ChangeExtension(relativePath, ".png"));
+                string relativeDir = Path.GetDirectoryName(relativePath) ?? string.Empty;
 
-                // Ensure the output subdirectory exists
-                string outputDir = Path.GetDirectoryName(outputPath);
-                if (!string.IsNullOrEmpty(outputDir))
-                {
-                    Directory.CreateDirectory(outputDir);
-                }
+                // Create corresponding output subdirectory
+                string outputDir = Path.Combine(outputFolder, relativeDir);
+                Directory.CreateDirectory(outputDir);
+
+                // Build output PNG path
+                string outputPath = Path.Combine(outputDir, Path.GetFileNameWithoutExtension(htmlPath) + ".png");
 
                 // Load HTML document and convert to PNG
-                using (HTMLDocument document = new HTMLDocument(htmlPath))
+                using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlPath))
                 {
-                    ImageSaveOptions options = new ImageSaveOptions(ImageFormat.Png);
+                    Aspose.Html.Saving.ImageSaveOptions options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Png);
                     Aspose.Html.Converters.Converter.ConvertHTML(document, options, outputPath);
                 }
-
-                Console.WriteLine($"Converted: {htmlPath} -> {outputPath}");
             }
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error: {ex.Message}");
+            Console.WriteLine("Error: " + ex.Message);
         }
     }
 }

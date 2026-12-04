@@ -1,40 +1,45 @@
 // Create a style sheet file, reference it in the HTML head, and verify styles apply after rendering.
 
 using System;
+using System.IO;
 
-class Program
+public class Program
 {
-    static void Main()
+    public static void Main()
     {
         try
         {
-            // Define file paths
-            string currentDir = System.IO.Path.GetFullPath(System.IO.Directory.GetCurrentDirectory());
-            string cssPath = System.IO.Path.Combine(currentDir, "styles.css");
-            string htmlPath = System.IO.Path.Combine(currentDir, "sample.html");
-            string outputPath = System.IO.Path.Combine(currentDir, "output.png");
+            // Prepare working directory
+            string workDir = Path.Combine(Path.GetTempPath(), "AsposeHtmlStyleExample");
+            Directory.CreateDirectory(workDir);
 
-            // Create CSS file
-            string cssContent = "body { background-color: rgb(229, 243, 253); }";
-            System.IO.File.WriteAllText(cssPath, cssContent);
+            // Paths for CSS, HTML and output image
+            string cssPath = Path.Combine(workDir, "style.css");
+            string htmlPath = Path.Combine(workDir, "index.html");
+            string outputImagePath = Path.Combine(workDir, "output.png");
 
-            // Create HTML file that references the CSS file
-            string htmlContent = "<!DOCTYPE html><html><head><link rel=\"stylesheet\" href=\"styles.css\"></head><body><p>Hello, Aspose.HTML!</p></body></html>";
-            System.IO.File.WriteAllText(htmlPath, htmlContent);
+            // Write a simple style sheet
+            File.WriteAllText(cssPath, "body { background-color: rgb(229, 243, 253); }");
 
-            // Render HTML to an image to verify that the stylesheet is applied
+            // Write HTML that references the style sheet
+            string htmlContent = "<!DOCTYPE html><html><head><link rel=\"stylesheet\" href=\"style.css\" /></head><body><p>Hello, Aspose.HTML!</p></body></html>";
+            File.WriteAllText(htmlPath, htmlContent);
+
+            // Base URI for the document (folder containing the CSS file)
+            string baseUri = "file:///" + workDir.Replace("\\", "/") + "/";
+
+            // Load the HTML document with the base URI so the stylesheet can be resolved
+            var document = new Aspose.Html.HTMLDocument(htmlContent, baseUri);
+
+            // Render the document to a PNG image
             var imageOptions = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Png);
-            Aspose.Html.Converters.Converter.ConvertHTML(
-                new Aspose.Html.Url(htmlPath),
-                null,
-                imageOptions,
-                outputPath);
+            Aspose.Html.Converters.Converter.ConvertHTML(htmlContent, baseUri, imageOptions, outputImagePath);
 
-            System.Console.WriteLine("Rendering completed. Output saved to: " + outputPath);
+            Console.WriteLine("Rendered image saved to: " + outputImagePath);
         }
-        catch (System.Exception ex)
+        catch (Exception ex)
         {
-            System.Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine("Error: " + ex.Message);
         }
     }
 }

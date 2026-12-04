@@ -1,50 +1,46 @@
 // Batch convert a collection of SVG files to PDF, preserving vector fidelity for printing.
 
 using System;
-using System.IO;
-using Aspose.Html.Saving;
-using Aspose.Html.Converters;
-using Aspose.Html.Drawing;
 
-class Program
+public class Program
 {
-    static void Main()
+    public static void Main()
     {
         try
         {
             string inputFolder = "InputSvgs";
             string outputFolder = "OutputPdfs";
 
-            if (!Directory.Exists(inputFolder))
-                Directory.CreateDirectory(inputFolder);
-            if (!Directory.Exists(outputFolder))
-                Directory.CreateDirectory(outputFolder);
+            if (!System.IO.Directory.Exists(inputFolder))
+                System.IO.Directory.CreateDirectory(inputFolder);
+            if (!System.IO.Directory.Exists(outputFolder))
+                System.IO.Directory.CreateDirectory(outputFolder);
 
-            // Create a minimal SVG file if none exist
-            string[] existingSvgs = Directory.GetFiles(inputFolder, "*.svg", SearchOption.TopDirectoryOnly);
+            // Ensure at least one SVG file exists for demonstration
+            string[] existingSvgs = System.IO.Directory.GetFiles(inputFolder, "*.svg", System.IO.SearchOption.TopDirectoryOnly);
             if (existingSvgs.Length == 0)
             {
-                string sampleSvgPath = Path.Combine(inputFolder, "sample.svg");
-                string svgContent = @"<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><rect width='200' height='200' fill='red'/></svg>";
-                File.WriteAllText(sampleSvgPath, svgContent);
+                string sampleSvgPath = System.IO.Path.Combine(inputFolder, "sample.svg");
+                string sampleSvgContent = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200\" height=\"200\"><rect width=\"200\" height=\"200\" fill=\"blue\"/></svg>";
+                System.IO.File.WriteAllText(sampleSvgPath, sampleSvgContent);
             }
 
-            string[] svgFiles = Directory.GetFiles(inputFolder, "*.svg", SearchOption.TopDirectoryOnly);
+            string[] svgFiles = System.IO.Directory.GetFiles(inputFolder, "*.svg", System.IO.SearchOption.TopDirectoryOnly);
             foreach (string svgPath in svgFiles)
             {
-                string fileName = Path.GetFileNameWithoutExtension(svgPath);
-                string pdfPath = Path.Combine(outputFolder, fileName + ".pdf");
+                string fileName = System.IO.Path.GetFileNameWithoutExtension(svgPath);
+                string pdfPath = System.IO.Path.Combine(outputFolder, fileName + ".pdf");
 
-                PdfSaveOptions options = new PdfSaveOptions();
-                options.PageSetup.AnyPage = new Page(options.PageSetup.AnyPage.Size, new Margin(0, 0, 0, 0));
+                Aspose.Html.Saving.PdfSaveOptions options = new Aspose.Html.Saving.PdfSaveOptions();
+                options.PageSetup.AnyPage = new Aspose.Html.Drawing.Page(options.PageSetup.AnyPage.Size, new Aspose.Html.Drawing.Margin(0, 0, 0, 0));
 
                 Aspose.Html.Converters.Converter.ConvertSVG(svgPath, options, pdfPath);
-                Console.WriteLine($"Converted '{svgPath}' to '{pdfPath}'.");
+                System.Console.WriteLine($"Converted '{svgPath}' to '{pdfPath}'.");
             }
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
+            System.Console.Error.WriteLine($"Error: {ex.Message}");
         }
     }
 }

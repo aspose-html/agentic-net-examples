@@ -1,63 +1,51 @@
 // Batch process HTML files, apply a watermark div overlay, and save each modified file.
 
-using System;
-using System.IO;
-using Aspose.Html;
-using Aspose.Html.Dom;
-using Aspose.Html.Saving;
-using Aspose.Html.Rendering.Image;
-using Aspose.Html.Converters;
-
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
             // Define output directory
-            string outputDir = Path.Combine(Directory.GetCurrentDirectory(), "output");
-            Directory.CreateDirectory(outputDir);
+            string outputDir = System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "output");
+            System.IO.Directory.CreateDirectory(outputDir);
 
-            // Define input HTML files
-            string[] inputs = new string[] { "input1.html", "input2.html" };
+            // Input HTML files (create sample files if they do not exist)
+            string[] inputs = new string[] { "sample1.html", "sample2.html" };
+            string sampleContent = "<!DOCTYPE html><html><head><title>Sample</title></head><body><p>Hello World</p></body></html>";
 
-            // Create minimal sample input files if they do not exist
             for (int i = 0; i < inputs.Length; i++)
             {
-                if (!File.Exists(inputs[i]))
+                if (!System.IO.File.Exists(inputs[i]))
                 {
-                    string sampleHtml = "<!DOCTYPE html><html><head><title>Sample</title></head><body><h1>Sample Content " + (i + 1) + "</h1></body></html>";
-                    File.WriteAllText(inputs[i], sampleHtml);
+                    System.IO.File.WriteAllText(inputs[i], sampleContent);
                 }
             }
 
-            // Process each HTML file
+            // Process each file
             for (int i = 0; i < inputs.Length; i++)
             {
-                using (HTMLDocument document = new HTMLDocument(inputs[i]))
+                using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(inputs[i]))
                 {
-                    // Create watermark element
-                    Element div = document.CreateElement("div");
-                    div.SetAttribute("style", "position:fixed; top:10px; left:10px; color:red; font-size:36px; pointer-events:none; opacity:0.5;");
+                    // Create watermark div
+                    Aspose.Html.Dom.Element div = document.CreateElement("div");
+                    div.SetAttribute("style", "position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;color:red;font-size:48px;opacity:0.3;display:flex;align-items:center;justify-content:center;");
                     div.TextContent = "Watermark";
+
+                    // Append watermark to body
                     document.Body.AppendChild(div);
 
-                    // Prepare image save options (JPEG)
-                    ImageSaveOptions options = new ImageSaveOptions(ImageFormat.Jpeg);
-
-                    // Define output image path
-                    string outputPath = Path.Combine(outputDir, string.Format("output_{0}.jpg", i));
-
-                    // Convert HTML to JPEG image
-                    Aspose.Html.Converters.Converter.ConvertHTML(document, options, outputPath);
+                    // Save modified HTML
+                    string outputPath = System.IO.Path.Combine(outputDir, System.IO.Path.GetFileName(inputs[i]));
+                    document.Save(outputPath);
                 }
             }
 
-            Console.WriteLine("Processing completed. Images saved to: " + outputDir);
+            System.Console.WriteLine("Processing completed. Modified files are saved in: " + outputDir);
         }
-        catch (Exception ex)
+        catch (System.Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
+            System.Console.WriteLine("Error: " + ex.Message);
         }
     }
 }

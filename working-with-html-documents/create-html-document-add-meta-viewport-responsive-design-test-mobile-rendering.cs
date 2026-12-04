@@ -8,38 +8,39 @@ class Program
     {
         try
         {
-            // Inline HTML content with a placeholder body
-            string htmlContent = "<!DOCTYPE html><html><head></head><body><h1>Hello Mobile</h1></body></html>";
+            // Inline HTML content with a simple body
+            string htmlContent = "<!DOCTYPE html><html><head><title>Responsive Test</title></head><body><h1>Hello, mobile!</h1></body></html>";
 
-            // Create HTML document from string (base URI is required)
+            // Create HTML document from content
             Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
 
             // Create meta viewport element
-            Aspose.Html.Dom.Element metaViewport = document.CreateElement("meta");
-            metaViewport.SetAttribute("name", "viewport");
-            metaViewport.SetAttribute("content", "width=device-width, initial-scale=1");
+            Aspose.Html.HTMLElement meta = (Aspose.Html.HTMLElement)document.CreateElement("meta");
+            meta.SetAttribute("name", "viewport");
+            meta.SetAttribute("content", "width=device-width, initial-scale=1.0");
 
-            // Append meta to the body (Head property is not available)
-            document.Body.AppendChild(metaViewport);
+            // Append meta to <head>
+            Aspose.Html.HTMLElement head = (Aspose.Html.HTMLElement)document.GetElementsByTagName("head")[0];
+            head.AppendChild(meta);
 
-            // Define output image path
-            string outputPath = "mobile_render.jpg";
-
-            // Configure image rendering options
+            // Set up image rendering options (JPEG)
             Aspose.Html.Rendering.Image.ImageRenderingOptions options = new Aspose.Html.Rendering.Image.ImageRenderingOptions(Aspose.Html.Rendering.Image.ImageFormat.Jpeg);
             options.UseAntialiasing = false;
             options.VerticalResolution = Aspose.Html.Drawing.Resolution.FromDotsPerInch(96);
             options.HorizontalResolution = Aspose.Html.Drawing.Resolution.FromDotsPerInch(96);
 
-            // Render the document to an image file
+            // Output path for the rendered image
+            string outputPath = "mobile_render.jpg";
+
+            // Create image device and render
             Aspose.Html.Rendering.Image.ImageDevice device = new Aspose.Html.Rendering.Image.ImageDevice(options, outputPath);
             document.RenderTo(device);
 
-            Console.WriteLine($"Rendered image saved to: {outputPath}");
+            Console.WriteLine("Rendering completed. Image saved to: " + outputPath);
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error: {ex.Message}");
+            Console.WriteLine("Error: " + ex.Message);
         }
     }
 }

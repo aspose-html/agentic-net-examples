@@ -2,39 +2,29 @@
 
 using System;
 
-class Program
+namespace Example
 {
-    static void Main()
+    class Program
     {
-        try
+        static void Main()
         {
-            string html = "<html><body><p>First paragraph</p><p>Target paragraph with keyword</p></body></html>";
-            var document = new Aspose.Html.HTMLDocument(html, "about:blank");
-
-            Aspose.Html.Collections.HTMLCollection paragraphs = document.GetElementsByTagName("p");
-            Aspose.Html.HTMLElement target = null;
-            for (int i = 0; i < paragraphs.Length; i++)
+            try
             {
-                var elem = paragraphs[i] as Aspose.Html.HTMLElement;
-                if (elem != null && elem.TextContent != null && elem.TextContent.Contains("keyword"))
+                string htmlContent = "<html><body><p>First paragraph</p><p>Target paragraph</p></body></html>";
+                var document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
+                Aspose.Html.Dom.Element paragraph = document.QuerySelector("p");
+                if (paragraph != null)
                 {
-                    target = elem;
-                    break;
+                    paragraph.SetAttribute("style", "color: rgb(255,0,0);");
                 }
+                string outputPath = "output.html";
+                document.Save(outputPath);
+                Console.WriteLine("Document saved to " + outputPath);
             }
-
-            if (target != null)
+            catch (Exception ex)
             {
-                target.SetAttribute("style", "color:rgb(50,150,200);");
+                Console.WriteLine("Error: " + ex.Message);
             }
-
-            string outputPath = "output.html";
-            document.Save(outputPath);
-            Console.WriteLine($"Document saved to {outputPath}");
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

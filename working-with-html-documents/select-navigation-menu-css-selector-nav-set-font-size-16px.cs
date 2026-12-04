@@ -1,7 +1,7 @@
 // Select the navigation menu using CSS selector "#nav" and set its font size to 16px.
 
 using System;
-using Aspose.Html;
+using System.IO;
 
 class Program
 {
@@ -9,38 +9,17 @@ class Program
     {
         try
         {
-            // Sample HTML content with a navigation menu
-            string htmlContent = @"
-                <html>
-                    <head><title>Sample</title></head>
-                    <body>
-                        <nav id='nav'>
-                            <ul>
-                                <li>Home</li>
-                                <li>About</li>
-                                <li>Contact</li>
-                            </ul>
-                        </nav>
-                    </body>
-                </html>";
-
-            // Load the HTML content into a document (base URI is not needed for this example)
-            using (HTMLDocument document = new HTMLDocument(htmlContent, "about:blank"))
+            string html = "<html><body><nav id=\"nav\">Menu</nav></body></html>";
+            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(html, "about:blank"))
             {
-                // Select the navigation element by CSS selector "#nav"
-                Aspose.Html.Dom.Element navElement = document.QuerySelector("#nav");
+                var navElement = document.QuerySelector("#nav");
                 if (navElement != null)
                 {
-                    // Set its font size to 16px via the style attribute
                     navElement.SetAttribute("style", "font-size:16px;");
                 }
 
-                // Define output path
-                string outputPath = "output.html";
-
-                // Save the modified document
-                document.Save(outputPath, new Aspose.Html.Saving.HTMLSaveOptions());
-
+                string outputPath = Path.Combine(Directory.GetCurrentDirectory(), "output.html");
+                document.Save(outputPath);
                 Console.WriteLine($"Modified HTML saved to: {outputPath}");
             }
         }
