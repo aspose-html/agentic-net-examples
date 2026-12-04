@@ -1,8 +1,8 @@
 // Create a console application that watches a directory and converts new Markdown files to JPEG automatically.
 
 using System;
-using System.IO;
 using System.Collections.Generic;
+using System.IO;
 using System.Threading;
 using Aspose.Html.Converters;
 using Aspose.Html.Saving;
@@ -10,29 +10,33 @@ using Aspose.Html.Rendering.Image;
 
 class Program
 {
-    static void Main()
+    static void Main(string[] args)
     {
         try
         {
+            // Define input and output folders
             string inputFolder = Path.Combine(Directory.GetCurrentDirectory(), "MarkdownInput");
             string outputFolder = Path.Combine(Directory.GetCurrentDirectory(), "JpegOutput");
 
+            // Ensure directories exist
             Directory.CreateDirectory(inputFolder);
             Directory.CreateDirectory(outputFolder);
 
-            // Create a sample markdown file
+            // Create a sample markdown file (if none exists)
             string samplePath = Path.Combine(inputFolder, "sample.md");
             if (!File.Exists(samplePath))
             {
-                File.WriteAllText(samplePath, "# Sample Markdown\n\nThis is a **test** markdown file.");
+                string sampleContent = "# Sample Markdown\n\nThis is a **test** markdown file.";
+                File.WriteAllText(samplePath, sampleContent);
             }
 
+            // Track processed files
             HashSet<string> processedFiles = new HashSet<string>();
 
+            // Poll a fixed number of times
             for (int i = 0; i < 5; i++)
             {
-                string[] markdownFiles = Directory.GetFiles(inputFolder, "*.md");
-                foreach (string mdPath in markdownFiles)
+                foreach (string mdPath in Directory.GetFiles(inputFolder, "*.md"))
                 {
                     if (processedFiles.Contains(mdPath))
                         continue;
@@ -40,7 +44,7 @@ class Program
                     // Convert Markdown to HTMLDocument
                     Aspose.Html.HTMLDocument document = Aspose.Html.Converters.Converter.ConvertMarkdown(mdPath);
 
-                    // Set up JPEG save options
+                    // Prepare image save options
                     ImageSaveOptions options = new ImageSaveOptions(ImageFormat.Jpeg);
 
                     // Determine output JPEG path
@@ -52,8 +56,11 @@ class Program
 
                     // Mark as processed
                     processedFiles.Add(mdPath);
+
+                    Console.WriteLine($"Converted '{mdPath}' to JPEG at '{outputPath}'.");
                 }
 
+                // Wait before next poll
                 Thread.Sleep(200);
             }
         }

@@ -9,18 +9,30 @@ class Program
     {
         try
         {
-            string htmlContent = "<html><body><h1>Hello World</h1><p>This is a sample HTML.</p></body></html>";
+            // Sample HTML content
+            string htmlContent = "<html><body><h1>Hello World</h1><p>This is a sample.</p></body></html>";
             string baseUri = "about:blank";
+
+            // Options for Markdown conversion
             Aspose.Html.Saving.MarkdownSaveOptions options = new Aspose.Html.Saving.MarkdownSaveOptions();
+
+            // Temporary file for conversion output
             string tempPath = Path.GetTempFileName();
 
+            // Convert HTML to Markdown, output to temporary file
             Aspose.Html.Converters.Converter.ConvertHTML(htmlContent, baseUri, options, tempPath);
 
+            // Read the generated Markdown
             string markdown = File.ReadAllText(tempPath);
-            File.Delete(tempPath);
 
+            // Define final output path
             string outputPath = "output.md";
+
+            // Save Markdown to final file
             File.WriteAllText(outputPath, markdown);
+
+            // Delete temporary file
+            File.Delete(tempPath);
 
             Console.WriteLine($"Markdown saved to {outputPath}");
         }

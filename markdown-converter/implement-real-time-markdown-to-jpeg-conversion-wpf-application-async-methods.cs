@@ -6,33 +6,39 @@ using System.Threading.Tasks;
 
 class Program
 {
-    static async Task Main()
+    static async Task Main(string[] args)
     {
         try
         {
-            // Define input and output paths
+            // Define input markdown file and output JPEG path
             string sourcePath = "sample.md";
             string savePath = "output.jpg";
 
             // Sample markdown content
-            string code = "# Sample Title\n\nThis is a **markdown** document.";
+            string markdown = "# Hello World\nThis is a **markdown** sample converted to JPEG.";
 
             // Write markdown content to file
-            await File.WriteAllTextAsync(sourcePath, code);
+            File.WriteAllText(sourcePath, markdown);
 
-            // Convert markdown file to HTMLDocument
-            Aspose.Html.HTMLDocument document = Aspose.Html.Converters.Converter.ConvertMarkdown(sourcePath);
+            // Convert markdown to HTMLDocument asynchronously
+            Aspose.Html.HTMLDocument document = await Task.Run(() =>
+                Aspose.Html.Converters.Converter.ConvertMarkdown(sourcePath));
 
             // Configure image save options for JPEG
-            Aspose.Html.Saving.ImageSaveOptions options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Jpeg);
+            var options = new Aspose.Html.Saving.ImageSaveOptions(
+                Aspose.Html.Rendering.Image.ImageFormat.Jpeg);
             options.UseAntialiasing = true;
             options.HorizontalResolution = 300;
             options.VerticalResolution = 300;
 
-            // Perform conversion to JPEG (wrapped in Task.Run for async behavior)
-            await Task.Run(() => Aspose.Html.Converters.Converter.ConvertHTML(document, options, savePath));
+            // Convert HTMLDocument to JPEG asynchronously
+            await Task.Run(() =>
+                Aspose.Html.Converters.Converter.ConvertHTML(document, options, savePath));
 
-            Console.WriteLine($"Markdown successfully converted to JPEG: {savePath}");
+            // Clean up
+            document.Dispose();
+
+            Console.WriteLine($"Markdown has been converted to JPEG successfully: {Path.GetFullPath(savePath)}");
         }
         catch (Exception ex)
         {

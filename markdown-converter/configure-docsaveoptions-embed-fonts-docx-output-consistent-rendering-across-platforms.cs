@@ -1,31 +1,29 @@
 // Configure DocSaveOptions to embed fonts in the DOCX output for consistent rendering across platforms.
 
 using System;
-using System.IO;
-using Aspose.Html.Saving;
-using Aspose.Html.Converters;
-using Aspose.Html.Rendering.Doc;
 
-class Program
+public class Program
 {
-    static void Main()
+    public static void Main()
     {
         try
         {
             string sourcePath = "sample.html";
-            if (!File.Exists(sourcePath))
-            {
-                File.WriteAllText(sourcePath, "<!DOCTYPE html><html><head><title>Sample</title></head><body><p>Hello, World!</p></body></html>");
-            }
-
             string outputPath = "output.docx";
 
-            DocSaveOptions options = new DocSaveOptions();
-            options.FontEmbeddingRule = FontEmbeddingRule.Full;
+            if (!System.IO.File.Exists(sourcePath))
+            {
+                string htmlContent = "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>Sample</title></head><body><p>Hello, World!</p></body></html>";
+                System.IO.File.WriteAllText(sourcePath, htmlContent);
+            }
+
+            Aspose.Html.Saving.DocSaveOptions options = new Aspose.Html.Saving.DocSaveOptions();
+            options.FontEmbeddingRule = Aspose.Html.Rendering.Doc.FontEmbeddingRule.Full;
+            options.DocumentFormat = Aspose.Html.Rendering.Doc.DocumentFormat.DOCX;
 
             Aspose.Html.Converters.Converter.ConvertHTML(sourcePath, options, outputPath);
 
-            Console.WriteLine("Conversion completed successfully.");
+            Console.WriteLine("Conversion completed successfully. Output saved to " + outputPath);
         }
         catch (Exception ex)
         {

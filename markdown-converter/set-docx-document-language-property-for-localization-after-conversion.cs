@@ -2,8 +2,6 @@
 
 using System;
 using System.IO;
-using Aspose.Html.Converters;
-using Aspose.Html.Saving;
 
 class Program
 {
@@ -11,24 +9,29 @@ class Program
     {
         try
         {
+            // Prepare a minimal HTML input file
             string inputPath = "sample.html";
-            string outputPath = "output.docx";
-
             if (!File.Exists(inputPath))
             {
-                File.WriteAllText(inputPath, "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>Sample</title></head><body><p>Hello, World!</p></body></html>");
+                File.WriteAllText(inputPath, "<!DOCTYPE html><html><head><title>Sample</title></head><body><p>Hello, World!</p></body></html>");
             }
 
-            DocSaveOptions saveOptions = new DocSaveOptions();
-            // The DocSaveOptions.Language property is not available in the API, so it is omitted.
+            // Define output DOCX path
+            string outputPath = "output.docx";
 
+            // Create DOCX save options
+            Aspose.Html.Saving.DocSaveOptions saveOptions = new Aspose.Html.Saving.DocSaveOptions();
+            // Note: DocSaveOptions does not expose a Language property in the current API,
+            // so setting the document language is not supported directly via this class.
+
+            // Convert HTML to DOCX
             Aspose.Html.Converters.Converter.ConvertHTML(inputPath, saveOptions, outputPath);
 
-            Console.WriteLine("Conversion completed successfully. Output saved to: " + outputPath);
+            Console.WriteLine("Conversion completed successfully. Output file: " + outputPath);
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine("An error occurred: " + ex.Message);
         }
     }
 }

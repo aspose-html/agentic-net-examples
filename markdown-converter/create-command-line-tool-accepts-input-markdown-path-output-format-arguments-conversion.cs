@@ -9,79 +9,86 @@ class Program
     {
         try
         {
-            // Default values
-            string sourcePath = "sample.md";
-            string outputFormat = "html";
-            string outputPath = "output.html";
+            // Determine input markdown path and desired output format
+            string sourcePath = args.Length > 0 ? args[0] : "sample.md";
+            string format = args.Length > 1 ? args[1].ToLowerInvariant() : "html";
 
-            // Parse command‑line arguments if provided
-            if (args.Length >= 1)
-                sourcePath = args[0];
-            if (args.Length >= 2)
-                outputFormat = args[1].ToLowerInvariant();
-            if (args.Length >= 3)
-                outputPath = args[2];
-
-            // Ensure the markdown file exists; create a minimal one if missing
+            // Ensure the markdown file exists; create a minimal one if needed
             if (!File.Exists(sourcePath))
             {
-                string sampleContent = "# Sample Markdown\r\n\r\nThis is a *sample* markdown file.";
+                string sampleContent = "### Hello, World!\r\n[Visit Aspose](https://products.aspose.app/html/family)";
                 File.WriteAllText(sourcePath, sampleContent);
+                Console.WriteLine($"Created sample markdown file at '{sourcePath}'.");
             }
 
-            // Convert Markdown to temporary HTML file
-            string tempHtmlPath = Path.ChangeExtension(Path.GetTempFileName(), ".html");
-            Aspose.Html.Converters.Converter.ConvertMarkdown(sourcePath, tempHtmlPath);
-
-            // Perform final conversion based on requested format
-            switch (outputFormat)
+            // Prepare output path based on format
+            string outputDirectory = Path.GetDirectoryName(Path.GetFullPath(sourcePath)) ?? Directory.GetCurrentDirectory();
+            string outputFileName = Path.GetFileNameWithoutExtension(sourcePath);
+            string outputExtension = format switch
             {
-                case "html":
-                    // Simply copy the temporary HTML to the desired output path
-                    File.Copy(tempHtmlPath, outputPath, true);
-                    break;
+                "pdf" => ".pdf",
+                "png" => ".png",
+                "jpg" => ".jpg",
+                "jpeg" => ".jpeg",
+                "docx" => ".docx",
+                "txt" => ".txt",
+                _ => ".html"
+            };
+            string outputPath = Path.Combine(outputDirectory, outputFileName + outputExtension);
 
-                case "pdf":
-                    {
-                        var options = new Aspose.Html.Saving.PdfSaveOptions();
-                        Aspose.Html.Converters.Converter.ConvertHTML(tempHtmlPath, options, outputPath);
-                        break;
-                    }
-
-                case "png":
-                case "jpg":
-                case "jpeg":
-                case "gif":
-                case "bmp":
-                case "tiff":
-                    {
-                        var options = new Aspose.Html.Saving.ImageSaveOptions();
-                        // Set the appropriate image format
-                        if (outputFormat == "png")
-                            options.Format = Aspose.Html.Rendering.Image.ImageFormat.Png;
-                        else if (outputFormat == "jpg" || outputFormat == "jpeg")
-                            options.Format = Aspose.Html.Rendering.Image.ImageFormat.Jpeg;
-                        else if (outputFormat == "gif")
-                            options.Format = Aspose.Html.Rendering.Image.ImageFormat.Gif;
-                        else if (outputFormat == "bmp")
-                            options.Format = Aspose.Html.Rendering.Image.ImageFormat.Bmp;
-                        else if (outputFormat == "tiff")
-                            options.Format = Aspose.Html.Rendering.Image.ImageFormat.Tiff;
-
-                        Aspose.Html.Converters.Converter.ConvertHTML(tempHtmlPath, options, outputPath);
-                        break;
-                    }
-
-                default:
-                    Console.WriteLine($"Unsupported output format: {outputFormat}");
-                    break;
+            // Perform conversion based on requested format
+            if (format == "html")
+            {
+                // Direct markdown-to-HTML conversion
+                Aspose.Html.Converters.Converter.ConvertMarkdown(sourcePath, outputPath);
+                Console.WriteLine($"Markdown converted to HTML at '{outputPath}'.");
             }
+            else
+            {
+                // Convert markdown to HTMLDocument first
+                using var document = Aspose.Html.Converters.Converter.ConvertMarkdown(sourcePath);
 
-            // Clean up temporary file
-            if (File.Exists(tempHtmlPath))
-                File.Delete(tempHtmlPath);
+                switch (format)
+                {
+                    case "pdf":
+                        var pdfOptions = new Aspose.Html.Saving.PdfSaveOptions();
+                        Aspose.Html.Converters.Converter.ConvertHTML(document, pdfOptions, outputPath);
+                        Console.WriteLine($"Markdown converted to PDF at '{outputPath}'.");
+                        break;
 
-            Console.WriteLine($"Conversion completed. Output saved to: {outputPath}");
+                    case "png":
+                    case "jpg":
+                    case "jpeg":
+                        var imgFormat = format switch
+                        {
+                            "png" => Aspose.Html.Rendering.Image.ImageFormat.Png,
+                            "jpg" => Aspose.Html.Rendering.Image.ImageFormat.Jpeg,
+                            "jpeg" => Aspose.Html.Rendering.Image.ImageFormat.Jpeg,
+                            _ => Aspose.Html.Rendering.Image.ImageFormat.Png
+                        };
+                        var imageOptions = new Aspose.Html.Saving.ImageSaveOptions(imgFormat);
+                        Aspose.Html.Converters.Converter.ConvertHTML(document, imageOptions, outputPath);
+                        Console.WriteLine($"Markdown converted to image at '{outputPath}'.");
+                        break;
+
+                    case "docx":
+                        var docOptions = new Aspose.Html.Saving.DocSaveOptions();
+                        docOptions.DocumentFormat = Aspose.Html.Rendering.Doc.DocumentFormat.DOCX;
+                        Aspose.Html.Converters.Converter.ConvertHTML(document, docOptions, outputPath);
+                        Console.WriteLine($"Markdown converted to DOCX at '{outputPath}'.");
+                        break;
+
+                    case "txt":
+                        var textOptions = new Aspose.Html.Saving.TextSaveOptions();
+                        Aspose.Html.Converters.Converter.ConvertHTML(document, textOptions, outputPath);
+                        Console.WriteLine($"Markdown converted to plain text at '{outputPath}'.");
+                        break;
+
+                    default:
+                        Console.WriteLine($"Unsupported format '{format}'. Supported formats: html, pdf, png, jpg, jpeg, docx, txt.");
+                        break;
+                }
+            }
         }
         catch (Exception ex)
         {
