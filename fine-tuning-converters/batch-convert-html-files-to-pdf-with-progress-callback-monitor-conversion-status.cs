@@ -1,48 +1,59 @@
 // Batch convert HTML files to PDF with a progress callback to monitor conversion status.
 
-namespace BatchHtmlToPdf
+using System;
+using System.IO;
+using Aspose.Html;
+using Aspose.Html.Saving;
+using Aspose.Html.Converters;
+
+class Program
 {
-    class Program
+    static void Main()
     {
-        static void Main()
+        try
+        {
+            string inputFolder = Path.Combine(Directory.GetCurrentDirectory(), "InputHtml");
+            string outputFolder = Path.Combine(Directory.GetCurrentDirectory(), "OutputPdf");
+
+            Directory.CreateDirectory(inputFolder);
+            Directory.CreateDirectory(outputFolder);
+
+            // Create a minimal sample HTML file if none exist
+            string[] existingHtml = Directory.GetFiles(inputFolder, "*.html");
+            if (existingHtml.Length == 0)
+            {
+                string samplePath = Path.Combine(inputFolder, "sample.html");
+                File.WriteAllText(samplePath, "<!DOCTYPE html><html><head><title>Sample</title></head><body><h1>Hello, Aspose.HTML!</h1></body></html>");
+            }
+
+            ConvertHtmlFilesInFolder(inputFolder, outputFolder);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("Unhandled error: " + ex.Message);
+        }
+    }
+
+    static void ConvertHtmlFilesInFolder(string inputFolder, string outputFolder)
+    {
+        foreach (string htmlPath in Directory.GetFiles(inputFolder, "*.html"))
         {
             try
             {
-                string inputFolder = "InputHtml";
-                string outputFolder = "OutputPdf";
-                System.IO.Directory.CreateDirectory(inputFolder);
-                System.IO.Directory.CreateDirectory(outputFolder);
-                var existingFiles = System.IO.Directory.GetFiles(inputFolder, "*.html");
-                if (existingFiles.Length == 0)
+                using (HTMLDocument document = new HTMLDocument(htmlPath))
                 {
-                    string samplePath = System.IO.Path.Combine(inputFolder, "sample.html");
-                    string sampleContent = "<!DOCTYPE html><html><head><title>Sample</title></head><body><h1>Hello, Aspose.HTML!</h1></body></html>";
-                    System.IO.File.WriteAllText(samplePath, sampleContent);
-                }
-                ConvertHtmlFilesInFolder(inputFolder, outputFolder);
-            }
-            catch (System.Exception ex)
-            {
-                System.Console.WriteLine("Error: " + ex.Message);
-            }
-        }
+                    PdfSaveOptions options = new PdfSaveOptions();
 
-        static void ConvertHtmlFilesInFolder(string inputFolder, string outputFolder)
-        {
-            string[] files = System.IO.Directory.GetFiles(inputFolder, "*.html");
-            int total = files.Length;
-            for (int i = 0; i < total; i++)
-            {
-                string htmlPath = files[i];
-                System.Console.WriteLine($"Converting ({i + 1}/{total}): {System.IO.Path.GetFileName(htmlPath)}");
-                using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlPath))
-                {
-                    Aspose.Html.Saving.PdfSaveOptions options = new Aspose.Html.Saving.PdfSaveOptions();
-                    string pdfFileName = System.IO.Path.ChangeExtension(System.IO.Path.GetFileName(htmlPath), ".pdf");
-                    string pdfPath = System.IO.Path.Combine(outputFolder, pdfFileName);
-                    Aspose.Html.Converters.Converter.ConvertHTML(document, options, pdfPath);
+                    string pdfFileName = Path.GetFileNameWithoutExtension(htmlPath) + ".pdf";
+                    string pdfFullPath = Path.Combine(outputFolder, pdfFileName);
+
+                    Aspose.Html.Converters.Converter.ConvertHTML(document, options, pdfFullPath);
+                    Console.WriteLine($"Converted: {htmlPath} -> {pdfFullPath}");
                 }
-                System.Console.WriteLine("Done.");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error converting {htmlPath}: {ex.Message}");
             }
         }
     }

@@ -1,6 +1,9 @@
 // Batch convert mixed HTML and MHTML files to flattened PDFs using a loop with shared PdfSaveOptions.
 
 using System;
+using System.IO;
+using Aspose.Html.Saving;
+using Aspose.Html.Rendering.Pdf;
 
 class Program
 {
@@ -8,53 +11,61 @@ class Program
     {
         try
         {
-            string inputFolder = "InputFiles";
-            string outputFolder = "OutputFiles";
-            System.IO.Directory.CreateDirectory(inputFolder);
-            System.IO.Directory.CreateDirectory(outputFolder);
-
-            string htmlPath = System.IO.Path.Combine(inputFolder, "sample.html");
-            if (!System.IO.File.Exists(htmlPath))
+            // Input files (mix of HTML and MHTML)
+            string[] sourceFiles = new string[]
             {
-                System.IO.File.WriteAllText(htmlPath, "<html><body><h1>Hello HTML</h1></body></html>");
-            }
+                "sample1.html",
+                "sample2.mhtml"
+            };
 
-            string mhtmlPath = System.IO.Path.Combine(inputFolder, "sample.mhtml");
-            if (!System.IO.File.Exists(mhtmlPath))
+            // Ensure sample input files exist (create minimal placeholders if needed)
+            foreach (var path in sourceFiles)
             {
-                string mhtmlContent = "From: <Saved by WebKit>\r\nSubject: sample\r\nMIME-Version: 1.0\r\nContent-Type: multipart/related; boundary=\"----=_NextPart_000_0000\"\r\n\r\n------=_NextPart_000_0000\r\nContent-Type: text/html; charset=\"utf-8\"\r\nContent-Transfer-Encoding: quoted-printable\r\n\r\n<html><body><h1>Hello MHTML</h1></body></html>\r\n------=_NextPart_000_0000--";
-                System.IO.File.WriteAllText(mhtmlPath, mhtmlContent);
-            }
-
-            Aspose.Html.Saving.PdfSaveOptions pdfOptions = new Aspose.Html.Saving.PdfSaveOptions();
-            pdfOptions.FormFieldBehaviour = Aspose.Html.Rendering.Pdf.FormFieldBehaviour.Flattened;
-
-            string[] files = System.IO.Directory.GetFiles(inputFolder);
-            foreach (string file in files)
-            {
-                string ext = System.IO.Path.GetExtension(file).ToLowerInvariant();
-                string outputPath = System.IO.Path.Combine(outputFolder, System.IO.Path.GetFileNameWithoutExtension(file) + ".pdf");
-                if (ext == ".mhtml")
+                if (!File.Exists(path))
                 {
-                    using (System.IO.Stream stream = System.IO.File.OpenRead(file))
+                    if (path.EndsWith(".html", StringComparison.OrdinalIgnoreCase))
                     {
-                        Aspose.Html.Converters.Converter.ConvertMHTML(stream, pdfOptions, outputPath);
+                        File.WriteAllText(path, "<!DOCTYPE html><html><body><h1>Sample HTML</h1></body></html>");
                     }
+                    else if (path.EndsWith(".mhtml", StringComparison.OrdinalIgnoreCase))
+                    {
+                        // Minimal MHTML content (single part with HTML)
+                        File.WriteAllText(path, "From: <Saved by Aspose.HTML>\nSubject: Sample MHTML\nMIME-Version: 1.0\nContent-Type: multipart/related; boundary=\"----=_NextPart_000_0000\"\n\n------=_NextPart_000_0000\nContent-Type: text/html; charset=\"utf-8\"\nContent-Transfer-Encoding: quoted-printable\n\n<!DOCTYPE html><html><body><h1>Sample MHTML</h1></body></html>\n------=_NextPart_000_0000--");
+                    }
+                }
+            }
+
+            // Output directory
+            string outputDir = "output";
+            Directory.CreateDirectory(outputDir);
+
+            // Shared PDF save options with flattened form fields
+            PdfSaveOptions pdfOptions = new PdfSaveOptions
+            {
+                FormFieldBehaviour = FormFieldBehaviour.Flattened
+            };
+
+            // Batch conversion loop
+            foreach (string sourcePath in sourceFiles)
+            {
+                string fileNameWithoutExt = Path.GetFileNameWithoutExtension(sourcePath);
+                string resultPath = Path.Combine(outputDir, fileNameWithoutExt + ".pdf");
+
+                if (sourcePath.EndsWith(".mhtml", StringComparison.OrdinalIgnoreCase))
+                {
+                    Aspose.Html.Converters.Converter.ConvertMHTML(sourcePath, pdfOptions, resultPath);
                 }
                 else
                 {
-                    using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(file))
-                    {
-                        Aspose.Html.Converters.Converter.ConvertHTML(document, pdfOptions, outputPath);
-                    }
+                    Aspose.Html.Converters.Converter.ConvertHTML(sourcePath, pdfOptions, resultPath);
                 }
-            }
 
-            Console.WriteLine("Conversion completed.");
+                Console.WriteLine($"Converted '{sourcePath}' to '{resultPath}'.");
+            }
         }
-        catch (System.Exception ex)
+        catch (Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine("An error occurred: " + ex.Message);
         }
     }
 }
