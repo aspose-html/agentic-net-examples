@@ -2,7 +2,8 @@
 
 using System;
 using Aspose.Html;
-using Aspose.Html.Rendering.Pdf;
+using Aspose.Html.Saving;
+using Aspose.Html.Converters;
 
 class Program
 {
@@ -10,17 +11,26 @@ class Program
     {
         try
         {
-            string htmlContent = "<html><body><h1>Hello, PDF!</h1><img src='https://via.placeholder.com/150' /></body></html>";
+            // Sample HTML content
+            string htmlContent = "<!DOCTYPE html><html><head><title>Sample</title></head><body><h1>Hello, Aspose.HTML!</h1><p>This PDF is generated from HTML.</p></body></html>";
+            // Base URI for the HTML document (required for inline content)
             Aspose.Html.Url baseUri = new Aspose.Html.Url("about:blank");
+
+            // Load HTML into a document
             Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, baseUri);
 
-            Aspose.Html.Rendering.Pdf.PdfRenderingOptions renderOptions = new Aspose.Html.Rendering.Pdf.PdfRenderingOptions();
-            renderOptions.JpegQuality = 80; // balance file size and quality
+            // Configure PDF save options
+            Aspose.Html.Saving.PdfSaveOptions options = new Aspose.Html.Saving.PdfSaveOptions();
+            // Adjust JPEG quality to balance file size and quality (CompressionLevel is not available)
+            options.JpegQuality = 80;
 
-            Aspose.Html.Rendering.Pdf.PdfDevice device = new Aspose.Html.Rendering.Pdf.PdfDevice(renderOptions, "output.pdf");
-            document.RenderTo(device);
+            // Output PDF path
+            string outputPath = "output.pdf";
 
-            Console.WriteLine("PDF generated successfully.");
+            // Convert HTML to PDF
+            Aspose.Html.Converters.Converter.ConvertHTML(document, options, outputPath);
+
+            Console.WriteLine("PDF successfully created at: " + outputPath);
         }
         catch (Exception ex)
         {

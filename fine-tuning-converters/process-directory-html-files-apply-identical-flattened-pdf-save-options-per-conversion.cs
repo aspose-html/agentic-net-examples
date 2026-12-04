@@ -2,37 +2,39 @@
 
 using System;
 
-class Program
+namespace Example
 {
-    static void Main(string[] args)
+    class Program
     {
-        try
+        static void Main()
         {
-            string inputFolder = "InputHtml";
-            string outputFolder = "OutputPdf";
-
-            System.IO.Directory.CreateDirectory(inputFolder);
-            System.IO.Directory.CreateDirectory(outputFolder);
-
-            foreach (string htmlPath in System.IO.Directory.GetFiles(inputFolder, "*.html"))
+            try
             {
-                using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlPath))
+                string inputFolder = "InputHtml";
+                string outputFolder = "OutputPdf";
+
+                System.IO.Directory.CreateDirectory(inputFolder);
+                System.IO.Directory.CreateDirectory(outputFolder);
+
+                foreach (string htmlPath in System.IO.Directory.GetFiles(inputFolder, "*.html"))
                 {
-                    Aspose.Html.Saving.PdfSaveOptions options = new Aspose.Html.Saving.PdfSaveOptions
+                    using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlPath))
                     {
-                        FormFieldBehaviour = Aspose.Html.Rendering.Pdf.FormFieldBehaviour.Flattened
-                    };
+                        Aspose.Html.Saving.PdfSaveOptions options = new Aspose.Html.Saving.PdfSaveOptions();
+                        options.FormFieldBehaviour = Aspose.Html.Rendering.Pdf.FormFieldBehaviour.Flattened;
 
-                    string outputPath = System.IO.Path.Combine(outputFolder,
-                        System.IO.Path.GetFileNameWithoutExtension(htmlPath) + ".pdf");
+                        string outputPath = System.IO.Path.Combine(
+                            outputFolder,
+                            System.IO.Path.GetFileNameWithoutExtension(htmlPath) + ".pdf");
 
-                    Aspose.Html.Converters.Converter.ConvertHTML(document, options, outputPath);
+                        Aspose.Html.Converters.Converter.ConvertHTML(document, options, outputPath);
+                    }
                 }
             }
-        }
-        catch (System.Exception ex)
-        {
-            System.Console.WriteLine(ex.Message);
+            catch (System.Exception ex)
+            {
+                System.Console.WriteLine(ex.Message);
+            }
         }
     }
 }

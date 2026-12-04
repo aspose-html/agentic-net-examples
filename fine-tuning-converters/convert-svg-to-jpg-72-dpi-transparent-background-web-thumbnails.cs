@@ -2,11 +2,6 @@
 
 using System;
 using System.IO;
-using System.Drawing;
-using Aspose.Html.Dom.Svg;
-using Aspose.Html.Saving;
-using Aspose.Html.Rendering.Image;
-using Aspose.Html.Converters;
 
 class Program
 {
@@ -14,17 +9,14 @@ class Program
     {
         try
         {
-            // Input SVG file path
+            // Define input and output paths
             string svgPath = "sample.svg";
-            // Output JPEG file path
-            string outputPath = "thumbnail.jpg";
+            string jpgPath = "thumbnail.jpg";
 
             // Create a minimal SVG file if it does not exist
             if (!File.Exists(svgPath))
             {
-                string svgContent = @"<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'>
-    <rect width='200' height='200' fill='red' />
-</svg>";
+                string svgContent = "<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><circle cx='50' cy='50' r='40' fill='red' /></svg>";
                 File.WriteAllText(svgPath, svgContent);
             }
 
@@ -38,14 +30,15 @@ class Program
             options.VerticalResolution = 72;
             options.BackgroundColor = System.Drawing.Color.Transparent;
 
-            // Convert SVG to JPEG
-            Aspose.Html.Converters.Converter.ConvertSVG(document, options, outputPath);
+            // Convert SVG to JPG
+            Aspose.Html.Converters.Converter.ConvertSVG(document, options, jpgPath);
 
-            Console.WriteLine($"SVG has been successfully converted to JPEG at '{outputPath}'.");
+            Console.WriteLine($"SVG has been converted to JPG successfully: {jpgPath}");
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error: {ex.Message}");
+            Console.WriteLine("An error occurred during conversion:");
+            Console.WriteLine(ex.Message);
         }
     }
 }

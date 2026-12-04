@@ -1,12 +1,10 @@
 // Render HTML to PDF with custom background color set to light gray for subtle visual effect.
 
 using System;
-using System.IO;
-using System.Drawing;
 
 class Program
 {
-    static void Main()
+    static void Main(string[] args)
     {
         try
         {
@@ -15,17 +13,15 @@ class Program
 
             Aspose.Html.Saving.PdfSaveOptions options = new Aspose.Html.Saving.PdfSaveOptions();
             options.BackgroundColor = System.Drawing.Color.LightGray;
-            options.HorizontalResolution = 300;
-            options.VerticalResolution = 300;
 
             string outputPath = "output.pdf";
             Aspose.Html.Converters.Converter.ConvertHTML(document, options, outputPath);
 
-            Console.WriteLine("PDF generated at: " + Path.GetFullPath(outputPath));
+            Console.WriteLine("PDF saved to " + outputPath);
         }
-        catch (Exception ex)
+        catch (System.Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine(ex.Message);
         }
     }
 }

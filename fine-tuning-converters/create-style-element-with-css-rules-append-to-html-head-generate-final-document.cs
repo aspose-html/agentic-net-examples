@@ -1,43 +1,47 @@
 // Create a <style> element with CSS rules, append it to the HTML head, and generate the final document.
 
-namespace Example
+using System;
+
+class Program
 {
-    class Program
+    static void Main()
     {
-        static void Main(string[] args)
+        try
         {
-            try
+            // Create a simple HTML document from inline content
+            string htmlContent = "<!DOCTYPE html><html><head></head><body><p>Hello, World!</p></body></html>";
+            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
+
+            // Create a <style> element
+            Aspose.Html.HTMLStyleElement styleElement = (Aspose.Html.HTMLStyleElement)document.CreateElement("style");
+
+            // Define CSS rules
+            string css = "p { color: red; font-weight: bold; }";
+
+            // Add CSS text to the style element
+            Aspose.Html.Dom.Text textNode = document.CreateTextNode(css);
+            styleElement.AppendChild(textNode);
+
+            // Locate or create the <head> element
+            Aspose.Html.HTMLElement head = document.QuerySelector("head") as Aspose.Html.HTMLElement;
+            if (head == null)
             {
-                // Create a new HTML document
-                Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument();
-
-                // Create a <style> element and add CSS rules
-                Aspose.Html.HTMLStyleElement styleElement = (Aspose.Html.HTMLStyleElement)document.CreateElement("style");
-                string css = "body { background-color: #f0f0f0; } p { color: red; }";
-                Aspose.Html.Dom.Text textNode = document.CreateTextNode(css);
-                styleElement.AppendChild(textNode);
-
-                // Get the <head> element; create it if it does not exist
-                Aspose.Html.HTMLElement head = document.QuerySelector("head") as Aspose.Html.HTMLElement;
-                if (head == null)
-                {
-                    head = (Aspose.Html.HTMLElement)document.CreateElement("head");
-                    document.DocumentElement.InsertBefore(head, document.Body);
-                }
-
-                // Append the <style> element to the <head>
-                head.AppendChild(styleElement);
-
-                // Save the final document
-                string outputPath = "output.html";
-                document.Save(outputPath);
-
-                System.Console.WriteLine("HTML document saved to " + outputPath);
+                head = (Aspose.Html.HTMLElement)document.CreateElement("head");
+                document.DocumentElement.InsertBefore(head, document.Body);
             }
-            catch (System.Exception ex)
-            {
-                System.Console.WriteLine("Error: " + ex.Message);
-            }
+
+            // Append the style element to the head
+            head.AppendChild(styleElement);
+
+            // Save the modified document
+            string outputPath = "output.html";
+            document.Save(outputPath);
+
+            Console.WriteLine("Document saved to: " + outputPath);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("Error: " + ex.Message);
         }
     }
 }

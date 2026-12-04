@@ -1,7 +1,6 @@
 // Load an HTML file, set PdfSaveOptions.FormFieldBehaviour to Flattened, and convert to static PDF.
 
 using System;
-using System.IO;
 
 class Program
 {
@@ -9,25 +8,24 @@ class Program
     {
         try
         {
-            string sourcePath = "input.html";
-            string resultPath = "output.pdf";
-
-            if (!File.Exists(sourcePath))
+            string sourcePath = "sample.html";
+            if (!System.IO.File.Exists(sourcePath))
             {
-                File.WriteAllText(sourcePath, "<!DOCTYPE html><html><body><form><input type='text' name='field' value='test'></form></body></html>");
+                System.IO.File.WriteAllText(sourcePath, "<!DOCTYPE html><html><body><form><input type='text' name='field' value='test'></form></body></html>");
             }
 
             Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(sourcePath);
-            Aspose.Html.Saving.PdfSaveOptions options = new Aspose.Html.Saving.PdfSaveOptions
-            {
-                FormFieldBehaviour = Aspose.Html.Rendering.Pdf.FormFieldBehaviour.Flattened
-            };
+            Aspose.Html.Saving.PdfSaveOptions options = new Aspose.Html.Saving.PdfSaveOptions();
+            options.FormFieldBehaviour = Aspose.Html.Rendering.Pdf.FormFieldBehaviour.Flattened;
+
+            string resultPath = "output.pdf";
             Aspose.Html.Converters.Converter.ConvertHTML(document, options, resultPath);
-            Console.WriteLine("Conversion completed successfully.");
+
+            Console.WriteLine("PDF saved to " + resultPath);
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error: {ex.Message}");
+            Console.WriteLine("Error: " + ex.Message);
         }
     }
 }

@@ -9,30 +9,28 @@ class Program
     {
         try
         {
-            // Prepare input folder and files
-            string inputFolder = Path.Combine(Directory.GetCurrentDirectory(), "input");
-            Directory.CreateDirectory(inputFolder);
+            string baseDir = Directory.GetCurrentDirectory();
+            string cssFile = Path.Combine(baseDir, "style.css");
+            string htmlFile = Path.Combine(baseDir, "sample.html");
+            string outputPdf = Path.Combine(baseDir, "output.pdf");
 
-            string cssFile = Path.Combine(inputFolder, "style.css");
+            // Create sample CSS file
             File.WriteAllText(cssFile, "body { background-color: lightblue; } h1 { color: darkred; }");
 
-            string htmlFile = Path.Combine(inputFolder, "sample.html");
-            string htmlContent = "<!DOCTYPE html><html><head><link rel=\"stylesheet\" href=\"style.css\"/></head><body><h1>Hello Aspose HTML</h1><p>This PDF includes external CSS.</p></body></html>";
+            // Create sample HTML that links the external CSS
+            string htmlContent = "<!DOCTYPE html><html><head><link rel=\"stylesheet\" href=\"style.css\"></head><body><h1>Hello World</h1></body></html>";
             File.WriteAllText(htmlFile, htmlContent);
 
-            // Load HTML document (file path constructor)
+            // Load the HTML document (file path ensures linked resources are resolved)
             Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlFile);
 
-            // Define output PDF path
-            string outputPdf = Path.Combine(Directory.GetCurrentDirectory(), "output.pdf");
-
-            // Render HTML to PDF, embedding linked CSS
+            // Render the document to PDF; linked CSS files are embedded by default
             using (Aspose.Html.Rendering.Pdf.PdfDevice device = new Aspose.Html.Rendering.Pdf.PdfDevice(outputPdf))
             {
-                document.RenderTo(device);
+                new Aspose.Html.Rendering.HtmlRenderer().Render(device, document);
             }
 
-            Console.WriteLine("PDF generated successfully at: " + outputPdf);
+            Console.WriteLine("PDF generated at: " + outputPdf);
         }
         catch (Exception ex)
         {
