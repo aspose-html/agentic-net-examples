@@ -2,37 +2,40 @@
 
 using System;
 using System.IO;
+using System.Linq;
 
-namespace AsposeHtmlExample
+class Program
 {
-    class Program
+    static void Main()
     {
-        static void Main()
+        try
         {
-            try
-            {
-                string htmlContent = "<!DOCTYPE html><html><head></head><body></body></html>";
-                var document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
+            // Sample HTML content
+            string htmlContent = "<!DOCTYPE html><html><head></head><body></body></html>";
+            // Load the HTML document from the string
+            var document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
 
-                Aspose.Html.Dom.Element style = document.CreateElement("style");
-                style.TextContent = "body { background-color: rgb(229, 243, 253) }";
+            // Get the <body> element and remove any existing background-color style
+            var body = (Aspose.Html.HTMLElement)document.GetElementsByTagName("body")[0];
+            body.Style.RemoveProperty("background-color");
 
-                var headCollection = (Aspose.Html.Collections.HTMLCollection)document.GetElementsByTagName("head");
-                if (headCollection.Length > 0)
-                {
-                    Aspose.Html.Dom.Element head = (Aspose.Html.Dom.Element)headCollection[0];
-                    head.AppendChild(style);
-                }
+            // Create a <style> element with the internal CSS rule
+            Aspose.Html.Dom.Element style = document.CreateElement("style");
+            style.TextContent = "body { background-color: rgb(229, 243, 253) }";
 
-                string outputPath = Path.Combine(Directory.GetCurrentDirectory(), "output.html");
-                document.Save(outputPath);
+            // Append the <style> element to the <head>
+            var head = (Aspose.Html.HTMLElement)document.GetElementsByTagName("head")[0];
+            head.AppendChild(style);
 
-                Console.WriteLine($"Document saved to: {outputPath}");
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Error: {ex.Message}");
-            }
+            // Save the modified document
+            string outputPath = Path.Combine(Directory.GetCurrentDirectory(), "output.html");
+            document.Save(outputPath);
+
+            Console.WriteLine($"Document saved to: {outputPath}");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

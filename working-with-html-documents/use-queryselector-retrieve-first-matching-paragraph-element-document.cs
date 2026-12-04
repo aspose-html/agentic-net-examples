@@ -6,9 +6,9 @@ public class Program
     {
         try
         {
-            string html = "<!DOCTYPE html><html><head><title>Sample</title></head><body><p>Hello World</p><p>Second paragraph</p></body></html>";
-            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(html, "about:blank");
-            Aspose.Html.Dom.Element element = document.QuerySelector("p");
+            string html = "<html><body><p>Hello World</p></body></html>";
+            var document = new Aspose.Html.HTMLDocument(html, "about:blank");
+            var element = document.QuerySelector("p");
             if (element != null)
             {
                 element.SetAttribute("style", "color:rgb(50,150,200); background-color:#e1f0fe;");

@@ -4,12 +4,12 @@ using System;
 
 class Program
 {
-    static void Main()
+    static void Main(string[] args)
     {
         try
         {
-            string htmlContent = "<html><body><div class='highlight'>Hello</div><p class='highlight'>World</p></body></html>";
-            var document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
+            string htmlContent = "<html><head><style>.highlight {padding:5px;}</style></head><body><div class='highlight'>Item 1</div><p class='highlight'>Paragraph</p></body></html>";
+            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
 
             Aspose.Html.Collections.NodeList elements = document.QuerySelectorAll(".highlight");
             foreach (Aspose.Html.HTMLElement element in elements)
@@ -20,7 +20,7 @@ class Program
 
             string outputPath = "output.html";
             document.Save(outputPath);
-            Console.WriteLine($"Document saved to {outputPath}");
+            Console.WriteLine($"Document saved to '{outputPath}'.");
         }
         catch (Exception ex)
         {

@@ -4,7 +4,7 @@ using System;
 using System.IO;
 using Aspose.Html;
 using Aspose.Html.Dom;
-using Aspose.Html;
+using Aspose.Html.Collections;
 
 class Program
 {
@@ -15,10 +15,9 @@ class Program
             string inputPath = "input.html";
             string outputPath = "output.html";
 
-            // Create a minimal sample HTML file if it does not exist
             if (!File.Exists(inputPath))
             {
-                string sampleHtml = "<html><body><p>This is <i>italic</i> text and another <i>example</i>.</p></body></html>";
+                string sampleHtml = "<html><body><p>Hello <i>world</i>! This is a <i>test</i>.</p></body></html>";
                 File.WriteAllText(inputPath, sampleHtml);
             }
 
@@ -26,36 +25,28 @@ class Program
             using (var document = new Aspose.Html.HTMLDocument(inputPath))
             {
                 // Get all <i> elements
-                var iElements = document.GetElementsByTagName("i");
+                HTMLCollection iElements = document.GetElementsByTagName("i");
 
-                // Iterate backwards to safely replace elements
+                // Iterate backwards to safely replace nodes
                 for (int idx = iElements.Length - 1; idx >= 0; idx--)
                 {
                     Element iElement = iElements[idx];
-                    HTMLElement iHtmlElement = iElement as HTMLElement;
 
                     // Create a new <em> element
-                    Element emElement = document.CreateElement("em");
-                    HTMLElement emHtmlElement = emElement as HTMLElement;
+                    HTMLElement emElement = (HTMLElement)document.CreateElement("em");
 
-                    // Transfer inner HTML from <i> to <em>
-                    if (iHtmlElement != null && emHtmlElement != null)
-                    {
-                        emHtmlElement.InnerHTML = iHtmlElement.InnerHTML;
-                    }
+                    // Copy inner HTML from the <i> element
+                    emElement.InnerHTML = ((HTMLElement)iElement).InnerHTML;
 
                     // Replace the <i> element with the new <em> element
-                    if (iElement.ParentNode != null)
-                    {
-                        iElement.ParentNode.ReplaceChild(emElement, iElement);
-                    }
+                    iElement.ParentNode.ReplaceChild(emElement, iElement);
                 }
 
                 // Save the modified document
                 document.Save(outputPath);
             }
 
-            Console.WriteLine("HTML file processed and saved to: " + outputPath);
+            Console.WriteLine("HTML file processed successfully. Output saved to: " + outputPath);
         }
         catch (Exception ex)
         {

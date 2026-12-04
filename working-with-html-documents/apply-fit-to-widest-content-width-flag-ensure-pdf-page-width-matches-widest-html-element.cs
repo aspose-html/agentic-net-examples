@@ -21,11 +21,11 @@ class Program
 <html>
 <head>
     <style>
-        .wide { width: 1200px; background-color: lightblue; }
+        .wide { width: 1200px; height: 200px; background-color: #4CAF50; }
     </style>
 </head>
 <body>
-    <div class='wide'>This div is very wide to test FitToContentWidth.</div>
+    <div class='wide'>This div is very wide.</div>
 </body>
 </html>";
                 File.WriteAllText(htmlPath, htmlContent);
@@ -34,7 +34,7 @@ class Program
             // Load the HTML document
             Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlPath);
 
-            // Configure PDF rendering options with FitToContentWidth
+            // Configure PDF rendering options to fit the page width to the widest content
             Aspose.Html.Rendering.Pdf.PdfRenderingOptions options = new Aspose.Html.Rendering.Pdf.PdfRenderingOptions();
             options.PageSetup.PageLayoutOptions = Aspose.Html.Rendering.PageLayoutOptions.FitToContentWidth;
 
@@ -42,12 +42,11 @@ class Program
             Aspose.Html.Rendering.Pdf.PdfDevice device = new Aspose.Html.Rendering.Pdf.PdfDevice(options, pdfPath);
             document.RenderTo(device);
 
-            Console.WriteLine($"PDF successfully generated at: {Path.GetFullPath(pdfPath)}");
+            Console.WriteLine("PDF generated successfully at: " + Path.GetFullPath(pdfPath));
         }
         catch (Exception ex)
         {
-            Console.WriteLine("An error occurred:");
-            Console.WriteLine(ex.Message);
+            Console.WriteLine("An error occurred: " + ex.Message);
         }
     }
 }

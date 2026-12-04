@@ -1,20 +1,22 @@
 // Create an HTML document, embed a video element with controls, and export to HTML preserving playback.
 
+using System;
+
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
-            string htmlContent = "<!DOCTYPE html><html><head><meta charset=\"UTF-8\"><title>Video Example</title></head><body><video controls width=\"640\" height=\"360\"><source src=\"sample.mp4\" type=\"video/mp4\">Your browser does not support the video tag.</video></body></html>";
+            string htmlContent = "<!DOCTYPE html><html><head><meta charset=\"UTF-8\"><title>Video Example</title></head><body><video controls width=\"640\" height=\"360\" src=\"https://example.com/sample.mp4\"></video></body></html>";
             Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
             string outputPath = "video_example.html";
             document.Save(outputPath);
-            System.Console.WriteLine("HTML document saved to " + outputPath);
+            Console.WriteLine("HTML with video saved to: " + outputPath);
         }
-        catch (System.Exception ex)
+        catch (Exception ex)
         {
-            System.Console.WriteLine(ex.Message);
+            Console.WriteLine(ex.Message);
         }
     }
 }

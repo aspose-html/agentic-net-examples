@@ -10,26 +10,23 @@ class Program
         {
             string inputPath = "sample.html";
 
-            // Create a minimal HTML file if it does not exist
             if (!System.IO.File.Exists(inputPath))
             {
-                System.IO.File.WriteAllText(inputPath,
-                    "<html><head><title>Sample</title></head><body><p>Hello, World!</p></body></html>");
+                System.IO.File.WriteAllText(
+                    inputPath,
+                    "<!DOCTYPE html><html><head><title>Sample</title></head><body><p>Hello World</p></body></html>"
+                );
             }
 
-            // Load the HTML document from disk
             Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(inputPath);
-
-            // Access the <body> element and change its background color
-            Aspose.Html.HTMLElement body = (Aspose.Html.HTMLElement)document.GetElementsByTagName("body")[0];
-            body.Style.BackgroundColor = "lightblue";
-
-            // Overwrite the original file with the modified document
+            document.Body.Style.BackgroundColor = "lightblue";
             document.Save(inputPath);
+
+            Console.WriteLine("Background color changed and file saved.");
         }
         catch (System.Exception ex)
         {
-            System.Console.WriteLine(ex.Message);
+            Console.WriteLine(ex.Message);
         }
     }
 }

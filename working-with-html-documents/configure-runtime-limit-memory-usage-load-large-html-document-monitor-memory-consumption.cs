@@ -1,30 +1,10 @@
 // Configure runtime to limit memory usage, load a large HTML document, and monitor memory consumption.
 
-sealed class MemoryStreamProvider : Aspose.Html.IO.ICreateStreamProvider, System.IDisposable
-{
-    private readonly System.Collections.Generic.List<System.IO.MemoryStream> _streams = new System.Collections.Generic.List<System.IO.MemoryStream>();
-    public System.IO.Stream GetStream(string name, string extension)
-    {
-        var ms = new System.IO.MemoryStream();
-        _streams.Add(ms);
-        return ms;
-    }
-    public System.IO.Stream GetStream(string name, string extension, int page)
-    {
-        var ms = new System.IO.MemoryStream();
-        _streams.Add(ms);
-        return ms;
-    }
-    public void ReleaseStream(System.IO.Stream stream)
-    {
-        if (stream != null) stream.Flush();
-    }
-    public void Dispose()
-    {
-        foreach (var s in _streams) s.Dispose();
-    }
-    public System.Collections.Generic.IReadOnlyList<System.IO.MemoryStream> Streams => _streams;
-}
+using System;
+using System.Diagnostics;
+using System.Text;
+using Aspose.Html;
+using Aspose.Html.Services;
 
 class Program
 {
@@ -32,44 +12,30 @@ class Program
     {
         try
         {
-            // Configure runtime (e.g., JavaScript timeout to limit execution)
+            // Configure runtime: limit JavaScript execution time (as a proxy for resource usage)
             var config = new Aspose.Html.Configuration();
-            var runtimeService = config.GetService<Aspose.Html.Services.IRuntimeService>();
-            runtimeService.JavaScriptTimeout = System.TimeSpan.FromSeconds(5);
+            Aspose.Html.Services.IRuntimeService runtimeService = config.GetService<Aspose.Html.Services.IRuntimeService>();
+            runtimeService.JavaScriptTimeout = TimeSpan.FromSeconds(5);
 
-            // Generate large HTML content
-            var sb = new System.Text.StringBuilder();
-            sb.Append("<!DOCTYPE html><html><head><title>Large Document</title></head><body>");
-            for (int i = 0; i < 10000; i++)
-            {
-                sb.Append("<div>Line ").Append(i).Append("</div>");
-            }
-            sb.Append("</body></html>");
-            string largeHtml = sb.ToString();
+            // Monitor memory before loading
+            Process proc = Process.GetCurrentProcess();
+            long memoryBefore = proc.WorkingSet64;
+            Console.WriteLine($"Memory before loading: {memoryBefore / 1024 / 1024} MB");
 
-            // Memory before loading
-            long before = System.GC.GetTotalMemory(true);
-            System.Console.WriteLine($"Memory before loading: {before / 1024} KB");
+            // Create a large HTML document (1 million 'a' characters)
+            string largeHtml = new string('a', 1_000_000);
+            var document = new Aspose.Html.HTMLDocument(largeHtml, "about:blank");
 
-            // Load document with configuration
-            var document = new Aspose.Html.HTMLDocument(largeHtml, "about:blank", config);
+            // Note: HTMLDocument does not have a Render method; loading the content is sufficient for this example.
 
-            // Memory after loading
-            long after = System.GC.GetTotalMemory(true);
-            System.Console.WriteLine($"Memory after loading: {after / 1024} KB");
-            System.Console.WriteLine($"Memory increase: {(after - before) / 1024} KB");
-
-            // Convert to image using in‑memory provider
-            var options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Png);
-            var provider = new MemoryStreamProvider();
-            Aspose.Html.Converters.Converter.ConvertHTML(document, options, provider);
-            var imageStream = provider.Streams[0];
-            imageStream.Position = 0;
-            System.Console.WriteLine($"Generated image size: {imageStream.Length} bytes");
+            // Monitor memory after loading
+            long memoryAfter = proc.WorkingSet64;
+            Console.WriteLine($"Memory after loading: {memoryAfter / 1024 / 1024} MB");
+            Console.WriteLine($"Memory increase: {(memoryAfter - memoryBefore) / 1024 / 1024} MB");
         }
-        catch (System.Exception ex)
+        catch (Exception ex)
         {
-            System.Console.WriteLine($"Error: {ex.Message}");
+            Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

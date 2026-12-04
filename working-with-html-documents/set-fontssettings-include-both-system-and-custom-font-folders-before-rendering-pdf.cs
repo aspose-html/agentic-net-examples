@@ -1,6 +1,7 @@
 // Set FontsSettings to include both system and custom font folders before rendering to PDF.
 
 using System;
+using System.IO;
 
 class Program
 {
@@ -8,28 +9,35 @@ class Program
     {
         try
         {
-            // Create configuration
-            Aspose.Html.Configuration configuration = new Aspose.Html.Configuration();
+            // Define system and custom font folders
+            string systemFontsFolder = Environment.GetFolderPath(Environment.SpecialFolder.Fonts);
+            string customFontsFolder = Path.Combine(Directory.GetCurrentDirectory(), "CustomFonts");
+            Directory.CreateDirectory(customFontsFolder);
 
-            // Obtain the user agent service to configure font lookup folders
-            Aspose.Html.Services.IUserAgentService userAgent = (Aspose.Html.Services.IUserAgentService)configuration.GetService(typeof(Aspose.Html.Services.IUserAgentService));
+            // Create Aspose.HTML configuration and set font lookup folders
+            var configuration = new Aspose.Html.Configuration();
+            var userAgentService = configuration.GetService<Aspose.Html.Services.IUserAgentService>();
+            userAgentService.FontsSettings.SetFontsLookupFolder(systemFontsFolder);
+            userAgentService.FontsSettings.SetFontsLookupFolder(customFontsFolder);
 
-            // Add system font folder
-            userAgent.FontsSettings.SetFontsLookupFolder(@"C:\Windows\Fonts");
-            // Add custom font folder
-            userAgent.FontsSettings.SetFontsLookupFolder(@"C:\MyCustomFonts");
+            // Prepare a simple HTML file
+            string htmlFilePath = Path.Combine(Directory.GetCurrentDirectory(), "sample.html");
+            string htmlContent = "<!DOCTYPE html><html><head><meta charset=\"UTF-8\"><title>Sample</title></head><body><p>Hello, Aspose.HTML!</p></body></html>";
+            File.WriteAllText(htmlFilePath, htmlContent);
 
-            // Load HTML content (inline)
-            string htmlContent = "<html><body><p>Hello, PDF with custom fonts!</p></body></html>";
-            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, configuration);
+            // Load the HTML document with the configuration
+            var document = new Aspose.Html.HTMLDocument(htmlFilePath, configuration);
 
             // Set PDF save options
-            Aspose.Html.Saving.PdfSaveOptions options = new Aspose.Html.Saving.PdfSaveOptions();
+            var pdfOptions = new Aspose.Html.Saving.PdfSaveOptions();
+
+            // Define output PDF path
+            string outputPdfPath = Path.Combine(Directory.GetCurrentDirectory(), "output.pdf");
 
             // Convert HTML to PDF
-            Aspose.Html.Converters.Converter.ConvertHTML(document, options, "output.pdf");
+            Aspose.Html.Converters.Converter.ConvertHTML(document, pdfOptions, outputPdfPath);
 
-            Console.WriteLine("PDF conversion completed successfully.");
+            Console.WriteLine("PDF conversion completed successfully. Output file: " + outputPdfPath);
         }
         catch (Exception ex)
         {

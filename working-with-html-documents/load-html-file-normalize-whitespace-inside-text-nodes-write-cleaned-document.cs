@@ -13,14 +13,11 @@ class Program
 
             if (!System.IO.File.Exists(inputPath))
             {
-                string sampleHtml = "<!DOCTYPE html><html><head><title>Sample</title></head><body><p>   This   is   a   test.\nNew line   </p><!-- comment --></body></html>";
-                System.IO.File.WriteAllText(inputPath, sampleHtml);
+                System.IO.File.WriteAllText(inputPath, "<html><body><p>   This   is   a   test.\nNew line   </p></body></html>");
             }
 
-            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(inputPath);
-
+            var document = new Aspose.Html.HTMLDocument(inputPath);
             NormalizeWhitespace(document.DocumentElement);
-
             document.Save(outputPath);
         }
         catch (System.Exception ex)
@@ -31,18 +28,15 @@ class Program
 
     static void NormalizeWhitespace(Aspose.Html.Dom.Node node)
     {
-        Aspose.Html.Dom.Node child = node.FirstChild;
+        var child = node.FirstChild;
         while (child != null)
         {
-            Aspose.Html.Dom.Node next = child.NextSibling;
+            var next = child.NextSibling;
             if (child.NodeName == "#text")
             {
-                string text = child.NodeValue;
-                if (text != null)
-                {
-                    string normalized = System.Text.RegularExpressions.Regex.Replace(text, @"\s+", " ").Trim();
-                    child.NodeValue = normalized;
-                }
+                string txt = child.TextContent;
+                string normalized = System.Text.RegularExpressions.Regex.Replace(txt, @"\s+", " ").Trim();
+                child.TextContent = normalized;
             }
             else
             {

@@ -1,34 +1,33 @@
 // Create an HTML document, add a data‑attribute to a div, and verify attribute persists after save.
 
-public class Program
+class Program
 {
-    public static void Main(string[] args)
+    static void Main()
     {
         try
         {
             string outputPath = "output.html";
 
             Aspose.Html.HTMLDocument doc = new Aspose.Html.HTMLDocument();
-            Aspose.Html.HTMLElement body = doc.Body;
-
             Aspose.Html.HTMLElement div = (Aspose.Html.HTMLElement)doc.CreateElement("div");
-            div.SetAttribute("data-test", "12345");
-            body.AppendChild(div);
-
+            div.SetAttribute("data-test", "value");
+            doc.Body.AppendChild(div);
             doc.Save(outputPath);
 
             Aspose.Html.HTMLDocument loadedDoc = new Aspose.Html.HTMLDocument(outputPath);
             Aspose.Html.Collections.HTMLCollection divs = loadedDoc.GetElementsByTagName("div");
-            if (divs.Length > 0)
+            bool attributeFound = false;
+            for (int i = 0; i < divs.Length; i++)
             {
-                Aspose.Html.HTMLElement loadedDiv = (Aspose.Html.HTMLElement)divs[0];
-                string attrValue = loadedDiv.GetAttribute("data-test");
-                System.Console.WriteLine("Data attribute after reload: " + attrValue);
+                Aspose.Html.Dom.Element el = (Aspose.Html.Dom.Element)divs[i];
+                if (el.GetAttribute("data-test") == "value")
+                {
+                    attributeFound = true;
+                    break;
+                }
             }
-            else
-            {
-                System.Console.WriteLine("Div not found after reload.");
-            }
+
+            System.Console.WriteLine(attributeFound ? "Attribute persisted after save." : "Attribute not found after save.");
         }
         catch (System.Exception ex)
         {

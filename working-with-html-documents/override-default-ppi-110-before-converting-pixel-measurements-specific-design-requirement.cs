@@ -1,10 +1,6 @@
 // Override default PPI to 110 before converting pixel measurements for a specific design requirement.
 
 using System;
-using System.IO;
-using Aspose.Html;
-using Aspose.Html.Rendering.Image;
-using Aspose.Html.Drawing;
 
 class Program
 {
@@ -12,47 +8,21 @@ class Program
     {
         try
         {
-            // Define custom PPI
-            const double customPpi = 110.0;
-
-            // Sample pixel measurement
-            double widthPixels = 220.0;
-            double heightPixels = 110.0;
-
-            // Convert pixels to inches using custom PPI
-            double widthInches = widthPixels / customPpi;
-            double heightInches = heightPixels / customPpi;
-
-            // Create Length objects from inches
-            Length widthLength = Length.FromInches(widthInches);
-            Length heightLength = Length.FromInches(heightInches);
-
-            Console.WriteLine($"Width: {widthPixels} px = {widthInches:F4} in");
-            Console.WriteLine($"Height: {heightPixels} px = {heightInches:F4} in");
-
-            // Prepare simple HTML content
-            string htmlContent = $"<html><body><div style='width:{widthPixels}px;height:{heightPixels}px;background:#4CAF50;'></div></body></html>";
-            using (HTMLDocument document = new HTMLDocument(htmlContent, "about:blank"))
-            {
-                // Set up image rendering options with custom resolution
-                ImageRenderingOptions options = new ImageRenderingOptions(ImageFormat.Png)
-                {
-                    HorizontalResolution = (int)customPpi,
-                    VerticalResolution = (int)customPpi
-                };
-
-                string outputPath = Path.Combine(Directory.GetCurrentDirectory(), "output.png");
-                using (ImageDevice device = new ImageDevice(options, outputPath))
-                {
-                    document.RenderTo(device);
-                }
-
-                Console.WriteLine($"Rendered image saved to: {outputPath}");
-            }
+            // Sample pixel value
+            double pixels = 250.0;
+            // Override default PPI with custom value
+            double customPpi = 110.0;
+            // Convert pixels to inches using the custom PPI
+            double inches = pixels / customPpi;
+            // Create a Length object from inches
+            Aspose.Html.Drawing.Length length = Aspose.Html.Drawing.Length.FromInches(inches);
+            // Output results
+            System.Console.WriteLine($"Pixels: {pixels}, Custom PPI: {customPpi}, Inches: {inches:F4}");
+            System.Console.WriteLine($"Length (in inches): {length.GetValue(Aspose.Html.Drawing.UnitType.In):F4}");
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error: {ex.Message}");
+            System.Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

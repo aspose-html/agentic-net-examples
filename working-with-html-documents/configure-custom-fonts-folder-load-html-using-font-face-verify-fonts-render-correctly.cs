@@ -2,11 +2,6 @@
 
 using System;
 using System.IO;
-using Aspose.Html;
-using Aspose.Html;
-using Aspose.Html.Services;
-using Aspose.Html.Saving;
-using Aspose.Html.Converters;
 
 class Program
 {
@@ -14,47 +9,52 @@ class Program
     {
         try
         {
-            // Prepare custom fonts folder
-            string fontsFolder = Path.Combine(Directory.GetCurrentDirectory(), "fonts");
+            // Prepare custom fonts folder (ensure it exists)
+            string fontsFolder = Path.Combine(Directory.GetCurrentDirectory(), "CustomFonts");
             Directory.CreateDirectory(fontsFolder);
-            string fontFile = Path.Combine(fontsFolder, "OpenSans-Regular.ttf");
-            if (!File.Exists(fontFile))
-            {
-                File.WriteAllBytes(fontFile, new byte[0]);
-            }
+            // (Optional) place your .ttf/.otf files into the folder manually.
 
             // Configure Aspose.HTML to use the custom fonts folder
             Aspose.Html.Configuration configuration = new Aspose.Html.Configuration();
             Aspose.Html.Services.IUserAgentService userAgentService = (Aspose.Html.Services.IUserAgentService)configuration.GetService(typeof(Aspose.Html.Services.IUserAgentService));
             userAgentService.FontsSettings.SetFontsLookupFolder(fontsFolder, true);
 
-            // HTML content that uses @font-face to reference the custom font
-            string fontUrl = "file:///" + fontFile.Replace("\\", "/");
-            string htmlContent = @"<!DOCTYPE html>
+            // Sample HTML that uses @font-face to reference a font in the custom folder
+            string htmlContent = @"
+<!DOCTYPE html>
 <html>
 <head>
 <style>
 @font-face {
     font-family: 'CustomFont';
-    src: url('" + fontUrl + @"');
+    src: url('CustomFont.ttf');
 }
-body { font-family: 'CustomFont', sans-serif; font-size: 24px; }
+body { font-family: 'CustomFont'; font-size: 48px; }
 </style>
 </head>
 <body>
-<p>This text should be rendered with the custom font.</p>
+Hello, custom font!
 </body>
 </html>";
 
-            // Load HTML document with the custom configuration
-            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, configuration);
+            // Write HTML to a temporary file
+            string htmlPath = Path.Combine(Directory.GetCurrentDirectory(), "sample.html");
+            File.WriteAllText(htmlPath, htmlContent);
 
-            // Convert the document to PDF to verify font rendering
-            Aspose.Html.Saving.PdfSaveOptions pdfOptions = new Aspose.Html.Saving.PdfSaveOptions();
-            string outputPath = Path.Combine(Directory.GetCurrentDirectory(), "output.pdf");
-            Aspose.Html.Converters.Converter.ConvertHTML(document, pdfOptions, outputPath);
+            // Load the HTML document using the configuration
+            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlPath, configuration);
 
-            Console.WriteLine("Conversion completed successfully. PDF saved to: " + outputPath);
+            // Set up image conversion options (PNG)
+            Aspose.Html.Saving.ImageSaveOptions options = new Aspose.Html.Saving.ImageSaveOptions();
+            options.Format = Aspose.Html.Rendering.Image.ImageFormat.Png;
+            options.HorizontalResolution = 300;
+            options.VerticalResolution = 300;
+
+            // Convert HTML to image
+            string outputImagePath = Path.Combine(Directory.GetCurrentDirectory(), "output.png");
+            Aspose.Html.Converters.Converter.ConvertHTML(document, options, outputImagePath);
+
+            Console.WriteLine("Conversion completed. Image saved to: " + outputImagePath);
         }
         catch (Exception ex)
         {

@@ -2,62 +2,54 @@
 
 using System;
 using System.IO;
+using Aspose.Html;
+using Aspose.Html.Services;
+using Aspose.Html.Saving;
+using Aspose.Html.Converters;
 
-namespace BatchMhtmlToPdf
+class Program
 {
-    class Program
+    static void Main(string[] args)
     {
-        static void Main()
+        try
         {
-            try
+            // Define folders
+            string inputFolder = "InputMhtml";
+            string outputFolder = "OutputPdf";
+            string fontsFolder = "Fonts";
+
+            // Ensure folders exist
+            Directory.CreateDirectory(inputFolder);
+            Directory.CreateDirectory(outputFolder);
+            Directory.CreateDirectory(fontsFolder);
+
+            // Configure font lookup
+            Aspose.Html.Configuration config = new Aspose.Html.Configuration();
+            Aspose.Html.Services.IUserAgentService userAgentService = config.GetService<Aspose.Html.Services.IUserAgentService>();
+            userAgentService.FontsSettings.SetFontsLookupFolder(fontsFolder);
+
+            // Process each MHTML file
+            string[] mhtmlFiles = Directory.GetFiles(inputFolder, "*.mhtml");
+            foreach (string mhtmlPath in mhtmlFiles)
             {
-                // Fonts folder (adjust path as needed)
-                string fontsFolder = Path.Combine(Directory.GetCurrentDirectory(), "fonts");
-                if (!Directory.Exists(fontsFolder))
+                string fileNameWithoutExt = Path.GetFileNameWithoutExtension(mhtmlPath);
+                string pdfPath = Path.Combine(outputFolder, fileNameWithoutExt + ".pdf");
+
+                using (FileStream stream = File.OpenRead(mhtmlPath))
                 {
-                    Directory.CreateDirectory(fontsFolder);
+                    Aspose.Html.Saving.PdfSaveOptions pdfOptions = new Aspose.Html.Saving.PdfSaveOptions();
+                    // Note: PDF font embedding is handled automatically; explicit control is not available.
+                    Aspose.Html.Converters.Converter.ConvertMHTML(stream, pdfOptions, pdfPath);
                 }
 
-                // Configure Aspose.HTML to use the fonts folder
-                Aspose.Html.Configuration config = new Aspose.Html.Configuration();
-                Aspose.Html.Services.IUserAgentService userAgent = config.GetService<Aspose.Html.Services.IUserAgentService>();
-                userAgent.FontsSettings.SetFontsLookupFolder(fontsFolder);
-
-                // Input MHTML files (hard‑coded list)
-                string[] inputFiles = new string[]
-                {
-                    Path.Combine(Directory.GetCurrentDirectory(), "newsletter1.mhtml"),
-                    Path.Combine(Directory.GetCurrentDirectory(), "newsletter2.mhtml")
-                };
-
-                // Output directory
-                string outputFolder = Path.Combine(Directory.GetCurrentDirectory(), "output");
-                if (!Directory.Exists(outputFolder))
-                {
-                    Directory.CreateDirectory(outputFolder);
-                }
-
-                foreach (string inputPath in inputFiles)
-                {
-                    // Create a minimal sample MHTML file if it does not exist
-                    if (!File.Exists(inputPath))
-                    {
-                        File.WriteAllText(inputPath, "<html><body><p>Sample newsletter</p></body></html>");
-                    }
-
-                    using (FileStream stream = File.OpenRead(inputPath))
-                    {
-                        string outputPath = Path.Combine(outputFolder, Path.GetFileNameWithoutExtension(inputPath) + ".pdf");
-                        Aspose.Html.Saving.PdfSaveOptions options = new Aspose.Html.Saving.PdfSaveOptions();
-                        Aspose.Html.Converters.Converter.ConvertMHTML(stream, options, outputPath);
-                        Console.WriteLine($"Converted '{inputPath}' to PDF at '{outputPath}'.");
-                    }
-                }
+                Console.WriteLine($"Converted '{mhtmlPath}' to '{pdfPath}'.");
             }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Error: {ex.Message}");
-            }
+
+            Console.WriteLine("Batch conversion completed successfully.");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

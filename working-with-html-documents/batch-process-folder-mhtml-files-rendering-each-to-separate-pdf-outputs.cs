@@ -3,46 +3,47 @@
 using System;
 using System.IO;
 using Aspose.Html.Net;
-using Aspose.Html.Saving;
-using Aspose.Html.Converters;
-
-class logHandler : Aspose.Html.Net.MessageHandler
-{
-    public override void Invoke(Aspose.Html.Net.INetworkOperationContext context)
-    {
-        Next(context);
-        System.Console.WriteLine(context.Request.RequestUri + " | " + context.Response.StatusCode);
-    }
-}
 
 class Program
 {
-    static void ConvertMhtmlFilesInFolder(string folderPath)
-    {
-        string[] files = System.IO.Directory.GetFiles(folderPath, "*.mhtml");
-        foreach (string mhtmlPath in files)
-        {
-            using (System.IO.FileStream stream = System.IO.File.OpenRead(mhtmlPath))
-            {
-                Aspose.Html.Saving.PdfSaveOptions options = new Aspose.Html.Saving.PdfSaveOptions();
-                string pdfPath = System.IO.Path.ChangeExtension(mhtmlPath, ".pdf");
-                Aspose.Html.Converters.Converter.ConvertMHTML(stream, options, pdfPath);
-                System.Console.WriteLine($"Converted: {mhtmlPath} -> {pdfPath}");
-            }
-        }
-    }
-
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
-            string inputDir = "MhtmlFiles";
-            System.IO.Directory.CreateDirectory(inputDir);
+            string inputDir = "MhtmlFolder";
             ConvertMhtmlFilesInFolder(inputDir);
         }
-        catch (System.Exception ex)
+        catch (Exception ex)
         {
-            System.Console.WriteLine($"Error: {ex.Message}");
+            Console.WriteLine($"Error: {ex.Message}");
+        }
+    }
+
+    static void ConvertMhtmlFilesInFolder(string folderPath)
+    {
+        if (!Directory.Exists(folderPath))
+        {
+            Console.WriteLine($"Folder does not exist: {folderPath}");
+            return;
+        }
+
+        string[] mhtmlFiles = Directory.GetFiles(folderPath, "*.mhtml");
+        foreach (string mhtmlPath in mhtmlFiles)
+        {
+            try
+            {
+                using (FileStream stream = File.OpenRead(mhtmlPath))
+                {
+                    Aspose.Html.Saving.PdfSaveOptions options = new Aspose.Html.Saving.PdfSaveOptions();
+                    string outputPath = Path.ChangeExtension(mhtmlPath, ".pdf");
+                    Aspose.Html.Converters.Converter.ConvertMHTML(stream, options, outputPath);
+                    Console.WriteLine($"Converted: {outputPath}");
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Failed to convert '{mhtmlPath}': {ex.Message}");
+            }
         }
     }
 }

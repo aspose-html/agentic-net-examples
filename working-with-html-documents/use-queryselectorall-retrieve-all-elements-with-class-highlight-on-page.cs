@@ -8,21 +8,24 @@ class Program
     {
         try
         {
-            string htmlContent = "<html><body><p class='highlight'>First highlighted paragraph.</p><div class='highlight'>Second highlighted div.</div><span>Regular span.</span></body></html>";
-            var document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
-            var elements = document.QuerySelectorAll(".highlight");
-            for (int i = 0; i < elements.Length; i++)
+            string html = "<html><body>" +
+                          "<p class='highlight'>First highlighted paragraph.</p>" +
+                          "<div class='highlight'>Second highlighted div.</div>" +
+                          "<span>Regular span.</span>" +
+                          "</body></html>";
+
+            var document = new Aspose.Html.HTMLDocument(html, "about:blank");
+
+            Aspose.Html.Collections.NodeList elements = document.QuerySelectorAll(".highlight");
+
+            foreach (Aspose.Html.HTMLElement element in elements)
             {
-                var element = elements[i] as Aspose.Html.HTMLElement;
-                if (element != null)
-                {
-                    Console.WriteLine(element.InnerHTML);
-                }
+                Console.WriteLine(element.InnerHTML);
             }
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

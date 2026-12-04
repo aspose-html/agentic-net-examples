@@ -1,49 +1,47 @@
 // Configure network proxy with authentication, load a protected site, and verify content is retrieved.
 
-using System;
-
-public class ProxyAuthHandler : Aspose.Html.Net.MessageHandler
+class ProxyAuthHandler : Aspose.Html.Net.MessageHandler
 {
     private readonly System.Net.NetworkCredential _credential;
-
     public ProxyAuthHandler()
     {
-        _credential = new System.Net.NetworkCredential("proxyUser", "proxyPassword", "proxyDomain");
+        _credential = new System.Net.NetworkCredential("proxyUser", "proxyPass", "DOMAIN");
     }
-
     public override void Invoke(Aspose.Html.Net.INetworkOperationContext context)
     {
         context.Request.Credentials = _credential;
         Next(context);
     }
 }
-
-public class Program
+class Program
 {
-    public static void Main(string[] args)
+    static void Main()
     {
         try
         {
-            Aspose.Html.Configuration configuration = new Aspose.Html.Configuration();
-            Aspose.Html.Services.INetworkService network = configuration.GetService<Aspose.Html.Services.INetworkService>();
+            var configuration = new Aspose.Html.Configuration();
+            var network = configuration.GetService<Aspose.Html.Services.INetworkService>();
             network.MessageHandlers.Add(new ProxyAuthHandler());
 
-            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument("https://example.com", configuration))
+            var request = new Aspose.Html.Net.RequestMessage("https://example.com");
+            request.PreAuthenticate = true;
+
+            using (var document = new Aspose.Html.HTMLDocument(request, configuration))
             {
                 string html = document.DocumentElement != null ? document.DocumentElement.OuterHTML : string.Empty;
                 if (!string.IsNullOrEmpty(html) && html.Contains("Example Domain"))
                 {
-                    Console.WriteLine("Content retrieved successfully.");
+                    System.Console.WriteLine("Content retrieved successfully.");
                 }
                 else
                 {
-                    Console.WriteLine("Failed to retrieve expected content.");
+                    System.Console.WriteLine("Failed to retrieve expected content.");
                 }
             }
         }
-        catch (Exception ex)
+        catch (System.Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
+            System.Console.WriteLine("Error: " + ex.Message);
         }
     }
 }

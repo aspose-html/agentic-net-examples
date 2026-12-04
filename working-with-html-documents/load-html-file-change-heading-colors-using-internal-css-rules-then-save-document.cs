@@ -1,6 +1,8 @@
 // Load an HTML file, change heading colors using internal CSS rules, then save the document.
 
 using System;
+using System.IO;
+using System.Linq;
 
 class Program
 {
@@ -8,29 +10,45 @@ class Program
     {
         try
         {
-            string inputPath = "sample.html";
+            string inputPath = "input.html";
             string outputPath = "output.html";
 
-            if (!System.IO.File.Exists(inputPath))
+            // Create a minimal HTML file if it does not exist
+            if (!File.Exists(inputPath))
             {
-                string sampleHtml = "<!DOCTYPE html><html><head><title>Sample</title></head><body><h1>Title</h1><h2>Subtitle</h2><p>Paragraph.</p></body></html>";
-                System.IO.File.WriteAllText(inputPath, sampleHtml);
+                string sampleHtml = @"<!DOCTYPE html>
+<html>
+<head>
+    <title>Sample</title>
+</head>
+<body>
+    <h1>Heading 1</h1>
+    <h2>Heading 2</h2>
+    <p>Paragraph text.</p>
+</body>
+</html>";
+                File.WriteAllText(inputPath, sampleHtml);
             }
 
+            // Load the HTML document
             Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(inputPath);
 
+            // Create a <style> element with CSS to change heading colors
             Aspose.Html.Dom.Element style = document.CreateElement("style");
-            style.TextContent = "h1, h2, h3 { color: blue; }";
+            style.TextContent = "h1 { color: red; } h2 { color: blue; }";
 
-            Aspose.Html.Dom.Element head = (Aspose.Html.Dom.Element)document.GetElementsByTagName("head")[0];
+            // Append the style element to the <head>
+            Aspose.Html.HTMLElement head = (Aspose.Html.HTMLElement)document.GetElementsByTagName("head")[0];
             head.AppendChild(style);
 
+            // Save the modified document
             document.Save(outputPath);
-            Console.WriteLine("Document saved to " + outputPath);
+
+            Console.WriteLine($"Document saved to '{outputPath}'.");
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine("An error occurred: " + ex.Message);
         }
     }
 }

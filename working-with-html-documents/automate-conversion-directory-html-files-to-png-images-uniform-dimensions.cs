@@ -8,38 +8,31 @@ using Aspose.Html.Rendering.Image;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
             // Define input and output folders
-            string inputFolder = Path.Combine(Directory.GetCurrentDirectory(), "input_html");
-            string outputFolder = Path.Combine(Directory.GetCurrentDirectory(), "output_png");
-
-            // Ensure folders exist
-            Directory.CreateDirectory(inputFolder);
+            string inputFolder = Path.Combine(Directory.GetCurrentDirectory(), "input");
+            string outputFolder = Path.Combine(Directory.GetCurrentDirectory(), "output");
             Directory.CreateDirectory(outputFolder);
 
-            // If no HTML files are present, create a minimal sample file
-            string[] existingHtmlFiles = Directory.GetFiles(inputFolder, "*.html");
-            if (existingHtmlFiles.Length == 0)
-            {
-                string samplePath = Path.Combine(inputFolder, "sample.html");
-                File.WriteAllText(samplePath, "<!DOCTYPE html><html><head><title>Sample</title></head><body><h1>Hello, Aspose.HTML!</h1></body></html>");
-            }
+            // Get all HTML files in the input folder
+            string[] htmlFiles = Directory.GetFiles(inputFolder, "*.html");
 
-            // Process each HTML file
-            foreach (string htmlPath in Directory.GetFiles(inputFolder, "*.html"))
+            foreach (string htmlPath in htmlFiles)
             {
+                // Load the HTML document
                 using (HTMLDocument document = new HTMLDocument(htmlPath))
                 {
-                    // Configure image save options for PNG with uniform resolution
+                    // Configure image save options (PNG format, uniform resolution)
                     ImageSaveOptions options = new ImageSaveOptions(ImageFormat.Png);
                     options.HorizontalResolution = 300;
                     options.VerticalResolution = 300;
 
                     // Determine output PNG path
-                    string outputPath = Path.Combine(outputFolder, Path.GetFileNameWithoutExtension(htmlPath) + ".png");
+                    string outputPath = Path.Combine(outputFolder,
+                        Path.GetFileNameWithoutExtension(htmlPath) + ".png");
 
                     // Convert HTML to PNG
                     Aspose.Html.Converters.Converter.ConvertHTML(document, options, outputPath);

@@ -1,61 +1,78 @@
 // Load an HTML page, extract its favicon link, download the image, and save as PNG.
 
-namespace AsposeHtmlFaviconExample
+using System;
+
+class Program
 {
-    class Program
+    static void Main()
     {
-        static void Main()
+        try
         {
-            try
+            string htmlPath = "sample.html";
+            string outputPath = "favicon.png";
+
+            if (!System.IO.File.Exists(htmlPath))
             {
-                // Define input page URL and output PNG path
-                string pageUrl = "https://example.com";
-                string outputPath = "favicon.png";
+                string sampleHtml = "<html><head><link rel=\"icon\" href=\"https://example.com/favicon.ico\"/></head><body></body></html>";
+                System.IO.File.WriteAllText(htmlPath, sampleHtml);
+            }
 
-                // Load the HTML page
-                var document = new Aspose.Html.HTMLDocument(pageUrl);
+            var document = new Aspose.Html.HTMLDocument(htmlPath);
 
-                // Find the first <link> element with rel containing "icon"
-                var links = document.GetElementsByTagName("link");
-                string faviconHref = null;
-                for (int i = 0; i < links.Length; i++)
+            Aspose.Html.Collections.HTMLCollection links = document.GetElementsByTagName("link");
+            string faviconUrl = null;
+            for (int i = 0; i < links.Length; i++)
+            {
+                var link = links[i] as Aspose.Html.HTMLElement;
+                if (link != null)
                 {
-                    var element = links[i] as Aspose.Html.HTMLElement;
-                    if (element != null)
+                    string rel = link.GetAttribute("rel");
+                    if (!string.IsNullOrEmpty(rel) && rel.ToLower().Contains("icon"))
                     {
-                        string rel = element.GetAttribute("rel");
-                        if (!string.IsNullOrEmpty(rel) && rel.ToLower().Contains("icon"))
-                        {
-                            faviconHref = element.GetAttribute("href");
-                            break;
-                        }
+                        faviconUrl = link.GetAttribute("href");
+                        break;
                     }
                 }
-
-                // If no favicon link found, fallback to default location
-                if (string.IsNullOrEmpty(faviconHref))
-                {
-                    faviconHref = "/favicon.ico";
-                }
-
-                // Resolve relative favicon URL against the page URL
-                var baseUri = new System.Uri(pageUrl);
-                var faviconUri = new System.Uri(baseUri, faviconHref);
-
-                // Create a minimal HTML that loads the favicon image
-                string htmlContent = $"<html><body><img src=\"{faviconUri.AbsoluteUri}\"/></body></html>";
-                var faviconDoc = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
-
-                // Configure image save options for PNG format
-                var options = new Aspose.Html.Saving.ImageSaveOptions(Aspose.Html.Rendering.Image.ImageFormat.Png);
-
-                // Convert the HTML containing the favicon image to PNG
-                Aspose.Html.Converters.Converter.ConvertHTML(faviconDoc, options, outputPath);
             }
-            catch (System.Exception ex)
+
+            if (string.IsNullOrEmpty(faviconUrl))
             {
-                System.Console.WriteLine(ex.Message);
+                string baseUri = document.BaseURI;
+                if (!string.IsNullOrEmpty(baseUri))
+                {
+                    if (!baseUri.EndsWith("/"))
+                    {
+                        int lastSlash = baseUri.LastIndexOf('/');
+                        if (lastSlash >= 0)
+                        {
+                            baseUri = baseUri.Substring(0, lastSlash + 1);
+                        }
+                    }
+                    faviconUrl = baseUri + "favicon.ico";
+                }
+                else
+                {
+                    faviconUrl = "https://example.com/favicon.ico";
+                }
             }
+
+            using (var httpClient = new System.Net.Http.HttpClient())
+            {
+                byte[] data = httpClient.GetByteArrayAsync(faviconUrl).Result;
+                using (var ms = new System.IO.MemoryStream(data))
+                {
+                    using (var img = System.Drawing.Image.FromStream(ms))
+                    {
+                        img.Save(outputPath, System.Drawing.Imaging.ImageFormat.Png);
+                    }
+                }
+            }
+
+            System.Console.WriteLine("Favicon saved to " + outputPath);
+        }
+        catch (System.Exception ex)
+        {
+            System.Console.WriteLine(ex.Message);
         }
     }
 }

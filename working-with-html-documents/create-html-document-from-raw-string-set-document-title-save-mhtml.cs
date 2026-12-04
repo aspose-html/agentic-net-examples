@@ -8,14 +8,12 @@ class Program
     {
         try
         {
-            string htmlContent = "<!DOCTYPE html><html><head><title>Placeholder</title></head><body><h1>Hello World</h1></body></html>";
-            string outputPath = "output.mhtml";
+            string htmlContent = "<!DOCTYPE html><html><head><title></title></head><body><p>Hello, Aspose.HTML!</p></body></html>";
+            var document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
+            document.Title = "My Document Title";
 
-            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank"))
-            {
-                document.Title = "Sample Document";
-                document.Save(outputPath, Aspose.Html.Saving.HTMLSaveFormat.MHTML);
-            }
+            string outputPath = "output.mhtml";
+            document.Save(outputPath, Aspose.Html.Saving.HTMLSaveFormat.MHTML);
 
             System.Console.WriteLine("MHTML file saved to: " + outputPath);
         }

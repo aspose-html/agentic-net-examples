@@ -1,7 +1,10 @@
 // Enable RenderingOptions.AnyPage and assign a customized PageSetup to control individual page dimensions.
 
 using System;
-using System.IO;
+using Aspose.Html;
+using Aspose.Html.Saving;
+using Aspose.Html.Drawing;
+using Aspose.Html.Converters;
 
 class Program
 {
@@ -9,24 +12,27 @@ class Program
     {
         try
         {
-            string htmlContent = "<html><body><h1>Hello, Aspose.HTML!</h1></body></html>";
+            // Sample HTML content
+            string htmlContent = "<!DOCTYPE html><html><head><title>Sample</title></head><body><h1>Hello, Aspose.HTML!</h1></body></html>";
+            // Load HTML from string with a dummy base URI
             using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank"))
             {
-                Aspose.Html.Rendering.Doc.DocRenderingOptions options = new Aspose.Html.Rendering.Doc.DocRenderingOptions();
+                // Create DOCX save options
+                Aspose.Html.Saving.DocSaveOptions options = new Aspose.Html.Saving.DocSaveOptions();
+                // Enable AnyPage and set custom page dimensions (800x600 pixels)
                 options.PageSetup.AnyPage = new Aspose.Html.Drawing.Page(new Aspose.Html.Drawing.Size(800, 600));
 
-                string outputPath = Path.Combine(Directory.GetCurrentDirectory(), "output.docx");
-                using (Aspose.Html.Rendering.Doc.DocDevice device = new Aspose.Html.Rendering.Doc.DocDevice(options, outputPath))
-                {
-                    document.RenderTo(device);
-                }
+                // Output file path
+                string outputPath = "output.docx";
 
-                Console.WriteLine("Document saved to: " + outputPath);
+                // Convert HTML to DOCX with the specified options
+                Aspose.Html.Converters.Converter.ConvertHTML(document, options, outputPath);
+                Console.WriteLine($"Conversion succeeded. File saved to: {outputPath}");
             }
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

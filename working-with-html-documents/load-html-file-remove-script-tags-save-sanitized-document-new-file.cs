@@ -1,10 +1,10 @@
 // Load an HTML file, remove all script tags, and save the sanitized document to a new file.
 
-namespace MyApp
+namespace Example
 {
     class Program
     {
-        static void Main(string[] args)
+        static void Main()
         {
             try
             {
@@ -13,16 +13,13 @@ namespace MyApp
 
                 if (!System.IO.File.Exists(inputPath))
                 {
-                    string sampleHtml = "<!DOCTYPE html><html><head><title>Test</title></head><body><h1>Hello</h1><script>console.log('test');</script></body></html>";
-                    System.IO.File.WriteAllText(inputPath, sampleHtml);
+                    System.IO.File.WriteAllText(inputPath, "<html><head><script>alert('test');</script></head><body><h1>Hello</h1></body></html>");
                 }
 
-                Aspose.Html.Configuration config = new Aspose.Html.Configuration();
-                config.Security |= Aspose.Html.Sandbox.Scripts;
-
-                Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(inputPath, config);
+                Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(inputPath);
 
                 var scripts = document.GetElementsByTagName("script");
+
                 for (int i = scripts.Length - 1; i >= 0; i--)
                 {
                     var script = scripts[i];
@@ -33,7 +30,6 @@ namespace MyApp
                 }
 
                 document.Save(outputPath);
-                System.Console.WriteLine("Sanitized document saved to " + outputPath);
             }
             catch (System.Exception ex)
             {

@@ -1,31 +1,26 @@
 // Load an HTML document from a file path into a DOM object.
 
-using System;
-using System.IO;
-using Aspose.Html;
-
-class Program
+public class Program
 {
-    static void Main(string[] args)
+    public static void Main()
     {
         try
         {
             string inputPath = "sample.html";
-
-            if (!File.Exists(inputPath))
+            if (!System.IO.File.Exists(inputPath))
             {
-                string sampleContent = "<!DOCTYPE html><html><head><title>Sample</title></head><body><h1>Hello, Aspose.HTML!</h1></body></html>";
-                File.WriteAllText(inputPath, sampleContent);
+                string sampleHtml = "<!DOCTYPE html><html><head><title>Sample</title></head><body><p>Hello, Aspose!</p></body></html>";
+                System.IO.File.WriteAllText(inputPath, sampleHtml);
             }
 
             Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(inputPath);
-            string htmlContent = document.DocumentElement.OuterHTML;
-            Console.WriteLine(htmlContent);
-            document.Dispose();
+            string outerHtml = document.DocumentElement.OuterHTML;
+            System.Console.WriteLine("Loaded HTML:");
+            System.Console.WriteLine(outerHtml);
         }
         catch (System.Exception ex)
         {
-            Console.WriteLine(ex.Message);
+            System.Console.WriteLine(ex.Message);
         }
     }
 }

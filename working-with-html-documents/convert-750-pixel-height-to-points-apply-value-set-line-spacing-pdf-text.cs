@@ -9,34 +9,34 @@ class Program
         try
         {
             // Convert 750 pixels to points
-            double heightPixels = 750;
+            double heightPixels = 750.0;
             double heightPoints = heightPixels * 72.0 / 96.0;
+            System.Console.WriteLine($"Height in points: {heightPoints:F2}");
 
-            // Prepare HTML with custom line spacing (line-height) in points
-            string htmlContent = $"<html><body><p style=\"line-height:{heightPoints:F2}pt;\">This paragraph uses a line spacing of {heightPoints:F2} points, which corresponds to 750 pixels.</p></body></html>";
+            // Sample HTML content
+            string htmlContent = "<html><body><p id='p1'>Sample line 1<br/>Sample line 2</p></body></html>";
 
             // Load HTML document from inline content
-            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
+            var document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
 
-            // Set up PDF rendering options (default page size)
-            Aspose.Html.Rendering.Pdf.PdfRenderingOptions pdfOptions = new Aspose.Html.Rendering.Pdf.PdfRenderingOptions();
+            // Apply line spacing (line-height) to the paragraph
+            var paragraph = (Aspose.Html.HTMLElement)document.GetElementById("p1");
+            paragraph.SetAttribute("style", $"line-height:{heightPoints:F2}pt;");
 
-            // Define output PDF path
-            string outputPath = "output.pdf";
+            // Set up PDF rendering options
+            var pdfOptions = new Aspose.Html.Rendering.Pdf.PdfRenderingOptions();
 
-            // Render HTML to PDF
-            using (Aspose.Html.Rendering.Pdf.PdfDevice pdfDevice = new Aspose.Html.Rendering.Pdf.PdfDevice(pdfOptions, outputPath))
+            // Render to PDF file
+            using (var pdfDevice = new Aspose.Html.Rendering.Pdf.PdfDevice(pdfOptions, "output.pdf"))
             {
                 document.RenderTo(pdfDevice);
             }
 
-            Console.WriteLine($"PDF generated successfully at '{outputPath}'.");
-            Console.WriteLine($"Height in points used for line spacing: {heightPoints:F2} pt");
+            System.Console.WriteLine("PDF generated successfully with custom line spacing.");
         }
         catch (Exception ex)
         {
-            Console.WriteLine("An error occurred:");
-            Console.WriteLine(ex.Message);
+            System.Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

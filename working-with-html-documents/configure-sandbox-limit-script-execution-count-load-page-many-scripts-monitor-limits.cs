@@ -2,10 +2,6 @@
 
 using System;
 using System.IO;
-using Aspose.Html;
-using Aspose.Html;
-using Aspose.Html.Services;
-using Aspose.Html.Dom;
 
 class Program
 {
@@ -17,35 +13,27 @@ class Program
             Aspose.Html.Configuration configuration = new Aspose.Html.Configuration();
             configuration.Security |= Aspose.Html.Sandbox.Scripts;
 
-            // Set a JavaScript execution timeout (seconds)
-            Aspose.Html.Services.IRuntimeService runtime = configuration.GetService<Aspose.Html.Services.IRuntimeService>();
-            if (runtime != null)
+            // Optionally limit script execution time
+            Aspose.Html.Services.IRuntimeService runtimeService = configuration.GetService<Aspose.Html.Services.IRuntimeService>();
+            if (runtimeService != null)
             {
-                runtime.JavaScriptTimeout = TimeSpan.FromSeconds(5);
+                runtimeService.JavaScriptTimeout = TimeSpan.FromSeconds(2);
             }
 
-            // Prepare sample HTML with many scripts
-            string htmlContent = "<!DOCTYPE html><html><head>" +
-                                 "<script>for(var i=0;i<1000000;i++){};</script>" +
-                                 "<script>for(var i=0;i<1000000;i++){};</script>" +
-                                 "<script>for(var i=0;i<1000000;i++){};</script>" +
-                                 "</head><body><p>Sample page with many scripts.</p></body></html>";
+            // Prepare a sample HTML file with multiple scripts
+            string htmlContent = "<html><head>" +
+                                 "<script>while(true){};</script>" +
+                                 "<script>console.log('script 2');</script>" +
+                                 "</head><body><p>Sample content</p></body></html>";
+            string tempFilePath = Path.Combine(Path.GetTempPath(), "sample_with_scripts.html");
+            File.WriteAllText(tempFilePath, htmlContent);
 
-            string tempFile = Path.Combine(Path.GetTempPath(), "sample.html");
-            File.WriteAllText(tempFile, htmlContent);
-
-            // Load the document with the configured sandbox
-            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(tempFile, configuration))
+            // Load the HTML document with the configured sandbox
+            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(tempFilePath, configuration))
             {
                 string text = document.DocumentElement != null ? document.DocumentElement.TextContent : string.Empty;
                 Console.WriteLine("Document text content:");
                 Console.WriteLine(text);
-            }
-
-            // Clean up temporary file
-            if (File.Exists(tempFile))
-            {
-                File.Delete(tempFile);
             }
         }
         catch (Exception ex)

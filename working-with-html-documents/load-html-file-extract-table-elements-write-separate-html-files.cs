@@ -1,6 +1,7 @@
 // Load an HTML file, extract all table elements, and write each table to separate HTML files.
 
 using System;
+using System.IO;
 
 class Program
 {
@@ -8,35 +9,60 @@ class Program
     {
         try
         {
-            string inputPath = "input.html";
+            // Define input and output directories
+            string inputPath = "sample.html";
+            string outputDir = "tables_output";
 
-            if (!System.IO.File.Exists(inputPath))
+            // Ensure output directory exists
+            if (!Directory.Exists(outputDir))
             {
-                string sampleHtml = "<html><body><table><tr><td>Cell 1</td></tr></table><table><tr><td>Cell 2</td></tr></table></body></html>";
-                System.IO.File.WriteAllText(inputPath, sampleHtml);
+                Directory.CreateDirectory(outputDir);
             }
 
+            // Create a minimal sample HTML file if it does not exist
+            if (!File.Exists(inputPath))
+            {
+                string sampleHtml = @"<!DOCTYPE html>
+<html>
+<head><title>Sample</title></head>
+<body>
+<table><tr><td>Cell 1</td><td>Cell 2</td></tr></table>
+<table><tr><td>Another 1</td><td>Another 2</td></tr></table>
+</body>
+</html>";
+                File.WriteAllText(inputPath, sampleHtml);
+            }
+
+            // Load the HTML document from file
             using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(inputPath))
             {
+                // Get all table elements
                 Aspose.Html.Collections.HTMLCollection tables = document.GetElementsByTagName("table");
 
-                for (int i = 0; i < tables.Length; i++)
+                int index = 1;
+                foreach (var tableNode in tables)
                 {
-                    var tableNode = tables[i] as Aspose.Html.HTMLTableElement;
-                    if (tableNode != null)
+                    if (tableNode is Aspose.Html.HTMLTableElement table)
                     {
-                        Aspose.Html.HTMLDocument newDoc = new Aspose.Html.HTMLDocument("<html><body></body></html>", "about:blank");
-                        Aspose.Html.Dom.Element clonedTable = (Aspose.Html.Dom.Element)tableNode.CloneNode(true);
-                        newDoc.Body.AppendChild(clonedTable);
+                        // Create a new HTML document to hold the single table
+                        string emptyHtml = "<!DOCTYPE html><html><head><title>Table</title></head><body></body></html>";
+                        using (Aspose.Html.HTMLDocument tableDoc = new Aspose.Html.HTMLDocument(emptyHtml, "about:blank"))
+                        {
+                            Aspose.Html.HTMLElement body = tableDoc.Body;
+                            // Clone the table node and append to the new document's body
+                            body.AppendChild(table.CloneNode(true));
 
-                        string outputPath = $"table{i + 1}.html";
-                        newDoc.Save(outputPath);
-                        newDoc.Dispose();
+                            // Save the new document to a separate file
+                            string outputPath = Path.Combine(outputDir, $"table_{index}.html");
+                            tableDoc.Save(outputPath);
+                        }
+
+                        index++;
                     }
                 }
             }
 
-            Console.WriteLine("Tables extracted successfully.");
+            Console.WriteLine("Tables have been extracted successfully.");
         }
         catch (Exception ex)
         {

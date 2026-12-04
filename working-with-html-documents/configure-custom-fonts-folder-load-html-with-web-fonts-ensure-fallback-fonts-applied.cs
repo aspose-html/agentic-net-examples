@@ -10,46 +10,57 @@ using Aspose.Html.Converters;
 
 class Program
 {
-    static void Main()
+    static void Main(string[] args)
     {
         try
         {
             // Define paths
-            string fontsFolder = Path.Combine(Directory.GetCurrentDirectory(), "CustomFonts");
-            string htmlFilePath = Path.Combine(Directory.GetCurrentDirectory(), "sample.html");
-            string outputPdfPath = Path.Combine(Directory.GetCurrentDirectory(), "output.pdf");
+            string currentDir = Directory.GetCurrentDirectory();
+            string fontsFolder = Path.Combine(currentDir, "fonts");
+            string htmlPath = Path.Combine(currentDir, "sample.html");
+            string outputPdfPath = Path.Combine(currentDir, "output.pdf");
 
             // Ensure fonts folder exists
             Directory.CreateDirectory(fontsFolder);
 
-            // Configure Aspose.HTML to use the custom fonts folder
-            Aspose.Html.Configuration configuration = new Aspose.Html.Configuration();
-            Aspose.Html.Services.IUserAgentService userAgentService = configuration.GetService<Aspose.Html.Services.IUserAgentService>();
-            userAgentService.FontsSettings.SetFontsLookupFolder(fontsFolder);
+            // Create a placeholder custom font file (in real scenario, place a valid .ttf here)
+            string customFontPath = Path.Combine(fontsFolder, "CustomFont.ttf");
+            if (!File.Exists(customFontPath))
+            {
+                // Create an empty file as a placeholder
+                using (FileStream fs = File.Create(customFontPath)) { }
+            }
 
-            // Create sample HTML that uses a web font with fallback fonts
+            // Write sample HTML that uses the custom font with fallback fonts
             string htmlContent = @"
 <!DOCTYPE html>
 <html>
 <head>
     <meta charset='utf-8'>
-    <link href='https://fonts.googleapis.com/css2?family=Roboto&display=swap' rel='stylesheet'>
     <style>
+        @font-face {
+            font-family: 'CustomFont';
+            src: url('CustomFont.ttf');
+        }
         body {
-            font-family: 'Roboto', Arial, sans-serif;
+            font-family: 'CustomFont', Arial, sans-serif;
             font-size: 24px;
-            margin: 40px;
         }
     </style>
 </head>
 <body>
-    <p>This paragraph should be rendered with the Roboto web font. If the web font cannot be loaded, it falls back to Arial or the default sans‑serif.</p>
+    <p>Hello, world! This text should use the custom font if available, otherwise fall back to Arial.</p>
 </body>
 </html>";
-            File.WriteAllText(htmlFilePath, htmlContent);
+            File.WriteAllText(htmlPath, htmlContent);
 
-            // Load the HTML document with the custom configuration
-            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlFilePath, configuration);
+            // Configure Aspose.Html to use the custom fonts folder
+            Aspose.Html.Configuration configuration = new Aspose.Html.Configuration();
+            Aspose.Html.Services.IUserAgentService userAgentService = configuration.GetService<Aspose.Html.Services.IUserAgentService>();
+            userAgentService.FontsSettings.SetFontsLookupFolder(fontsFolder);
+
+            // Load the HTML document with the configuration
+            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlPath, configuration);
 
             // Convert HTML to PDF
             Aspose.Html.Saving.PdfSaveOptions options = new Aspose.Html.Saving.PdfSaveOptions();
@@ -59,7 +70,7 @@ class Program
         }
         catch (Exception ex)
         {
-            Console.WriteLine("An error occurred: " + ex.Message);
+            Console.WriteLine("Error: " + ex.Message);
         }
     }
 }

@@ -2,46 +2,68 @@
 
 using System;
 using System.IO;
-using Aspose.Html;
-using Aspose.Html.Dom;
-using Aspose.Html.Collections;
+using System.Collections.Generic;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
+            // Define input and output file paths
             string inputPath = "input.html";
             string outputPath = "output.html";
 
             // Create a minimal sample HTML file if it does not exist
             if (!File.Exists(inputPath))
             {
-                string sampleHtml = "<html><body><p>This is <b>bold</b> and another <b>example</b>.</p></body></html>";
+                string sampleHtml = "<html><body><p>This is a <b>bold</b> word.</p><b>Another bold text</b></body></html>";
                 File.WriteAllText(inputPath, sampleHtml);
             }
 
             // Load the HTML document from file
-            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(inputPath);
+            var document = new Aspose.Html.HTMLDocument(inputPath);
 
             // Get all <b> elements
-            HTMLCollection bElements = document.GetElementsByTagName("b");
+            var bCollection = document.GetElementsByTagName("b");
 
-            // Replace each <b> with <strong>
-            for (int i = bElements.Length - 1; i >= 0; i--)
+            // Copy elements to a list to avoid modification during iteration
+            var bElements = new List<Aspose.Html.Dom.Element>();
+            for (int i = 0; i < bCollection.Length; i++)
             {
-                Element bElement = (Element)bElements[i];
-                // Create a new <strong> element
-                HTMLElement strongElement = (HTMLElement)document.CreateElement("strong");
-                // Copy inner HTML/content
-                strongElement.InnerHTML = ((HTMLElement)bElement).InnerHTML;
-                // Replace the old <b> element with the new <strong> element
-                Node parent = bElement.ParentNode;
-                parent.ReplaceChild(strongElement, bElement);
+                bElements.Add((Aspose.Html.Dom.Element)bCollection[i]);
             }
 
-            // Save the updated document
+            // Replace each <b> with <strong>
+            foreach (var bElement in bElements)
+            {
+                // Create a new <strong> element
+                var strongElement = document.CreateElement("strong");
+
+                // Move all child nodes from <b> to <strong>
+                while (bElement.HasChildNodes())
+                {
+                    var child = bElement.FirstChild;
+                    bElement.RemoveChild(child);
+                    strongElement.AppendChild(child);
+                }
+
+                // Preserve attributes (if any)
+                for (int attrIndex = 0; attrIndex < bElement.Attributes.Length; attrIndex++)
+                {
+                    var attr = bElement.Attributes[attrIndex];
+                    strongElement.SetAttribute(attr.Name, attr.Value);
+                }
+
+                // Replace the old <b> element with the new <strong> element
+                var parent = bElement.ParentNode;
+                if (parent != null)
+                {
+                    parent.ReplaceChild(strongElement, bElement);
+                }
+            }
+
+            // Save the modified document
             document.Save(outputPath);
         }
         catch (Exception ex)

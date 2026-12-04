@@ -12,7 +12,7 @@ class Program
             string url = "https://example.com";
             string outputPath = "output.docx";
 
-            using (System.Threading.AutoResetEvent resetEvent = new System.Threading.AutoResetEvent(false))
+            using (AutoResetEvent resetEvent = new AutoResetEvent(false))
             using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument())
             {
                 document.OnReadyStateChange += (sender, e) =>
@@ -27,9 +27,11 @@ class Program
                 document.Navigate(url);
                 resetEvent.WaitOne();
 
-                Aspose.Html.Saving.DocSaveOptions saveOptions = new Aspose.Html.Saving.DocSaveOptions();
-                Aspose.Html.Converters.Converter.ConvertHTML(document, saveOptions, outputPath);
-                Console.WriteLine($"Conversion completed. DOCX saved to: {outputPath}");
+                var docOptions = new Aspose.Html.Saving.DocSaveOptions();
+                docOptions.DocumentFormat = Aspose.Html.Rendering.Doc.DocumentFormat.DOCX;
+
+                Aspose.Html.Converters.Converter.ConvertHTML(document, docOptions, outputPath);
+                Console.WriteLine($"Converted to DOCX: {outputPath}");
             }
         }
         catch (Exception ex)

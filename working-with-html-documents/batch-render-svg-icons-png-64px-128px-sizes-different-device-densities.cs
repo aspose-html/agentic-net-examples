@@ -1,8 +1,6 @@
 // Batch render SVG icons to PNG at 64 px and 128 px sizes for different device densities.
 
 using System;
-using System.IO;
-using System.Drawing;
 
 class Program
 {
@@ -10,61 +8,48 @@ class Program
     {
         try
         {
-            string inputFolder = "svg-icons";
-            string outputFolder = "png-output";
+            string inputFolder = "InputSvgs";
+            string outputFolder = "OutputPngs";
 
-            if (!Directory.Exists(inputFolder))
-                Directory.CreateDirectory(inputFolder);
+            if (!System.IO.Directory.Exists(outputFolder))
+                System.IO.Directory.CreateDirectory(outputFolder);
 
-            if (!Directory.Exists(outputFolder))
-                Directory.CreateDirectory(outputFolder);
-
-            // Create a sample SVG if none exist
-            if (Directory.GetFiles(inputFolder, "*.svg").Length == 0)
-            {
-                string sampleSvgPath = Path.Combine(inputFolder, "sample.svg");
-                File.WriteAllText(sampleSvgPath, "<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><circle cx='50' cy='50' r='40' fill='red' /></svg>");
-            }
-
-            string[] svgFiles = Directory.GetFiles(inputFolder, "*.svg");
+            string[] svgFiles = System.IO.Directory.GetFiles(inputFolder, "*.svg");
             int total = svgFiles.Length;
 
             for (int i = 0; i < total; i++)
             {
                 string svgPath = svgFiles[i];
-                string baseName = Path.GetFileNameWithoutExtension(svgPath);
+                string baseFileName = System.IO.Path.GetFileNameWithoutExtension(svgPath);
 
-                // 64 px output
-                string outputPath64 = Path.Combine(outputFolder, baseName + "_64.png");
                 using (Aspose.Html.Dom.Svg.SVGDocument document = new Aspose.Html.Dom.Svg.SVGDocument(svgPath))
                 {
-                    Aspose.Html.Saving.ImageSaveOptions options = new Aspose.Html.Saving.ImageSaveOptions();
-                    options.HorizontalResolution = 64;
-                    options.VerticalResolution = 64;
-                    options.BackgroundColor = System.Drawing.Color.White;
-                    options.UseAntialiasing = true;
-                    Aspose.Html.Converters.Converter.ConvertSVG(document, options, outputPath64);
-                }
+                    // 64 px output
+                    Aspose.Html.Saving.ImageSaveOptions options64 = new Aspose.Html.Saving.ImageSaveOptions();
+                    options64.HorizontalResolution = 64;
+                    options64.VerticalResolution = 64;
+                    options64.BackgroundColor = System.Drawing.Color.White;
+                    options64.UseAntialiasing = true;
+                    string outputPath64 = System.IO.Path.Combine(outputFolder, baseFileName + "_64.png");
+                    Aspose.Html.Converters.Converter.ConvertSVG(document, options64, outputPath64);
 
-                // 128 px output
-                string outputPath128 = Path.Combine(outputFolder, baseName + "_128.png");
-                using (Aspose.Html.Dom.Svg.SVGDocument document = new Aspose.Html.Dom.Svg.SVGDocument(svgPath))
-                {
-                    Aspose.Html.Saving.ImageSaveOptions options = new Aspose.Html.Saving.ImageSaveOptions();
-                    options.HorizontalResolution = 128;
-                    options.VerticalResolution = 128;
-                    options.BackgroundColor = System.Drawing.Color.White;
-                    options.UseAntialiasing = true;
-                    Aspose.Html.Converters.Converter.ConvertSVG(document, options, outputPath128);
+                    // 128 px output
+                    Aspose.Html.Saving.ImageSaveOptions options128 = new Aspose.Html.Saving.ImageSaveOptions();
+                    options128.HorizontalResolution = 128;
+                    options128.VerticalResolution = 128;
+                    options128.BackgroundColor = System.Drawing.Color.White;
+                    options128.UseAntialiasing = true;
+                    string outputPath128 = System.IO.Path.Combine(outputFolder, baseFileName + "_128.png");
+                    Aspose.Html.Converters.Converter.ConvertSVG(document, options128, outputPath128);
                 }
 
                 int percent = (i + 1) * 100 / total;
-                Console.WriteLine($"Converted {i + 1}/{total} ({percent}%) - {Path.GetFileName(outputPath64)}, {Path.GetFileName(outputPath128)}");
+                System.Console.WriteLine($"Converted {i + 1}/{total} ({percent}%) - {baseFileName}");
             }
         }
-        catch (Exception ex)
+        catch (System.Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
+            System.Console.WriteLine("Error: " + ex.Message);
         }
     }
 }

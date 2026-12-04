@@ -11,11 +11,11 @@ class Program
             double pixels = 96.0;
             var length = Aspose.Html.Drawing.Unit.FromPixels(pixels);
             double points = length.GetValue(Aspose.Html.Drawing.UnitType.Pt);
-            System.Console.WriteLine($"Pixel count: {pixels} => {points:F2} points");
+            Console.WriteLine($"Pixel count: {pixels} => {points:F2} points");
         }
         catch (Exception ex)
         {
-            System.Console.WriteLine($"Error: {ex.Message}");
+            Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

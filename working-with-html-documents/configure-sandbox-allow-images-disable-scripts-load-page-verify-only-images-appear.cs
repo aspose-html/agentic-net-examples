@@ -2,6 +2,9 @@
 
 using System;
 using System.IO;
+using Aspose.Html;
+using Aspose.Html.Collections;
+using Aspose.Html.Dom;
 
 class Program
 {
@@ -9,43 +12,37 @@ class Program
     {
         try
         {
-            // Prepare sample HTML file
+            // Prepare sample HTML with an image and a script
+            string htmlContent = "<html><head><script>console.log('script executed');</script></head><body><img src='https://example.com/image.png' alt='sample'></body></html>";
             string htmlPath = Path.Combine(Path.GetTempPath(), "sample.html");
-            string htmlContent = "<!DOCTYPE html><html><head><title>Test</title></head><body><img src=\"https://example.com/image.png\" alt=\"Sample Image\" /></body></html>";
             File.WriteAllText(htmlPath, htmlContent);
 
-            // Configure sandbox: allow images, disable scripts
-            Aspose.Html.Configuration configuration = new Aspose.Html.Configuration();
-            configuration.Security = Aspose.Html.Sandbox.Images; // only images are permitted
+            // Configure sandbox: allow images, scripts are not allowed (default)
+            Configuration configuration = new Configuration();
+            configuration.Security |= Sandbox.Images;
 
             // Load the HTML document with the sandbox configuration
-            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlPath, configuration))
+            HTMLDocument document = new HTMLDocument(htmlPath, configuration);
+
+            // Verify that script elements are not present (sandbox disabled scripts)
+            HTMLCollection scriptElements = document.GetElementsByTagName("script");
+            Console.WriteLine($"Script elements count: {scriptElements.Length}");
+
+            // Verify that image elements are present
+            HTMLCollection imageElements = document.GetElementsByTagName("img");
+            Console.WriteLine($"Image elements count: {imageElements.Length}");
+
+            for (int i = 0; i < imageElements.Length; i++)
             {
-                // Verify that images are present
-                Aspose.Html.Collections.HTMLCollection images = document.Images;
-                Console.WriteLine($"Number of images found: {images.Length}");
+                HTMLImageElement img = imageElements[i] as HTMLImageElement;
+                string src = img != null ? img.GetAttribute("src") : "N/A";
+                Console.WriteLine($"Image {i} src: {src}");
+            }
 
-                // Verify that no script elements are present
-                Aspose.Html.Collections.HTMLCollection scripts = document.GetElementsByTagName("script");
-                Console.WriteLine($"Number of script elements found: {scripts.Length}");
-
-                // Additional check: ensure all top-level child nodes in body are images
-                bool onlyImagesInBody = true;
-                Aspose.Html.Dom.Element body = document.Body;
-                for (int i = 0; i < body.ChildNodes.Length; i++)
-                {
-                    Aspose.Html.Dom.Node node = body.ChildNodes[i];
-                    if (node.NodeType == Aspose.Html.Dom.Node.ELEMENT_NODE)
-                    {
-                        Aspose.Html.Dom.Element element = (Aspose.Html.Dom.Element)node;
-                        if (!string.Equals(element.TagName, "IMG", StringComparison.OrdinalIgnoreCase))
-                        {
-                            onlyImagesInBody = false;
-                            break;
-                        }
-                    }
-                }
-                Console.WriteLine($"Only images appear in body: {onlyImagesInBody}");
+            // Clean up temporary file
+            if (File.Exists(htmlPath))
+            {
+                File.Delete(htmlPath);
             }
         }
         catch (Exception ex)

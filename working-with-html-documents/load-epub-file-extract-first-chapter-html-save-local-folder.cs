@@ -11,13 +11,33 @@ class Program
     {
         try
         {
+            // Define input EPUB path and output folder
             string epubPath = "sample.epub";
             string outputFolder = "output";
-            Directory.CreateDirectory(outputFolder);
-            string outputPath = Path.Combine(outputFolder, "chapter.html");
 
+            // Ensure output directory exists
+            Directory.CreateDirectory(outputFolder);
+
+            // Create a minimal EPUB file with a single HTML chapter if it does not exist
+            if (!File.Exists(epubPath))
+            {
+                using (ZipArchive zip = ZipFile.Open(epubPath, ZipArchiveMode.Create))
+                {
+                    ZipArchiveEntry entry = zip.CreateEntry("chapter1.xhtml");
+                    using (StreamWriter writer = new StreamWriter(entry.Open()))
+                    {
+                        writer.Write("<html><body><h1>Chapter 1</h1><p>This is the first chapter.</p></body></html>");
+                    }
+                }
+            }
+
+            // Determine output file path
+            string outputPath = Path.Combine(outputFolder, "chapter1.xhtml");
+
+            // Open the EPUB archive for reading
             using (ZipArchive archive = ZipFile.OpenRead(epubPath))
             {
+                // Find the first HTML/XHTML entry
                 ZipArchiveEntry chapterEntry = archive.Entries.FirstOrDefault(e =>
                     e.FullName.EndsWith(".xhtml", StringComparison.OrdinalIgnoreCase) ||
                     e.FullName.EndsWith(".html", StringComparison.OrdinalIgnoreCase));
@@ -25,6 +45,7 @@ class Program
                 if (chapterEntry == null)
                     throw new InvalidOperationException("No HTML/XHTML chapter was found in the EPUB archive.");
 
+                // Extract the chapter to the output file
                 using (Stream source = chapterEntry.Open())
                 using (FileStream destination = File.Create(outputPath))
                 {
@@ -36,7 +57,7 @@ class Program
         }
         catch (Exception ex)
         {
-            Console.Error.WriteLine($"Error: {ex.Message}");
+            Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

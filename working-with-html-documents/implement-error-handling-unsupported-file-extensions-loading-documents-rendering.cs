@@ -1,38 +1,40 @@
 // Implement error handling for unsupported file extensions when loading documents for rendering.
 
 using System;
+using System.IO;
+using Aspose.Html;
+using Aspose.Html.Rendering.Pdf;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
             string inputPath = "sample.html";
             string outputPath = "output.pdf";
 
-            // Create a minimal HTML file if it does not exist
-            if (!System.IO.File.Exists(inputPath))
+            // Ensure sample input exists
+            if (!File.Exists(inputPath))
             {
-                System.IO.File.WriteAllText(inputPath, "<html><body><h1>Hello Aspose.HTML</h1></body></html>");
+                File.WriteAllText(inputPath, "<!DOCTYPE html><html><body><h1>Hello Aspose HTML</h1></body></html>");
             }
 
             // Validate file extension
-            string ext = System.IO.Path.GetExtension(inputPath);
-            if (!string.Equals(ext, ".html", StringComparison.OrdinalIgnoreCase) &&
-                !string.Equals(ext, ".htm", StringComparison.OrdinalIgnoreCase))
+            string ext = Path.GetExtension(inputPath).ToLowerInvariant();
+            if (ext != ".html" && ext != ".htm")
             {
-                throw new NotSupportedException($"File extension '{ext}' is not supported. Only .html and .htm are allowed.");
+                throw new NotSupportedException($"Unsupported file extension '{ext}'. Only .html and .htm are supported.");
             }
 
-            // Load the HTML document and render to PDF
-            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(inputPath))
-            using (Aspose.Html.Rendering.Pdf.PdfDevice device = new Aspose.Html.Rendering.Pdf.PdfDevice(outputPath))
+            // Load and render
+            using (HTMLDocument document = new HTMLDocument(inputPath))
+            using (PdfDevice device = new PdfDevice(outputPath))
             {
                 document.RenderTo(device);
             }
 
-            Console.WriteLine("Conversion completed successfully.");
+            Console.WriteLine("Rendering completed successfully.");
         }
         catch (Exception ex)
         {

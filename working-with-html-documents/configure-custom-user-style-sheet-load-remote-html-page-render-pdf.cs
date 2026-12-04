@@ -1,45 +1,35 @@
 // Configure a custom user style sheet, load a remote HTML page, and render it to PDF.
 
 using System;
-using Aspose.Html;
-using Aspose.Html.Services;
-using Aspose.Html.Saving;
-using Aspose.Html.Converters;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
-            // Remote HTML page URL
-            string url = "https://example.com";
+            // Create configuration
+            Aspose.Html.Configuration configuration = Aspose.Html.Configuration.Create();
 
-            // Custom user style sheet
-            string customCss = "body { background-color: #f0f0f0; }";
+            // Set custom user style sheet
+            Aspose.Html.Services.IUserAgentService userAgentService = (Aspose.Html.Services.IUserAgentService)configuration.GetService(typeof(Aspose.Html.Services.IUserAgentService));
+            userAgentService.UserStyleSheet = "body { background-color: #f0f0f0; }";
 
-            // Create configuration and set the user style sheet
-            Aspose.Html.Configuration config = Aspose.Html.Configuration.Create();
-            Aspose.Html.Services.IUserAgentService userAgentService = (Aspose.Html.Services.IUserAgentService)config.GetService(typeof(Aspose.Html.Services.IUserAgentService));
-            userAgentService.UserStyleSheet = customCss;
+            // Load remote HTML page
+            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument("https://example.com", configuration);
 
-            // Load the remote HTML document with the custom configuration
-            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(url, config);
-
-            // Set PDF save options
+            // Prepare PDF save options
             Aspose.Html.Saving.PdfSaveOptions options = new Aspose.Html.Saving.PdfSaveOptions();
 
-            // Output PDF file path
+            // Convert to PDF
             string outputPath = "output.pdf";
-
-            // Convert HTML to PDF
             Aspose.Html.Converters.Converter.ConvertHTML(document, options, outputPath);
 
-            Console.WriteLine($"PDF successfully saved to '{outputPath}'.");
+            System.Console.WriteLine("PDF successfully created at: " + outputPath);
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error: {ex.Message}");
+            System.Console.WriteLine("Error: " + ex.Message);
         }
     }
 }

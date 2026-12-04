@@ -11,32 +11,41 @@ class Program
         {
             string url = "https://example.com";
 
-            Aspose.Html.Net.RequestMessage request = new Aspose.Html.Net.RequestMessage(url);
-            request.Headers["User-Agent"] = "MyCustomUserAgent/1.0";
+            // Create request and set custom User-Agent
+            var request = new Aspose.Html.Net.RequestMessage(url);
+            request.Headers["User-Agent"] = "MyCustomAgent/1.0";
 
-            using (AutoResetEvent resetEvent = new AutoResetEvent(false))
-            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(request))
+            // Load the page with the request
+            using (var document = new Aspose.Html.HTMLDocument(request))
             {
-                string htmlResult = string.Empty;
-
-                document.OnReadyStateChange += (sender, e) =>
+                using (var resetEvent = new System.Threading.AutoResetEvent(false))
                 {
-                    if (document.ReadyState == "complete")
+                    string htmlResult = string.Empty;
+
+                    document.OnReadyStateChange += (sender, e) =>
                     {
-                        htmlResult = document.DocumentElement != null ? document.DocumentElement.OuterHTML : string.Empty;
-                        resetEvent.Set();
-                    }
-                };
+                        if (document.ReadyState == "complete")
+                        {
+                            htmlResult = document.DocumentElement != null
+                                ? ((Aspose.Html.HTMLElement)document.DocumentElement).OuterHTML
+                                : string.Empty;
+                            resetEvent.Set();
+                        }
+                    };
 
-                document.Navigate(url);
-                resetEvent.WaitOne();
+                    // Start navigation
+                    document.Navigate(request);
 
-                Console.WriteLine(htmlResult);
+                    // Wait for the document to finish loading/rendering
+                    resetEvent.WaitOne();
+
+                    Console.WriteLine(htmlResult);
+                }
             }
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

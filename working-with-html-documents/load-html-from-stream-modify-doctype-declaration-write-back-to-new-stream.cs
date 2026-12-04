@@ -1,34 +1,34 @@
 // Load HTML from a stream, modify its DOCTYPE declaration, and write back to a new stream.
 
 using System;
-using System.IO;
-using System.Text;
-using Aspose.Html;
-using Aspose.Html.IO;
-using Aspose.Html.Saving;
 
-class Program
+namespace AsposeHtmlExample
 {
-    static void Main()
+    class Program
     {
-        try
+        static void Main()
         {
-            // Sample HTML content
-            string html = "<!DOCTYPE html><html><head><title>Test</title></head><body><p>Hello</p></body></html>";
-            byte[] htmlBytes = Encoding.UTF8.GetBytes(html);
-            using (MemoryStream inputStream = new MemoryStream(htmlBytes))
+            try
             {
-                // Load HTML from stream
-                using (HTMLDocument document = new HTMLDocument(inputStream, "about:blank"))
+                string inputPath = "input.html";
+                string outputPath = "output.html";
+                string htmlContent = "<!DOCTYPE html><html><head><title>Test</title></head><body><p>Hello</p></body></html>";
+
+                if (!System.IO.File.Exists(inputPath))
                 {
-                    // Create a new DOCTYPE (e.g., XHTML Transitional)
+                    System.IO.File.WriteAllText(inputPath, htmlContent);
+                }
+
+                using (System.IO.Stream inputStream = System.IO.File.OpenRead(inputPath))
+                using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(inputStream, "about:blank"))
+                {
+                    // Create a new DOCTYPE
                     var newDoctype = document.CreateDocumentType(
                         "html",
                         "-//W3C//DTD XHTML 1.0 Transitional//EN",
                         "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd",
                         "");
 
-                    // Replace existing DOCTYPE or append if none
                     if (document.Doctype != null)
                     {
                         document.ReplaceChild(newDoctype, document.Doctype);
@@ -38,30 +38,23 @@ class Program
                         document.AppendChild(newDoctype);
                     }
 
-                    // Save modified document to a temporary file
-                    string tempFile = Path.Combine(Path.GetTempPath(), "modified.html");
-                    document.Save(tempFile);
+                    // Save modified HTML to a file
+                    document.Save(outputPath);
+                }
 
-                    // Load the saved file into a new MemoryStream
-                    byte[] modifiedBytes = File.ReadAllBytes(tempFile);
-                    using (MemoryStream outputStream = new MemoryStream(modifiedBytes))
-                    {
-                        outputStream.Position = 0;
-                        // Example usage of the output stream (e.g., display size)
-                        Console.WriteLine("Modified HTML stream length: " + outputStream.Length);
-                    }
-
-                    // Clean up temporary file
-                    if (File.Exists(tempFile))
-                    {
-                        File.Delete(tempFile);
-                    }
+                // Read the saved file into a new memory stream
+                using (System.IO.Stream outFile = System.IO.File.OpenRead(outputPath))
+                using (System.IO.MemoryStream outputStream = new System.IO.MemoryStream())
+                {
+                    outFile.CopyTo(outputStream);
+                    outputStream.Position = 0;
+                    System.Console.WriteLine($"Output stream length: {outputStream.Length} bytes");
                 }
             }
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine("Error: " + ex.Message);
+            catch (System.Exception ex)
+            {
+                System.Console.WriteLine($"Error: {ex.Message}");
+            }
         }
     }
 }

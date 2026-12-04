@@ -8,34 +8,28 @@ class Program
     {
         try
         {
-            string htmlContent = "<!DOCTYPE html><html><head><meta charset=\"UTF-8\"></head><body>Hello</body></html>";
-            byte[] bytes = System.Text.Encoding.UTF8.GetBytes(htmlContent);
+            string htmlContent = "<!DOCTYPE html><html><head><meta charset=\"UTF-8\"></head><body><p>Hello, Aspose.HTML!</p></body></html>";
             string outputPath = "output.html";
 
-            using (System.IO.MemoryStream inputStream = new System.IO.MemoryStream(bytes))
+            using (var document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank"))
             {
-                using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(inputStream, "about:blank"))
+                var metaElements = document.GetElementsByTagName("meta");
+                foreach (Aspose.Html.Dom.Element meta in metaElements)
                 {
-                    Aspose.Html.Collections.HTMLCollection metaElements = document.GetElementsByTagName("meta");
-                    bool charsetCorrect = false;
-                    foreach (Aspose.Html.Dom.Element meta in metaElements)
+                    if (meta.GetAttribute("charset") != "UTF-8")
                     {
-                        if (meta.GetAttribute("charset") == "UTF-8")
-                        {
-                            charsetCorrect = true;
-                            meta.SetAttribute("charset", "UTF-8");
-                        }
+                        meta.SetAttribute("charset", "UTF-8");
                     }
-
-                    System.Console.WriteLine(charsetCorrect ? "Meta charset UTF-8 verified." : "Meta charset not found or incorrect.");
-
-                    document.Save(outputPath);
                 }
+
+                document.Save(outputPath);
             }
+
+            System.Console.WriteLine("HTML document saved to: " + outputPath);
         }
         catch (System.Exception ex)
         {
-            System.Console.WriteLine(ex.Message);
+            System.Console.WriteLine("Error: " + ex.Message);
         }
     }
 }

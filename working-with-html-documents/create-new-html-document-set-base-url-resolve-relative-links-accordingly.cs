@@ -2,44 +2,32 @@
 
 using System;
 
-namespace Example
+class Program
 {
-    class Program
+    static void Main()
     {
-        static void Main(string[] args)
+        try
         {
-            try
+            string html = "<!DOCTYPE html><html><head></head><body><a href=\"page2.html\">Link</a></body></html>";
+            string baseUrl = "https://example.com/";
+            var document = new Aspose.Html.HTMLDocument(html, baseUrl);
+
+            var anchors = document.GetElementsByTagName("a");
+            if (anchors.Length > 0)
             {
-                // Sample HTML with a relative link
-                string html = "<html><body><a href=\"page2.html\">Link</a></body></html>";
-                // Base URL to resolve relative links against
-                string baseUrl = "https://example.com/";
-
-                // Create HTML document with base URL
-                Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(html, baseUrl);
-
-                // Get the first anchor element
-                Aspose.Html.Collections.HTMLCollection anchors = document.GetElementsByTagName("a");
-                if (anchors.Length > 0)
-                {
-                    Aspose.Html.HTMLElement anchor = anchors[0] as Aspose.Html.HTMLElement;
-                    string relativeHref = anchor.GetAttribute("href");
-
-                    // Resolve the relative URL against the document's base URI
-                    Aspose.Html.Url resolvedUrl = new Aspose.Html.Url(relativeHref, document.BaseURI);
-                    Console.WriteLine("Relative href: " + relativeHref);
-                    Console.WriteLine("Resolved absolute URL: " + resolvedUrl.Href);
-                }
-
-                // Save the document to a file
-                string outputPath = "output.html";
-                document.Save(outputPath);
-                Console.WriteLine("Document saved to " + outputPath);
+                var anchor = (Aspose.Html.HTMLAnchorElement)anchors[0];
+                string relativeHref = anchor.GetAttribute("href");
+                var resolvedUrl = new Aspose.Html.Url(relativeHref, baseUrl);
+                Console.WriteLine("Resolved URL: " + resolvedUrl.Href);
             }
-            catch (Exception ex)
-            {
-                Console.WriteLine("Error: " + ex.Message);
-            }
+
+            string outputPath = "output.html";
+            document.Save(outputPath);
+            Console.WriteLine("Document saved to " + outputPath);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("Error: " + ex.Message);
         }
     }
 }

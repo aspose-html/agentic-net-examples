@@ -10,23 +10,30 @@ class Program
     {
         try
         {
-            string sourcePath = "sample.html";
+            string sourcePath = "input.html";
             string outputPath = "output.html";
 
+            // Create a minimal sample input file if it does not exist
             if (!File.Exists(sourcePath))
             {
-                string sampleContent = "<!DOCTYPE html><html><head><meta charset=\"ISO-8859-1\"><title>Sample</title></head><body><p>Ol\u00E1, mundo!</p></body></html>";
-                File.WriteAllText(sourcePath, sampleContent, Encoding.GetEncoding("ISO-8859-1"));
+                string sampleHtml = "<!DOCTYPE html><html><head><meta charset=\"ISO-8859-1\"><title>Sample</title></head><body><p>Hello, world!</p></body></html>";
+                File.WriteAllText(sourcePath, sampleHtml, Encoding.GetEncoding("ISO-8859-1"));
             }
 
+            // Load HTML content with ISO-8859-1 encoding
             string htmlContent = File.ReadAllText(sourcePath, Encoding.GetEncoding("ISO-8859-1"));
+
+            // Load the HTML string into a document (base URI placeholder)
             Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
+
+            // Save the document as HTML
             document.Save(outputPath);
-            Console.WriteLine("HTML saved to " + outputPath);
+
+            Console.WriteLine($"HTML document saved to '{outputPath}'.");
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Error: " + ex.Message);
+            Console.WriteLine($"Error: {ex.Message}");
         }
     }
 }

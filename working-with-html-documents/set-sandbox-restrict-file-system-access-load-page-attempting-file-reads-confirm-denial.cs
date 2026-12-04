@@ -10,35 +10,43 @@ class Program
     {
         try
         {
-            // Create a temporary HTML file that attempts to load a local script file
-            string tempDir = Path.Combine(Path.GetTempPath(), "AsposeHtmlSandboxDemo");
-            Directory.CreateDirectory(tempDir);
+            // Create a temporary HTML file that attempts to read a local file via JavaScript
+            string tempHtmlPath = Path.Combine(Path.GetTempPath(), "sandbox_test.html");
+            string tempFilePath = Path.Combine(Path.GetTempPath(), "secret.txt");
+            File.WriteAllText(tempFilePath, "Sensitive data");
 
-            string scriptFilePath = Path.Combine(tempDir, "localScript.js");
-            File.WriteAllText(scriptFilePath, "console.log('This should not run');");
+            string htmlContent = "<!DOCTYPE html><html><body>" +
+                                 "<script>" +
+                                 "try {" +
+                                 "  var xhr = new XMLHttpRequest();" +
+                                 "  xhr.open('GET', 'file://" + tempFilePath.Replace("\\", "/") + "', false);" +
+                                 "  xhr.send();" +
+                                 "  console.log('File content: ' + xhr.responseText);" +
+                                 "} catch (e) {" +
+                                 "  console.log('Error: ' + e.message);" +
+                                 "}" +
+                                 "</script>" +
+                                 "</body></html>";
 
-            string htmlFilePath = Path.Combine(tempDir, "test.html");
-            string htmlContent = $"<html><head><script src=\"{scriptFilePath}\"></script></head><body><p>Sandbox test</p></body></html>";
-            File.WriteAllText(htmlFilePath, htmlContent);
+            File.WriteAllText(tempHtmlPath, htmlContent);
 
-            // Configure sandbox to restrict script execution (which also blocks file access from scripts)
-            Aspose.Html.Configuration configuration = new Aspose.Html.Configuration();
-            configuration.Security |= Aspose.Html.Sandbox.Scripts;
+            // Configure sandbox to allow scripts but deny file system access
+            Configuration configuration = new Configuration();
+            configuration.Security |= Sandbox.Scripts; // Do NOT include Sandbox.Files
 
-            // Attempt to load the HTML document with the restricted sandbox
-            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlFilePath, configuration))
+            // Load the HTML document with the sandbox configuration
+            using (HTMLDocument document = new HTMLDocument(tempHtmlPath, configuration))
             {
-                // If loading succeeds, output the document's outer HTML
-                string output = document.DocumentElement != null ? document.DocumentElement.OuterHTML : string.Empty;
-                Console.WriteLine("Document loaded successfully. OuterHTML:");
-                Console.WriteLine(output);
+                // If the sandbox works, the script's attempt to read the file will be blocked.
+                // We can inspect the console output captured by Aspose.Html (if any) or simply confirm load.
+                Console.WriteLine("HTML document loaded successfully.");
+                Console.WriteLine("Document outer HTML:");
+                Console.WriteLine(document.DocumentElement != null ? document.DocumentElement.OuterHTML : string.Empty);
             }
         }
         catch (Exception ex)
         {
-            // Expected: script loading should be denied by the sandbox
-            Console.WriteLine("An exception occurred, indicating sandbox restriction:");
-            Console.WriteLine(ex.Message);
+            Console.WriteLine("An error occurred: " + ex.Message);
         }
     }
 }

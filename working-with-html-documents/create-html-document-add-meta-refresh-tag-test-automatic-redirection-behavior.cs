@@ -3,76 +3,43 @@
 using System;
 using System.IO;
 using System.Threading;
+using Aspose.Html;
 
 class Program
 {
-    static void Main()
+    static void Main(string[] args)
     {
         try
         {
-            // Create HTML document and add a meta refresh tag
-            string filePath = "redirect.html";
-            using (Aspose.Html.HTMLDocument doc = new Aspose.Html.HTMLDocument())
+            // Prepare sample HTML with meta refresh
+            string htmlContent = "<html><head><meta http-equiv=\"refresh\" content=\"0;url=https://example.com\"/></head><body>Redirecting...</body></html>";
+            string inputPath = Path.Combine(Path.GetTempPath(), "meta_refresh.html");
+            File.WriteAllText(inputPath, htmlContent);
+
+            string url = inputPath;
+
+            using (AutoResetEvent resetEvent = new AutoResetEvent(false))
+            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument())
             {
-                // Ensure <html> element exists
-                Aspose.Html.Dom.Element htmlElem = doc.DocumentElement;
-                if (htmlElem == null)
+                string finalUrl = string.Empty;
+                document.OnReadyStateChange += (sender, e) =>
                 {
-                    htmlElem = doc.CreateElement("html");
-                    doc.AppendChild(htmlElem);
-                }
-
-                // Get or create <head>
-                Aspose.Html.Collections.HTMLCollection headCollection = doc.GetElementsByTagName("head");
-                Aspose.Html.Dom.Element head = headCollection.Length > 0 ? (Aspose.Html.Dom.Element)headCollection[0] : null;
-                if (head == null)
-                {
-                    head = doc.CreateElement("head");
-                    htmlElem.AppendChild(head);
-                }
-
-                // Create meta refresh element
-                Aspose.Html.Dom.Element meta = doc.CreateElement("meta");
-                meta.SetAttribute("http-equiv", "refresh");
-                meta.SetAttribute("content", "0;url=https://example.com");
-                head.AppendChild(meta);
-
-                // Get or create <body>
-                Aspose.Html.Collections.HTMLCollection bodyCollection = doc.GetElementsByTagName("body");
-                Aspose.Html.Dom.Element body = bodyCollection.Length > 0 ? (Aspose.Html.Dom.Element)bodyCollection[0] : null;
-                if (body == null)
-                {
-                    body = doc.CreateElement("body");
-                    htmlElem.AppendChild(body);
-                }
-                body.TextContent = "Redirecting...";
-
-                // Save the document to a file
-                doc.Save(filePath);
-            }
-
-            // Navigate to the saved document to test automatic redirection
-            using (System.Threading.AutoResetEvent resetEvent = new System.Threading.AutoResetEvent(false))
-            using (Aspose.Html.HTMLDocument navDoc = new Aspose.Html.HTMLDocument())
-            {
-                string result = string.Empty;
-                navDoc.OnReadyStateChange += (sender, e) =>
-                {
-                    if (navDoc.ReadyState == "complete")
+                    if (document.ReadyState == "complete")
                     {
-                        result = navDoc.DocumentElement != null ? navDoc.DocumentElement.OuterHTML : string.Empty;
+                        finalUrl = document.BaseURI;
                         resetEvent.Set();
                     }
                 };
-                navDoc.Navigate(filePath);
+
+                document.Navigate(url);
                 resetEvent.WaitOne();
-                System.Console.WriteLine("Navigated document outer HTML:");
-                System.Console.WriteLine(result);
+
+                Console.WriteLine("Final URL after meta refresh: " + finalUrl);
             }
         }
-        catch (System.Exception ex)
+        catch (Exception ex)
         {
-            System.Console.WriteLine(ex.Message);
+            Console.WriteLine("Error: " + ex.Message);
         }
     }
 }

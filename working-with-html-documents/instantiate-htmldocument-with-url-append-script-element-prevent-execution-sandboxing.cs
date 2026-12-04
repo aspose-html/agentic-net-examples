@@ -2,34 +2,43 @@
 
 using System;
 
-class Program
+namespace Example
 {
-    static void Main()
+    class Program
     {
-        try
+        static void Main()
         {
-            // Configure sandbox to disable script execution
-            Aspose.Html.Configuration configuration = new Aspose.Html.Configuration();
-            configuration.Security |= Aspose.Html.Sandbox.Scripts;
-
-            // Load HTML document from a URL with the sandbox configuration
-            using (Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument("https://example.com", configuration))
+            try
             {
-                // Create a script element
-                Aspose.Html.HTMLElement script = (Aspose.Html.HTMLElement)document.CreateElement("script");
-                script.TextContent = "console.log('This script should not run');";
+                // Configure sandbox to disable script execution
+                var configuration = new Aspose.Html.Configuration();
+                configuration.Security = Aspose.Html.Sandbox.None;
 
-                // Append the script element to the document body
-                document.Body.AppendChild(script);
+                // Load HTML document from a URL with the sandbox configuration
+                var url = "https://example.com";
+                using (var document = new Aspose.Html.HTMLDocument(url, configuration))
+                {
+                    // Create a script element
+                    var script = (Aspose.Html.HTMLElement)document.CreateElement("script");
+                    script.TextContent = "alert('Hello from script');";
 
-                // Output the resulting HTML
-                string html = document.DocumentElement != null ? document.DocumentElement.OuterHTML : string.Empty;
-                System.Console.WriteLine(html);
+                    // Append the script element to the body
+                    var bodyCollection = document.GetElementsByTagName("body");
+                    if (bodyCollection.Length > 0)
+                    {
+                        var body = (Aspose.Html.HTMLElement)bodyCollection[0];
+                        body.AppendChild(script);
+                    }
+
+                    // Output the resulting HTML
+                    var html = document.DocumentElement != null ? document.DocumentElement.OuterHTML : string.Empty;
+                    Console.WriteLine(html);
+                }
             }
-        }
-        catch (System.Exception ex)
-        {
-            System.Console.WriteLine(ex.Message);
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+            }
         }
     }
 }

@@ -2,26 +2,23 @@
 
 using System;
 
-class Program
+public class Program
 {
-    static void Main(string[] args)
+    public static void Main()
     {
         try
         {
             string htmlContent = "<html><body><table><tr><td>Cell</td></tr></table></body></html>";
-            var document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
-
-            Aspose.Html.Dom.Element tableElement = document.QuerySelector("table");
-            if (tableElement != null)
+            Aspose.Html.HTMLDocument document = new Aspose.Html.HTMLDocument(htmlContent, "about:blank");
+            Aspose.Html.Dom.Element table = document.QuerySelector("table");
+            if (table != null)
             {
                 Aspose.Html.HTMLElement caption = (Aspose.Html.HTMLElement)document.CreateElement("caption");
-                caption.TextContent = "This table displays sample data.";
-                tableElement.AppendChild(caption);
+                caption.TextContent = "This table shows sample data.";
+                table.InsertBefore(caption, table.FirstChild);
             }
-
-            string outputPath = "output.html";
-            document.Save(outputPath);
-            Console.WriteLine("HTML document saved to: " + outputPath);
+            document.Save("output.html");
+            Console.WriteLine("Document saved to output.html");
         }
         catch (Exception ex)
         {

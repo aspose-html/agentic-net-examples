@@ -2,7 +2,6 @@
 
 using System;
 using System.IO;
-using System.Drawing;
 
 class Program
 {
@@ -10,23 +9,28 @@ class Program
     {
         try
         {
-            string inputPath = "logo.svg";
+            // Define input SVG and output PNG paths
+            string svgPath = "logo.svg";
             string outputPath = "logo.png";
 
-            if (!File.Exists(inputPath))
-            {
-                string svgContent = @"<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><circle cx='50' cy='50' r='40' fill='red'/></svg>";
-                File.WriteAllText(inputPath, svgContent);
-            }
+            // Create a minimal SVG file (a simple circle logo)
+            string svgContent = @"<?xml version=""1.0"" encoding=""UTF-8""?>
+<svg xmlns=""http://www.w3.org/2000/svg"" width=""256"" height=""256"" viewBox=""0 0 256 256"">
+  <circle cx=""128"" cy=""128"" r=""100"" fill=""#4A90E2"" />
+</svg>";
+            File.WriteAllText(svgPath, svgContent);
 
-            Aspose.Html.Dom.Svg.SVGDocument document = new Aspose.Html.Dom.Svg.SVGDocument(inputPath);
+            // Load the SVG document
+            Aspose.Html.Dom.Svg.SVGDocument document = new Aspose.Html.Dom.Svg.SVGDocument(svgPath);
 
+            // Configure image save options
             Aspose.Html.Saving.ImageSaveOptions options = new Aspose.Html.Saving.ImageSaveOptions();
             options.HorizontalResolution = 256;
             options.VerticalResolution = 256;
-            options.BackgroundColor = System.Drawing.Color.White;
             options.UseAntialiasing = true;
+            options.BackgroundColor = System.Drawing.Color.White;
 
+            // Convert SVG to PNG
             Aspose.Html.Converters.Converter.ConvertSVG(document, options, outputPath);
 
             Console.WriteLine($"SVG has been rendered to PNG at '{outputPath}'.");
