@@ -1,7 +1,7 @@
 {
   "schema_version": "0.1",
   "name": "Aspose.HTML for .NET Examples Agent",
-  "description": "Provides 1807 build-validated, standalone C# code examples for HTML document conversion and DOM manipulation using Aspose.HTML for .NET. Covers conversion to PDF, image, Markdown, XPS and EPUB formats, plus DOM/XPath querying and web content extraction, across 18 categories.",
+  "description": "Provides 5556 build-validated, standalone C# code examples for HTML document conversion and DOM manipulation using Aspose.HTML for .NET. Covers conversion to PDF, image, Markdown, XPS and EPUB formats, plus DOM/XPath querying and web content extraction, across 40 categories.",
   "capabilities": [
     "Generate C# examples for converting HTML to PDF, image (PNG/JPEG), XPS, Markdown, and EPUB",
     "Generate C# examples for parsing and querying the DOM (XPath, NodeIterator, TreeWalker)",
@@ -22,14 +22,54 @@
   "example_index": "./index.json",
   "categories": [
     {
+      "slug": "accessibility",
+      "display_name": "Accessibility",
+      "example_count": 268
+    },
+    {
       "slug": "advanced-html-editing",
       "display_name": "Advanced Html Editing",
       "example_count": 37
     },
     {
+      "slug": "attributes",
+      "display_name": "Attributes",
+      "example_count": 46
+    },
+    {
+      "slug": "canvas",
+      "display_name": "Canvas",
+      "example_count": 31
+    },
+    {
+      "slug": "colors",
+      "display_name": "Colors",
+      "example_count": 147
+    },
+    {
+      "slug": "conversion",
+      "display_name": "Conversion",
+      "example_count": 1986
+    },
+    {
+      "slug": "css",
+      "display_name": "Css",
+      "example_count": 95
+    },
+    {
       "slug": "data-extraction",
       "display_name": "Data Extraction",
       "example_count": 81
+    },
+    {
+      "slug": "documents",
+      "display_name": "Documents",
+      "example_count": 18
+    },
+    {
+      "slug": "elements",
+      "display_name": "Elements",
+      "example_count": 92
     },
     {
       "slug": "epub-converter",
@@ -47,9 +87,19 @@
       "example_count": 30
     },
     {
+      "slug": "extraction",
+      "display_name": "Extraction",
+      "example_count": 126
+    },
+    {
       "slug": "fine-tuning-converters",
       "display_name": "Fine Tuning Converters",
       "example_count": 121
+    },
+    {
+      "slug": "forms",
+      "display_name": "Forms",
+      "example_count": 55
     },
     {
       "slug": "html-converter",
@@ -62,6 +112,21 @@
       "example_count": 120
     },
     {
+      "slug": "hyperlinks",
+      "display_name": "Hyperlinks",
+      "example_count": 49
+    },
+    {
+      "slug": "images",
+      "display_name": "Images",
+      "example_count": 57
+    },
+    {
+      "slug": "markdown",
+      "display_name": "Markdown",
+      "example_count": 148
+    },
+    {
       "slug": "markdown-converter",
       "display_name": "Markdown Converter",
       "example_count": 79
@@ -70,6 +135,11 @@
       "slug": "markdown-processing",
       "display_name": "Markdown Processing",
       "example_count": 120
+    },
+    {
+      "slug": "merging",
+      "display_name": "Merging",
+      "example_count": 53
     },
     {
       "slug": "message-handlers",
@@ -82,14 +152,49 @@
       "example_count": 107
     },
     {
+      "slug": "nodes",
+      "display_name": "Nodes",
+      "example_count": 112
+    },
+    {
+      "slug": "resources",
+      "display_name": "Resources",
+      "example_count": 92
+    },
+    {
       "slug": "save-file-from-url",
       "display_name": "Save File From Url",
       "example_count": 28
     },
     {
+      "slug": "selectors",
+      "display_name": "Selectors",
+      "example_count": 121
+    },
+    {
+      "slug": "svg",
+      "display_name": "Svg",
+      "example_count": 34
+    },
+    {
       "slug": "svg-converter",
       "display_name": "Svg Converter",
       "example_count": 105
+    },
+    {
+      "slug": "tables",
+      "display_name": "Tables",
+      "example_count": 34
+    },
+    {
+      "slug": "templates",
+      "display_name": "Templates",
+      "example_count": 62
+    },
+    {
+      "slug": "text",
+      "display_name": "Text",
+      "example_count": 36
     },
     {
       "slug": "web-accessibility",
@@ -110,10 +215,15 @@
       "slug": "working-with-html-templates",
       "display_name": "Working With Html Templates",
       "example_count": 45
+    },
+    {
+      "slug": "xpath",
+      "display_name": "Xpath",
+      "example_count": 87
     }
   ],
-  "total_examples": 1807,
-  "package_version": "26.10.0",
+  "total_examples": 5556,
+  "package_version": "26.11.0",
   "documentation_url": "https://docs.aspose.com/html/net/",
   "api_reference": "https://reference.aspose.com/html/net/",
   "nuget": "https://www.nuget.org/packages/Aspose.HTML/"
