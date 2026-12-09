@@ -1,9 +1,9 @@
 # Aspose.HTML for .NET Examples
 
-> Build-validated, standalone C# console examples for Aspose.HTML for .NET 26.10.0.
+> Build-validated, standalone C# console examples for Aspose.HTML for .NET 26.11.0.
 
-- Examples: 1807
-- Categories: 18
+- Examples: 5556
+- Categories: 40
 - Coding-agent instructions: ./AGENTS.md
 - Structured index: ./index.json
 - Product documentation: https://docs.aspose.com/html/net/
@@ -11,24 +11,46 @@
 
 ## Categories
 
+- [accessibility](./accessibility/): 268 standalone examples; instructions in [agents.md](./accessibility/agents.md)
 - [advanced-html-editing](./advanced-html-editing/): 37 standalone examples; instructions in [agents.md](./advanced-html-editing/agents.md)
+- [attributes](./attributes/): 46 standalone examples; instructions in [agents.md](./attributes/agents.md)
+- [canvas](./canvas/): 31 standalone examples; instructions in [agents.md](./canvas/agents.md)
+- [colors](./colors/): 147 standalone examples; instructions in [agents.md](./colors/agents.md)
+- [conversion](./conversion/): 1986 standalone examples; instructions in [agents.md](./conversion/agents.md)
+- [css](./css/): 95 standalone examples; instructions in [agents.md](./css/agents.md)
 - [data-extraction](./data-extraction/): 81 standalone examples; instructions in [agents.md](./data-extraction/agents.md)
+- [documents](./documents/): 18 standalone examples; instructions in [agents.md](./documents/agents.md)
+- [elements](./elements/): 92 standalone examples; instructions in [agents.md](./elements/agents.md)
 - [epub-converter](./epub-converter/): 143 standalone examples; instructions in [agents.md](./epub-converter/agents.md)
 - [extract-images-from-website](./extract-images-from-website/): 37 standalone examples; instructions in [agents.md](./extract-images-from-website/agents.md)
 - [extract-svg-from-website](./extract-svg-from-website/): 30 standalone examples; instructions in [agents.md](./extract-svg-from-website/agents.md)
+- [extraction](./extraction/): 126 standalone examples; instructions in [agents.md](./extraction/agents.md)
 - [fine-tuning-converters](./fine-tuning-converters/): 121 standalone examples; instructions in [agents.md](./fine-tuning-converters/agents.md)
+- [forms](./forms/): 55 standalone examples; instructions in [agents.md](./forms/agents.md)
 - [html-converter](./html-converter/): 198 standalone examples; instructions in [agents.md](./html-converter/agents.md)
 - [html-navigation](./html-navigation/): 120 standalone examples; instructions in [agents.md](./html-navigation/agents.md)
+- [hyperlinks](./hyperlinks/): 49 standalone examples; instructions in [agents.md](./hyperlinks/agents.md)
+- [images](./images/): 57 standalone examples; instructions in [agents.md](./images/agents.md)
+- [markdown](./markdown/): 148 standalone examples; instructions in [agents.md](./markdown/agents.md)
 - [markdown-converter](./markdown-converter/): 79 standalone examples; instructions in [agents.md](./markdown-converter/agents.md)
 - [markdown-processing](./markdown-processing/): 120 standalone examples; instructions in [agents.md](./markdown-processing/agents.md)
+- [merging](./merging/): 53 standalone examples; instructions in [agents.md](./merging/agents.md)
 - [message-handlers](./message-handlers/): 98 standalone examples; instructions in [agents.md](./message-handlers/agents.md)
 - [mhtml-converter](./mhtml-converter/): 107 standalone examples; instructions in [agents.md](./mhtml-converter/agents.md)
+- [nodes](./nodes/): 112 standalone examples; instructions in [agents.md](./nodes/agents.md)
+- [resources](./resources/): 92 standalone examples; instructions in [agents.md](./resources/agents.md)
 - [save-file-from-url](./save-file-from-url/): 28 standalone examples; instructions in [agents.md](./save-file-from-url/agents.md)
+- [selectors](./selectors/): 121 standalone examples; instructions in [agents.md](./selectors/agents.md)
+- [svg](./svg/): 34 standalone examples; instructions in [agents.md](./svg/agents.md)
 - [svg-converter](./svg-converter/): 105 standalone examples; instructions in [agents.md](./svg-converter/agents.md)
+- [tables](./tables/): 34 standalone examples; instructions in [agents.md](./tables/agents.md)
+- [templates](./templates/): 62 standalone examples; instructions in [agents.md](./templates/agents.md)
+- [text](./text/): 36 standalone examples; instructions in [agents.md](./text/agents.md)
 - [web-accessibility](./web-accessibility/): 96 standalone examples; instructions in [agents.md](./web-accessibility/agents.md)
 - [website-to-html](./website-to-html/): 30 standalone examples; instructions in [agents.md](./website-to-html/agents.md)
 - [working-with-html-documents](./working-with-html-documents/): 332 standalone examples; instructions in [agents.md](./working-with-html-documents/agents.md)
 - [working-with-html-templates](./working-with-html-templates/): 45 standalone examples; instructions in [agents.md](./working-with-html-templates/agents.md)
+- [xpath](./xpath/): 87 standalone examples; instructions in [agents.md](./xpath/agents.md)
 
 ## Related Agentic .NET Repositories
 
